@@ -1,0 +1,22 @@
+<view class="cell-search custom-class">
+  <view class="cell-ic cell-ic--search cell-search__icon"></view>
+  <input
+    class="cell-search__input"
+    value="{{inner}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="cell-search__ph"
+    confirm-type="search"
+    read-only="{{readonly}}"
+    bindinput="onInput"
+    bindconfirm="onConfirm"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+  />
+  <view
+    wx:if="{{clearable && inner && !readonly}}"
+    class="cell-ic cell-ic--close cell-search__clear"
+    aria-role="button"
+    aria-label="清空"
+    catchtap="onClear"
+  ></view>
+</view>

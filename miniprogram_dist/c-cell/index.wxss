@@ -1,0 +1,133 @@
+/* c-cell · 列表项
+   行高约 15px 上下内边距，行间分隔线用 ::before 画在顶部（通栏内容区，不通到卡片外）。
+   状态三角：向上 = 需要推进（蓝 / 珊瑚 / 绿），向下 = 等待中（灰）。
+   右侧文字颜色跟随语义：amber 临近 / blue 待验收 / green 已完成 / gray 中性。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 顶部细分隔线（第一项传 divider="{{false}}"） */
+.cell-cell.has-divider::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+/* ---------- 状态三角 ---------- */
+.cell-cell__tri {
+  width: 0;
+  height: 0;
+  flex: none;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid var(--cell-tri-blue, #2F80ED);
+}
+
+.cell-cell__tri--down {
+  border-bottom: none;
+  border-top: 8px solid var(--cell-tri-neutral, #a9b7c8);
+}
+
+.cell-cell__tri--coral {
+  border-bottom-color: var(--cell-coral, #FF6B5E);
+}
+
+.cell-cell__tri--green {
+  border-bottom-color: var(--cell-green, #1E9E72);
+}
+
+/* ---------- 主体 ---------- */
+.cell-cell__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-cell__title {
+  display: flex;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-cell__title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-cell__meta {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 右侧 ---------- */
+.cell-cell__right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cell-cell__right--none {
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-cell__right--amber {
+  color: var(--cell-tone-amber, #D98600);
+}
+
+.cell-cell__right--blue {
+  color: var(--cell-brand, #1F7AEC);
+}
+
+.cell-cell__right--green {
+  color: var(--cell-tone-green, #1E9E72);
+}
+
+.cell-cell__right--gray {
+  color: var(--cell-ink-1, #667689);
+}
+
+.cell-cell__chev {
+  width: 13px;
+  height: 13px;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+/* ---------- 完成态 ---------- */
+.cell-cell.is-done .cell-cell__title-text {
+  text-decoration: line-through;
+  opacity: .55;
+}
+
+.cell-cell.is-done .cell-cell__meta {
+  opacity: .6;
+}

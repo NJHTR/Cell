@@ -1,0 +1,3 @@
+<view class="cell-sheet cell-sheet--{{variant}} {{fallback ? 'is-fallback' : ''}} custom-class" style="{{styleStr}}">
+  <slot></slot>
+</view>

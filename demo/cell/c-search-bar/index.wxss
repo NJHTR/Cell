@@ -1,0 +1,45 @@
+/* c-search-bar · 搜索框
+   扁平卡片：白底 + 1px 细线，高 44 / 圆角 16，放大镜 16px 次要文字色 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--cell-search-h, 44px);
+  padding: 0 14px;
+  border-radius: var(--cell-search-radius, 16px);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+}
+
+.cell-search__icon {
+  width: 16px;
+  height: 16px;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-search__input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--cell-search-h, 44px) - 2px);
+  font-size: 13px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-search__ph {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-search__clear {
+  width: 16px;
+  height: 16px;
+  color: var(--cell-ink-2, #93a1b2);
+  -webkit-tap-highlight-color: transparent;
+}

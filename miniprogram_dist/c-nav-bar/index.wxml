@@ -1,0 +1,26 @@
+<view class="cell-nav custom-class">
+  <view class="cell-nav__left">
+    <slot name="left"></slot>
+    <view
+      wx:if="{{showMenu}}"
+      class="cell-nav__menu"
+      hover-class="cell-pressed"
+      aria-role="button"
+      aria-label="菜单"
+      bindtap="onMenuTap"
+    >
+      <image wx:if="{{menuIcon}}" class="cell-nav__menu-img" src="{{menuIcon}}" mode="aspectFit" />
+      <view wx:else class="cell-ic cell-ic--menu cell-nav__menu-ic"></view>
+    </view>
+  </view>
+
+  <view class="cell-nav__title" bindtap="onTitleTap">
+    <slot></slot>
+    <text wx:if="{{title}}" class="cell-nav__title-text">{{title}}</text>
+    <view wx:if="{{showCaret}}" class="cell-ic cell-ic--caret cell-nav__caret"></view>
+  </view>
+
+  <view class="cell-nav__right">
+    <slot name="right"></slot>
+  </view>
+</view>

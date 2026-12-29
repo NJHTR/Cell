@@ -1,0 +1,36 @@
+/* c-bubble · 消息气泡
+   最大宽 78%，圆角 20px，尖角侧 7px。AI 气泡为扁平卡片（白底 + 1px 细线），
+   User 气泡为品牌蓝实心 + 柔和蓝色投影。 */
+
+:host {
+  display: block;
+}
+
+.cell-bubble {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 78%;
+  padding: 11px 14px;
+  border-radius: var(--cell-bubble-radius, 20px);
+  font-size: 14px;
+  line-height: 1.55;
+  margin-top: 10px;
+  word-break: break-word;
+}
+
+.cell-bubble--user {
+  margin-left: auto;
+  background: var(--cell-primary, #1F7AEC);
+  color: var(--cell-on-primary, #ffffff);
+  border-bottom-right-radius: var(--cell-bubble-tail, 7px);
+  box-shadow: 0 6px 16px var(--cell-bubble-shadow, rgba(31, 122, 236, .22));
+}
+
+.cell-bubble--ai {
+  margin-right: auto;
+  padding: 12px 14px;
+  color: var(--cell-ink-0, #10151C);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  border-bottom-left-radius: var(--cell-bubble-tail, 7px);
+}

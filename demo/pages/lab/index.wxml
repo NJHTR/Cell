@@ -1,0 +1,109 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark bg-dusk' : 'bg-blueprint'}}">
+  <view style="height: {{statusBarHeight}}px"></view>
+
+  <view class="screen">
+    <c-nav-bar title="组件实验室" bind:menu="onMenuTap">
+      <view slot="right" class="theme-toggle" bindtap="onToggleTheme">{{theme === 'dark' ? '日间' : '夜间'}}</view>
+    </c-nav-bar>
+
+    <view class="lab-hint">
+      右上角切换浅色 / 深色主题，所有组件自动跟随令牌；「降级」开关模拟低端机去掉背景模糊后的实心表面。
+    </view>
+
+    <!-- ================= 玻璃材质 ================= -->
+    <view class="lab-title">c-glass · 玻璃表面</view>
+    <view class="lab-stack">
+      <c-glass variant="liquid" radius="20px" fallback="{{fallback}}">
+        <view class="glass-box">
+          <view class="glass-box__t">液态玻璃 · liquid</view>
+          <view class="glass-box__d">渐变玻璃 + 顶部高光 + 双层描边 + 柔和投影</view>
+        </view>
+      </c-glass>
+      <c-glass variant="frost" radius="20px" fallback="{{fallback}}">
+        <view class="glass-box">
+          <view class="glass-box__t">磨砂玻璃 · frost</view>
+          <view class="glass-box__d">26px 大模糊 + 乳白渐变，适合大块面板</view>
+        </view>
+      </c-glass>
+      <c-glass variant="flat" radius="20px">
+        <view class="glass-box">
+          <view class="glass-box__t">扁平卡片 · flat（默认推荐）</view>
+          <view class="glass-box__d">白底 + 1px 细线，无阴影无模糊，最克制</view>
+        </view>
+      </c-glass>
+    </view>
+    <view class="lab-switch">
+      <text class="lab-switch__label">降级为实心表面（fallback）</text>
+      <switch checked="{{fallback}}" color="#1F7AEC" bindchange="onFallbackChange" />
+    </view>
+
+    <!-- ================= 导航栏 ================= -->
+    <view class="lab-title">c-nav-bar · 导航行</view>
+    <view class="lab-card">
+      <c-nav-bar title="我的" showCaret="{{false}}" />
+    </view>
+    <view class="lab-card lab-card--mt">
+      <c-nav-bar title="纯标题 · 无菜单无箭头" showMenu="{{false}}" showCaret="{{false}}" />
+    </view>
+
+    <!-- ================= 大数字指标 ================= -->
+    <view class="lab-title">c-hero-stat · 指标</view>
+    <view class="lab-card">
+      <c-hero-stat value="3" label="项待你处理" sub="下一项 14:00 开始" metrics="{{metrics}}" bind:arrowtap="onArrowTap" />
+    </view>
+
+    <!-- ================= 分段控制 ================= -->
+    <view class="lab-title">c-segmented · 分段控制</view>
+    <c-segmented options="{{segOptions}}" value="{{segValue}}" bind:change="onSegChange" />
+
+    <!-- ================= 列表单元格 ================= -->
+    <view class="lab-title">c-sheet + c-cell · 列表与状态三角</view>
+    <c-sheet>
+      <c-cell
+        wx:for="{{cells}}"
+        wx:key="id"
+        title="{{item.title}}"
+        meta="{{item.meta}}"
+        status="{{item.status}}"
+        tone="{{item.tone}}"
+        right="{{item.right}}"
+        chevron="{{item.chevron}}"
+        done="{{item.done || false}}"
+        divider="{{index !== 0}}"
+        clickable
+      />
+    </c-sheet>
+
+    <!-- ================= 搜索框 ================= -->
+    <view class="lab-title">c-search-bar · 搜索框</view>
+    <c-search-bar
+      value="{{searchValue}}"
+      placeholder="搜索规范、图纸、文书"
+      clearable
+      bind:input="onSearchInput"
+      bind:search="onSearch"
+    />
+
+    <!-- ================= 消息气泡 ================= -->
+    <view class="lab-title">c-bubble · 消息气泡</view>
+    <view class="lab-messages">
+      <c-bubble wx:for="{{bubbles}}" wx:key="id" role="{{item.role}}" text="{{item.text}}" />
+    </view>
+
+    <!-- ================= 输入条 ================= -->
+    <view class="lab-title">c-composer · 输入条</view>
+    <c-composer
+      value="{{input}}"
+      placeholder="说点什么，或拍张照"
+      bind:input="onComposerInput"
+      bind:send="onComposerSend"
+      bind:camera="onComposerCam"
+    />
+
+    <!-- ================= Dock ================= -->
+    <view class="lab-title">c-dock · 悬浮 Dock</view>
+    <view class="lab-hint lab-hint--small">页面底部固定的 Dock 即 c-dock（fixed 模式）：磨砂底座 + 液态玻璃滑块 + 红点角标。</view>
+  </view>
+
+  <c-dock fixed value="me" items="{{dockItems}}" bind:change="onDockChange" />
+</view>

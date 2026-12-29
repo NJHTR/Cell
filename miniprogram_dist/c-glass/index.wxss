@@ -1,0 +1,63 @@
+/* c-glass · 玻璃表面容器
+   三种材质：
+   - liquid 液态玻璃：半透明渐变 + 顶部高光 + 底部暗线 + 双层描边 + 柔和投影
+   - frost  磨砂玻璃：大模糊 + 乳白渐变（适合大块面板）
+   - flat   扁平卡片：白底 + 1px 细线，无阴影无模糊（默认推荐，最克制）
+   注意：微信小程序 WebView 不支持 backdrop-filter: url() 的真实折射，
+   液态玻璃在小程序端以「模糊 + 高光边 + 内阴影」近似，视觉层次保持一致。 */
+
+:host {
+  display: block;
+}
+
+.cell-glass {
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ---------- 液态玻璃 ---------- */
+.cell-glass--liquid {
+  background: linear-gradient(
+    155deg,
+    var(--cell-liquid-a, rgba(255, 255, 255, .52)) 0%,
+    var(--cell-liquid-b, rgba(255, 255, 255, .16)) 44%,
+    var(--cell-liquid-c, rgba(255, 255, 255, .30)) 100%
+  );
+  box-shadow:
+    inset 0 2px 1px -1px var(--cell-liquid-top, rgba(255, 255, 255, .98)),
+    inset 0 -3px 6px var(--cell-liquid-bot, rgba(12, 40, 80, .08)),
+    inset 0 0 0 1px var(--cell-liquid-edge, rgba(255, 255, 255, .55)),
+    inset 0 0 0 1.5px var(--cell-liquid-hair, rgba(16, 40, 80, .05)),
+    0 12px 26px var(--cell-liquid-shadow, rgba(20, 40, 80, .18));
+  backdrop-filter: blur(var(--cell-blur-liquid, 0px)) saturate(var(--cell-saturate, 160%));
+  -webkit-backdrop-filter: blur(var(--cell-blur-liquid, 0px)) saturate(var(--cell-saturate, 160%));
+}
+
+/* ---------- 磨砂玻璃 ---------- */
+.cell-glass--frost {
+  background: linear-gradient(
+    180deg,
+    var(--cell-frost-a, rgba(255, 255, 255, .58)),
+    var(--cell-frost-b, rgba(255, 255, 255, .34))
+  );
+  box-shadow:
+    inset 0 1px 0 var(--cell-frost-top, rgba(255, 255, 255, .85)),
+    0 16px 38px var(--cell-frost-shadow, rgba(20, 40, 80, .12));
+  backdrop-filter: blur(var(--cell-blur-frost, 26px)) saturate(var(--cell-saturate-frost, 130%));
+  -webkit-backdrop-filter: blur(var(--cell-blur-frost, 26px)) saturate(var(--cell-saturate-frost, 130%));
+}
+
+/* ---------- 扁平卡片 ---------- */
+.cell-glass--flat {
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+}
+
+/* ---------- 降级：实心表面 ---------- */
+.cell-glass.is-fallback {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--cell-solid-bg, #ffffff) !important;
+  border: 1px solid var(--cell-solid-line, rgba(16, 40, 80, .07));
+  box-shadow: 0 10px 24px var(--cell-liquid-shadow, rgba(20, 40, 80, .18)) !important;
+}

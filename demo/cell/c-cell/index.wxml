@@ -1,0 +1,28 @@
+<view
+  class="cell-cell {{divider ? 'has-divider' : ''}} {{clickable ? 'is-clickable' : ''}} {{done ? 'is-done' : ''}} custom-class"
+  hover-class="{{clickable ? 'cell-pressed' : 'none'}}"
+  hover-stay-time="80"
+  aria-role="{{clickable ? 'button' : ''}}"
+  aria-label="{{title}}"
+  bindtap="onTap"
+>
+  <slot name="leading"></slot>
+
+  <view wx:if="{{status !== 'none'}}" class="cell-cell__tri cell-cell__tri--{{status}}"></view>
+
+  <view class="cell-cell__main">
+    <view class="cell-cell__title">
+      <slot name="title"></slot>
+      <text wx:if="{{title}}" class="cell-cell__title-text">{{title}}</text>
+    </view>
+    <view wx:if="{{meta}}" class="cell-cell__meta">
+      <text>{{meta}}</text>
+    </view>
+  </view>
+
+  <view class="cell-cell__right cell-cell__right--{{tone}}">
+    <slot name="right"></slot>
+    <text wx:if="{{right}}" class="cell-cell__right-text">{{right}}</text>
+    <view wx:if="{{chevron}}" class="cell-ic cell-ic--chev cell-cell__chev"></view>
+  </view>
+</view>

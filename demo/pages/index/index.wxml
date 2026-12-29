@@ -1,0 +1,40 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark bg-dusk' : 'bg-blueprint'}}">
+  <view style="height: {{statusBarHeight}}px"></view>
+
+  <view class="screen">
+    <c-nav-bar title="滨江壹号院" bind:menu="onMenuTap" bind:titleclick="onTitleTap">
+      <view slot="right" class="theme-toggle" bindtap="onToggleTheme">{{theme === 'dark' ? '日间' : '夜间'}}</view>
+    </c-nav-bar>
+
+    <view class="date-line">
+      <view class="cell-ic cell-ic--cal date-line__ic"></view>
+      <text>今天 · 12月29日</text>
+    </view>
+
+    <view class="gap-20">
+      <c-hero-stat value="{{pending}}" label="项待你处理" sub="{{heroSub}}" metrics="{{metrics}}" />
+    </view>
+
+    <view class="gap-16">
+      <c-sheet>
+        <c-cell
+          wx:for="{{tasks}}"
+          wx:key="id"
+          title="{{item.title}}"
+          meta="{{item.meta}}"
+          status="{{item.done ? 'green' : item.status}}"
+          tone="{{item.done ? 'green' : item.tone}}"
+          right="{{item.done ? '已完成' : item.right}}"
+          chevron="{{!item.done}}"
+          divider="{{index !== 0}}"
+          done="{{item.done}}"
+          clickable
+          data-index="{{index}}"
+          bind:click="onTaskTap"
+        />
+      </c-sheet>
+    </view>
+  </view>
+
+  <c-dock fixed value="todo" items="{{dockItems}}" bind:change="onDockChange" />
+</view>

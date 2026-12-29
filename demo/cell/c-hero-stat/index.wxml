@@ -1,0 +1,34 @@
+<view class="cell-hero custom-class">
+  <view class="cell-hero__top">
+    <text class="cell-hero__num">{{value}}</text>
+    <view
+      wx:if="{{showArrow}}"
+      class="cell-hero__arrow"
+      hover-class="cell-pressed"
+      aria-role="button"
+      aria-label="查看全部"
+      bindtap="onArrowTap"
+    >
+      <view class="cell-ic cell-ic--arrow-up cell-hero__arrow-ic"></view>
+    </view>
+    <view class="cell-hero__side">
+      <text class="cell-hero__label">{{label}}</text>
+      <text wx:if="{{sub}}" class="cell-hero__sub">{{sub}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{list.length}}" class="cell-hero__metrics">
+    <view
+      wx:for="{{list}}"
+      wx:key="_key"
+      class="cell-hero__metric cell-hero__metric--{{item._tone}}"
+      data-index="{{index}}"
+      bindtap="onMetricTap"
+    >
+      <image wx:if="{{item.icon}}" class="cell-hero__metric-img" src="{{item.icon}}" mode="aspectFit" />
+      <view wx:elif="{{item._ic}}" class="cell-ic cell-ic--{{item._ic}} cell-hero__metric-ic"></view>
+      <text class="cell-hero__metric-label">{{item._label}}</text>
+      <text class="cell-hero__metric-val">{{item._value}}</text>
+    </view>
+  </view>
+</view>

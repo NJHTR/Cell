@@ -1,0 +1,3 @@
+<view class="cell-glass cell-glass--{{variant}} {{fallback ? 'is-fallback' : ''}} custom-class" style="{{styleStr}}">
+  <slot></slot>
+</view>

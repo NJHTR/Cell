@@ -1,0 +1,62 @@
+/* c-segmented · 分段控制
+   浅灰底槽（flat-sub）+ 1px 细线 + 白色滑块（flat-active），
+   v17 参数：高 38 / 内边距 3 / 圆角 14 / 滑块圆角 11 */
+
+:host {
+  display: block;
+}
+
+.cell-seg {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--cell-seg-h, 38px);
+  padding: var(--cell-seg-pad, 3px);
+  border-radius: var(--cell-seg-radius, 14px);
+  background: var(--cell-flat-sub, #eef2f7);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+}
+
+.cell-seg__blob {
+  position: absolute;
+  left: var(--cell-seg-pad, 3px);
+  top: var(--cell-seg-pad, 3px);
+  height: var(--cell-seg-item-h, 30px);
+  border-radius: var(--cell-seg-item-radius, 11px);
+  z-index: 0;
+  pointer-events: none;
+  background: var(--cell-flat-active, #ffffff);
+  transition:
+    transform .32s cubic-bezier(.34, 1.4, .64, 1),
+    width .26s cubic-bezier(.34, 1.4, .64, 1),
+    opacity .18s ease;
+  will-change: transform, width;
+}
+
+.cell-seg__item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: var(--cell-seg-item-h, 30px);
+  border-radius: var(--cell-seg-item-radius, 11px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-1, #667689);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-seg__label {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.cell-seg__item.is-active {
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-seg__item.is-active .cell-seg__label {
+  font-weight: 600;
+}

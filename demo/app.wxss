@@ -1,0 +1,95 @@
+/* Cell UI 示例小程序 · 全局样式 */
+@import "./cell/tokens.wxss";
+@import "./cell/base.wxss";
+
+page {
+  background: #EEF5FE;
+  font-family: var(--cell-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
+  color: #10151C;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.page.cell-theme-dark {
+  color: #F3F8FF;
+}
+
+/* ---------- 预设背景 1：蓝图日光（浅色） ---------- */
+.bg-blueprint {
+  background-color: #EEF5FE;
+  background-image:
+    radial-gradient(55% 26% at 88% -4%, rgba(255, 226, 170, .45), transparent 72%),
+    linear-gradient(rgba(37, 99, 235, .07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, .07) 1px, transparent 1px),
+    linear-gradient(rgba(37, 99, 235, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, .045) 1px, transparent 1px),
+    linear-gradient(180deg, #F9FCFF 0%, #EEF5FE 55%, #E2EDFB 100%);
+  background-size: 100% 100%, 24px 24px, 24px 24px, 120px 120px, 120px 120px, 100% 100%;
+  background-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat;
+}
+
+/* ---------- 预设背景 2：暮色工地（深色） ---------- */
+.bg-dusk {
+  background-color: #0B1E3E;
+  background-image:
+    radial-gradient(120% 52% at 50% 100%, rgba(255, 166, 104, .62) 0%, rgba(255, 166, 104, 0) 68%),
+    linear-gradient(180deg, #0B1E3E 0%, #153460 40%, #4C4E7A 64%, #B86F5C 86%, #E0956A 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+}
+
+.screen {
+  padding: 0 16px 136px;
+  box-sizing: border-box;
+}
+
+/* 导航栏右侧的主题切换按钮 */
+.theme-toggle {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cell-ink-1, #667689);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  box-sizing: border-box;
+}
+
+/* 日期行（待办 / 工作记录共用） */
+.date-line {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--cell-ink-1, #667689);
+}
+
+.date-line__ic {
+  width: 14px;
+  height: 14px;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.gap-14 {
+  margin-top: 14px;
+}
+
+.gap-16 {
+  margin-top: 16px;
+}
+
+.gap-20 {
+  margin-top: 20px;
+}

@@ -1,0 +1,70 @@
+/* 工作台页 · 布局 */
+.agent-screen {
+  padding: 0 16px 236px;
+  box-sizing: border-box;
+}
+
+.agent-landing {
+  margin-top: 66px;
+  padding: 0 8px;
+}
+
+.agent-landing__title {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  line-height: 1.25;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.agent-landing__desc {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cell-ink-1, #667689);
+}
+
+.agent-landing__num {
+  color: var(--cell-brand, #1F7AEC);
+  font-weight: 600;
+}
+
+.agent-next {
+  margin-top: 26px;
+}
+
+.suggest-row {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.suggest {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cell-ink-0, #10151C);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.messages {
+  padding: 4px 2px 0;
+}
+
+.composer-wrap {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 100px;
+  bottom: calc(100px + constant(safe-area-inset-bottom));
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  z-index: 25;
+}

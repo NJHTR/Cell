@@ -1,0 +1,9 @@
+{
+  "usingComponents": {
+    "c-nav-bar": "../../cell/c-nav-bar/index",
+    "c-segmented": "../../cell/c-segmented/index",
+    "c-sheet": "../../cell/c-sheet/index",
+    "c-cell": "../../cell/c-cell/index",
+    "c-dock": "../../cell/c-dock/index"
+  }
+}

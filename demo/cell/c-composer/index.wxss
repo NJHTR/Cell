@@ -1,0 +1,66 @@
+/* c-composer · AI 输入条
+   扁平卡片胶囊：白底 + 1px 细线，无阴影无模糊（v12 起与 Dock 区分：Dock 是玻璃，输入条是扁平）。
+   定位交给使用方：通常 position: fixed / absolute，bottom 100px（Dock 58 + 22 + 20 间距）。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: var(--cell-composer-h, 54px);
+  padding: 0 7px 0 16px;
+  border-radius: var(--cell-composer-radius, 27px);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+}
+
+.cell-composer.is-disabled {
+  opacity: .55;
+}
+
+.cell-composer__cam {
+  width: 20px;
+  height: 20px;
+  color: var(--cell-ink-1, #667689);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-composer__input {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--cell-composer-h, 54px) - 2px);
+  font-size: 13.5px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-composer__ph {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-composer__send {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cell-primary, #1F7AEC);
+  color: var(--cell-on-primary, #ffffff);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-composer__send--hover {
+  opacity: .82;
+}
+
+.cell-composer__send-ic {
+  width: 18px;
+  height: 18px;
+}

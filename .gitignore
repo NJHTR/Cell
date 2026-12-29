@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# 微信开发者工具个人配置
+demo/project.private.config.json
+demo/miniprogram_npm/
+
+# 编辑器
+.vscode/
+.idea/
+
+# 截图预生成的临时产物
+scripts/.preview-out/

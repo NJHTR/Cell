@@ -1,0 +1,117 @@
+/* c-hero-stat · 首页大数字指标
+   52px / 700 等宽数字 + 30px 圆形品牌色箭头（12% 品牌底 + 28% 品牌边）
+   + 17px 说明 + 12.5px 次要说明；底部三列小指标（图标 15px 跟随语义色）。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-hero {
+  padding: 0 2px;
+}
+
+/* ---------- 大数字行 ---------- */
+.cell-hero__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cell-hero__num {
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-hero__arrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cell-brand-soft, rgba(31, 122, 236, .12));
+  border: 1px solid var(--cell-brand-soft-line, rgba(31, 122, 236, .28));
+  color: var(--cell-brand, #1F7AEC);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-hero__arrow-ic {
+  width: 17px;
+  height: 17px;
+}
+
+.cell-hero__side {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cell-hero__label {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-hero__sub {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--cell-ink-1, #667689);
+}
+
+/* ---------- 底部小指标 ---------- */
+.cell-hero__metrics {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 0 4px;
+}
+
+.cell-hero__metric {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--cell-ink-1, #667689);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-hero__metric-img {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.cell-hero__metric-ic {
+  width: 15px;
+  height: 15px;
+  color: var(--cell-ink-1, #667689);
+}
+
+.cell-hero__metric--blue .cell-hero__metric-ic {
+  color: var(--cell-tone-blue, #1F7AEC);
+}
+
+.cell-hero__metric--amber .cell-hero__metric-ic {
+  color: var(--cell-tone-amber, #D98600);
+}
+
+.cell-hero__metric--green .cell-hero__metric-ic {
+  color: var(--cell-tone-green, #1E9E72);
+}
+
+.cell-hero__metric-val {
+  color: var(--cell-ink-0, #10151C);
+  font-weight: 600;
+}
