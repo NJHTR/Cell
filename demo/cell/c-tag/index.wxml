@@ -1,0 +1,10 @@
+<view
+  class="cell-tag cell-tag--{{type}} cell-tag--{{effect}} cell-tag--{{size}} {{round ? 'is-round' : ''}} custom-class"
+  hover-class="{{closable ? 'none' : 'cell-pressed'}}"
+  aria-role="button"
+  bindtap="onTap"
+>
+  <slot></slot>
+  <text wx:if="{{text}}" class="cell-tag__text">{{text}}</text>
+  <view wx:if="{{closable}}" class="cell-ic cell-ic--close cell-tag__close" aria-role="button" aria-label="关闭" catchtap="onClose"></view>
+</view>

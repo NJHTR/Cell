@@ -11,63 +11,53 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = resolve(ROOT, 'miniprogram_dist');
 mkdirSync(OUT, { recursive: true });
 
-function vars(map) {
-  return Object.entries(map)
-    .map(([k, v]) => `  ${PREFIX}${k}: ${v};`)
-    .join('\n');
-}
+const section = (title) => `\n  /* ---- ${title} ---- */\n`;
 
-function section(title) {
-  return `\n  /* ---- ${title} ---- */\n`;
-}
+const GROUPS = [
+  ['文字与线条', ['ink-0', 'ink-1', 'ink-2', 'ink-3', 'line']],
+  ['品牌与语义色', ['brand', 'brand-soft', 'brand-soft-line', 'primary', 'primary-pressed', 'primary-shadow', 'on-primary', 'tone-blue', 'tone-amber', 'tone-green', 'tone-blue-soft', 'tone-amber-soft', 'tone-green-soft', 'coral', 'coral-soft', 'green', 'danger', 'danger-soft', 'tri-blue', 'tri-neutral']],
+  ['表面与交互', ['bg-page', 'flat-card', 'flat-line', 'flat-sub', 'flat-active', 'solid-bg', 'solid-line', 'input-bg', 'switch-off', 'slider-track', 'mask', 'toast-bg', 'toast-fg', 'nav-bg', 'thumb', 'thumb-shadow', 'shadow-card', 'shadow-float']],
+  ['液态玻璃（CSS 近似）', ['liquid-a', 'liquid-b', 'liquid-c', 'liquid-top', 'liquid-bot', 'liquid-edge', 'liquid-hair', 'liquid-shadow']],
+  ['磨砂玻璃（CSS 近似）', ['frost-a', 'frost-b', 'frost-top', 'frost-shadow']],
+  ['其它', ['badge-ring', 'bubble-shadow']],
+];
 
-/** 按语义分组输出浅色 / 深色变量，便于阅读与覆盖 */
-function themedVars(theme, shared) {
-  const src = Object.assign({}, SHARED, theme, shared || {});
-  const g = (keys) =>
-    keys
-      .map((k) => `  ${PREFIX}${k}: ${src[k]};`)
-      .join('\n');
+const SECTIONS = {
+  '圆角与尺寸': ['radius-sm', 'radius-md', 'radius-lg', 'radius-xl', 'radius-pill', 'squircle', 'card-radius', 'sheet-radius', 'sheet-pad-x', 'nav-h', 'btn-h', 'btn-h-sm', 'btn-h-lg', 'input-h', 'switch-w', 'switch-h', 'switch-w-sm', 'switch-h-sm', 'slider-h', 'slider-thumb', 'dialog-radius', 'popup-radius', 'tabbar-h'],
+  '模糊': ['blur-liquid', 'blur-frost', 'blur-nav', 'saturate', 'saturate-frost'],
+  '动效': ['ease-spring', 'ease-out', 'dur'],
+  '字体': ['font'],
+};
 
-  const groups = [
-    ['文字与线条', ['ink-0', 'ink-1', 'ink-2', 'line']],
-    ['品牌与语义色', ['brand', 'brand-soft', 'brand-soft-line', 'primary', 'primary-shadow', 'on-primary', 'tone-blue', 'tone-amber', 'tone-green', 'coral', 'green', 'danger', 'tri-blue', 'tri-neutral']],
-    ['扁平表面', ['flat-card', 'flat-line', 'flat-sub', 'flat-active', 'solid-bg', 'solid-line']],
-    ['液态玻璃', ['liquid-a', 'liquid-b', 'liquid-c', 'liquid-top', 'liquid-bot', 'liquid-edge', 'liquid-hair', 'liquid-shadow']],
-    ['磨砂玻璃', ['frost-a', 'frost-b', 'frost-top', 'frost-shadow']],
-    ['圆形玻璃按钮', ['btn-a', 'btn-b', 'btn-c', 'btn-top', 'btn-bot', 'btn-edge', 'btn-hair', 'btn-shadow']],
-    ['悬浮 Dock 与滑块', ['dock-bg-a', 'dock-bg-b', 'dock-border', 'dock-shadow', 'dock-active', 'blob-a', 'blob-b', 'blob-c', 'blob-top', 'blob-bot', 'blob-edge', 'blob-hair', 'blob-shadow']],
-    ['其它', ['badge-ring', 'bubble-shadow']],
-  ];
-
+function themedVars(theme, withShared) {
   let out = '';
-  for (const [title, keys] of groups) {
+  for (const [title, keys] of GROUPS) {
     const used = keys.filter((k) => k in theme);
     if (!used.length) continue;
-    out += section(title) + g(used) + '\n';
+    out += section(title) + used.map((k) => `  ${PREFIX}${k}: ${theme[k]};`).join('\n') + '\n';
   }
-  if (shared) out += section('尺寸') + g(shared.dims) + '\n' + section('模糊') + g(shared.blur) + '\n' + section('动效') + g(shared.motion) + '\n' + section('字体') + g(['font']) + '\n';
+  if (withShared) {
+    for (const [title, keys] of Object.entries(SECTIONS)) {
+      out += section(title) + keys.map((k) => `  ${PREFIX}${k}: ${SHARED[k]};`).join('\n') + '\n';
+    }
+  }
   return out;
 }
 
-const dims = ['squircle', 'dock-h', 'dock-pad', 'dock-radius', 'dock-item-h', 'dock-item-radius', 'sheet-radius', 'sheet-pad-x', 'seg-h', 'seg-pad', 'seg-radius', 'seg-item-h', 'seg-item-radius', 'search-h', 'search-radius', 'composer-h', 'composer-radius', 'bubble-radius', 'bubble-tail', 'nav-h', 'nav-btn'];
-const blur = ['blur-liquid', 'blur-frost', 'blur-dock', 'saturate', 'saturate-frost'];
-const motion = ['ease-spring', 'ease-out', 'dur'];
-
 const tokensWxss = `/* ============================================================
  * Cell UI · tokens.wxss
- * 由 scripts/build-tokens.mjs 自动生成，请勿手改；改 scripts/tokens.mjs 后重跑 npm run build:tokens
+ * 由 scripts/build-tokens.mjs 自动生成，请勿手改；改 scripts/tokens.mjs 后重跑 npm run build
  *
  * 用法：在小程序 app.wxss 中引入
  *   @import "./components/cell/tokens.wxss";
  * 主题切换：在页面根节点加 class="cell-theme-dark"（或 cell-theme-light）即可整体切换。
  * ============================================================ */
 page,
-.cell-theme-light {${themedVars(LIGHT, { dims, blur, motion })}
+.cell-theme-light {${themedVars(LIGHT, true)}
 }
 
 .cell-theme-dark {${section('深色主题 · 暮色工地')}
-${themedVars(DARK, null)}
+${themedVars(DARK, false)}
 }
 `;
 
@@ -102,9 +92,50 @@ const baseWxss = `/* ===========================================================
 
 ${iconRules}
 
-/* 按压态：整块轻微变淡（原型 .task-row:active） */
+/* 按压态：整块轻微变淡 */
 .cell-pressed {
   opacity: .76;
+}
+
+/* 通用旋转动画（按钮 loading / 加载中 / Toast loading） */
+@keyframes cell-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cell-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cell-pop-in {
+  from { opacity: 0; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cell-slide-up {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cell-slide-down {
+  from { opacity: 0; transform: translate3d(0, -24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cell-pop-center {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.92); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes cell-slide-in-left {
+  from { opacity: 0; transform: translate3d(-24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes cell-slide-in-right {
+  from { opacity: 0; transform: translate3d(24px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 `;
 

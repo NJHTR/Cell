@@ -1,0 +1,13 @@
+.icon-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.icon-cell {
+  width: 16.66%;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-1, #667689);
+}

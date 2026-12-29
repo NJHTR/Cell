@@ -1,0 +1,9 @@
+<view class="cell-progress custom-class">
+  <view class="cell-progress__track" style="height:{{strokeWidth}}px;border-radius:{{strokeWidth}}px;">
+    <view
+      class="cell-progress__inner cell-progress__inner--{{status}}"
+      style="width:{{percent}}%;{{color ? 'background:' + color + ';' : ''}}"
+    ></view>
+  </view>
+  <text wx:if="{{showText}}" class="cell-progress__text">{{percent}}%</text>
+</view>

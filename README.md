@@ -1,70 +1,115 @@
 # Cell UI
 
 > 微信小程序 · 液态玻璃 × 磨砂玻璃组件库
-> 原生 `wxml + wxss + js`，零第三方依赖，10 个核心组件 + 2 套预设主题 + 可直接导入微信开发者工具运行的示例小程序。
+> 原生 `wxml + wxss + js`，零第三方依赖，**28 个原子组件** + **WebGL 真实液态玻璃引擎** + 可直接导入微信开发者工具运行的示例小程序。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![miniprogram](https://img.shields.io/badge/miniprogram-%E5%8E%9F%E7%94%9F%E7%BB%84%E4%BB%B6-07C160.svg)](#)
-[![components](https://img.shields.io/badge/components-10-1F7AEC.svg)](./docs/components/)
+[![components](https://img.shields.io/badge/components-28-1F7AEC.svg)](./docs/components/)
+[![glass](https://img.shields.io/badge/glass-WebGL%20%E7%9C%9F%E6%8A%98%E5%B0%84-8B5CF6.svg)](./docs/glass.md)
 
 ---
 
 ## 预设效果
 
-示例小程序完整还原了「悬浮 Dock + 扁平卡片 + 状态三角 + 液态玻璃按钮」的设计体系，五屏预设与组件实验室均可直接导入微信开发者工具运行。
+示例小程序按组件分类组织（首页 → 六个分类页），其中「液态玻璃」页直接在微信 WebGL 画布上运行真实折射着色器：
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/preview-todo-light.png" width="200" alt="待办"><br><sub>待办 · 首页指标</sub></td>
-    <td align="center"><img src="docs/images/preview-work-light.png" width="200" alt="工作记录"><br><sub>工作记录 · 分段控制</sub></td>
-    <td align="center"><img src="docs/images/preview-agent-light.png" width="200" alt="工作台"><br><sub>工作台 · AI 输入条</sub></td>
-    <td align="center"><img src="docs/images/preview-kb-light.png" width="200" alt="资料库"><br><sub>资料库 · 搜索框</sub></td>
-    <td align="center"><img src="docs/images/preview-me-light.png" width="200" alt="我的"><br><sub>我的 · 资料卡</sub></td>
+    <td align="center"><img src="docs/images/preview-glass.png" width="200" alt="WebGL 液态玻璃"><br><sub>WebGL 液态玻璃 · 常态</sub></td>
+    <td align="center"><img src="docs/images/preview-glass-press.png" width="200" alt="WebGL 液态玻璃按压"><br><sub>按住 Dock 选中项 → 升起液态透镜</sub></td>
+    <td align="center"><img src="docs/images/preview-home.png" width="200" alt="首页"><br><sub>首页 · 分类索引</sub></td>
   </tr>
 </table>
 
-<details>
-<summary>查看深色预设（暮色工地）与组件实验室</summary>
-<br>
 <table>
   <tr>
-    <td align="center"><img src="docs/images/preview-todo-dark.png" width="200" alt="待办 · 深色"></td>
-    <td align="center"><img src="docs/images/preview-agent-dark.png" width="200" alt="工作台 · 深色"></td>
-    <td align="center"><img src="docs/images/preview-me-dark.png" width="200" alt="我的 · 深色"></td>
-    <td align="center"><img src="docs/images/preview-lab-light.png" width="200" alt="组件实验室"></td>
+    <td align="center"><img src="docs/images/preview-basic.png" width="200" alt="基础组件"><br><sub>基础 · Icon / Button / Cell</sub></td>
+    <td align="center"><img src="docs/images/preview-form.png" width="200" alt="表单组件"><br><sub>表单 · Form / Input / Slider …</sub></td>
+    <td align="center"><img src="docs/images/preview-data.png" width="200" alt="数据展示"><br><sub>数据展示 · Card / Tag / Badge …</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/preview-dialog.png" width="200" alt="弹窗"><br><sub>反馈 · Dialog 弹窗</sub></td>
+    <td align="center"><img src="docs/images/preview-navigation.png" width="200" alt="导航组件"><br><sub>导航 · NavBar / Tabs / TabBar</sub></td>
+    <td align="center"><img src="docs/images/preview-feedback.png" width="200" alt="反馈组件"><br><sub>反馈 · Popup / ActionSheet / Toast</sub></td>
   </tr>
 </table>
-</details>
 
-> 截图由 `scripts/preview.mjs` 直接抽取 `miniprogram_dist` 里**真实的 WXSS** 无头渲染生成，与组件样式同源，改完样式重跑即可刷新。
-
----
-
-## 特性
-
-- **原生小程序组件**：`Component({...})` + WXML + WXSS，不依赖 Vue / Taro / uni-app，任何小程序项目（原生、TypeScript、Mpvue 编译产物均可）直接可用。
-- **一套令牌，双主题**：`tokens.wxss` 定义约 90 个 `--cell-*` 设计令牌，浅色（蓝图日光）/ 深色（暮色工地）一键切换；所有组件对令牌都有兜底默认值，不引入 tokens 也能正常显示。
-- **克制的液态玻璃**：不是满屏毛玻璃——只有 **悬浮 Dock** 与 **顶部圆形菜单按钮** 使用液态玻璃，其余表面保持扁平无阴影（白底 + 1px 细线），层次靠背景色差、描边与字重表达。
-- **真正的玻璃滑块**：Dock 选中项与分段控制下方有会「跟手滑动」的液态玻璃滑块，带弹性过渡与连续曲率圆角（`corner-shape: superellipse(1.35)`，不支持的机型自动回落普通圆角）。
-- **多端细节到位**：状态三角、语义色（琥珀 / 蓝 / 绿 / 珊瑚）、红点角标（>99 显示 99+）、安全区适配、`hover-class` 按压反馈、可降级 `fallback` 实心表面。
-- **零运行依赖**：不需要 npm 也能用——拷贝 `miniprogram_dist` 文件夹即可。
+> 截图由 `scripts/preview.mjs` 生成：常规组件页抽取 `miniprogram_dist` 里**真实的 WXSS** 渲染；液态玻璃页在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js` 的 WebGL 引擎**，与小程序端同一套着色器与弹簧物理。
 
 ---
 
 ## 组件一览
 
-| 组件 | 说明 | 关键能力 |
-|---|---|---|
-| [`c-glass`](./docs/components/c-glass.md) | 玻璃表面容器 | `liquid` / `frost` / `flat` 三种材质，圆角、模糊、降级 |
-| [`c-dock`](./docs/components/c-dock.md) | 悬浮玻璃 Dock | 磨砂底座 + 液态玻璃滑块、红点角标、`fixed` 吸底 |
-| [`c-nav-bar`](./docs/components/c-nav-bar.md) | 页面导航行 | 圆形液态玻璃菜单按钮 + 居中标题 + 左右插槽 |
-| [`c-sheet`](./docs/components/c-sheet.md) | 列表卡片容器 | 扁平卡片（默认）/ 磨砂 / 液态，28px 圆角 |
-| [`c-cell`](./docs/components/c-cell.md) | 列表项 | 四种状态三角、五种语义色、箭头、完成划线态 |
-| [`c-segmented`](./docs/components/c-segmented.md) | 分段控制 | 弹性滑块、受控 `value` |
-| [`c-composer`](./docs/components/c-composer.md) | AI 输入条 | 相机按钮、发送按钮、受控输入、回车发送 |
-| [`c-bubble`](./docs/components/c-bubble.md) | 消息气泡 | `ai` 扁平卡片 / `user` 品牌蓝实心，支持富内容插槽 |
-| [`c-hero-stat`](./docs/components/c-hero-stat.md) | 大数字指标 | 52px 数字 + 圆形箭头 + 三列语义小指标 |
-| [`c-search-bar`](./docs/components/c-search-bar.md) | 搜索框 | 只读入口模式、清空按钮、搜索事件 |
+### 基础组件（5）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-icon`](./docs/components/basic.md#c-icon-图标) | 图标：45 个内置单线图标 + 图片 `src`，`size` / `color` / `spin` |
+| [`c-button`](./docs/components/basic.md#c-button-按钮) | 按钮：`primary` / `default` / `ghost` / `danger`，`large` / `default` / `small`，`round` / `plain` / `block` / `loading` / `disabled` |
+| [`c-divider`](./docs/components/basic.md#c-divider-分割线) | 分割线：文字 / 虚线 / 左右内缩 / 文字位置 |
+| [`c-cell`](./docs/components/basic.md#c-cell-单元格) | 单元格：图标、状态三角、标题/描述、右侧文字、箭头、禁用 |
+| [`c-cell-group`](./docs/components/basic.md#c-cell-group-单元格组) | 单元格组：圆角卡片容器 + 分组标题 |
+
+### 表单组件（9）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-form`](./docs/components/form.md#c-form-表单) | 表单容器：`model` + `rules` 统一校验，`validate(callback)` / `validateField` / `clearValidate` |
+| [`c-form-item`](./docs/components/form.md#c-form-item-表单项) | 表单项：标签、必填星号、错误提示、`left` / `right` / `top` |
+| [`c-input`](./docs/components/form.md#c-input-输入框) | 输入框：`text` / `password` / `number` / `digit`、`clearable`、前后图标、插槽 |
+| [`c-switch`](./docs/components/form.md#c-switch-开关) | 开关：默认 / 小尺寸、自定义颜色、禁用 |
+| [`c-slider`](./docs/components/form.md#c-slider-滑块) | 滑块：拖动 / 点击轨道、`step` 吸附、`showValue`、自定义颜色 |
+| [`c-checkbox` / `c-checkbox-group`](./docs/components/form.md#c-checkbox--c-checkbox-group-复选框) | 复选框 / 复选框组：独立或分组受控 |
+| [`c-radio` / `c-radio-group`](./docs/components/form.md#c-radio--c-radio-group-单选框) | 单选框 / 单选框组：独立或分组受控 |
+
+### 数据展示（5）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-card`](./docs/components/data.md#c-card-卡片) | 卡片：标题 / 附加操作 / 阴影 / 圆角 / 内边距 / CSS 玻璃材质 |
+| [`c-tag`](./docs/components/data.md#c-tag-标签) | 标签：5 种语义 × 3 种效果（light / dark / plain）、可关闭 |
+| [`c-badge`](./docs/components/data.md#c-badge-徽标) | 徽标：数字 / 红点 / `max` 上限 / 自定义颜色 |
+| [`c-avatar`](./docs/components/data.md#c-avatar-头像) | 头像：图片 / 文字 / 图标、尺寸、圆 / 方 |
+| [`c-progress`](./docs/components/data.md#c-progress-进度条) | 进度条：百分比、线宽、颜色、4 种状态 |
+
+### 反馈组件（5）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-dialog`](./docs/components/feedback.md#c-dialog-弹窗) | 弹窗：标题 / 内容 / 插槽、确认取消按钮、`confirm` / `cancel` / `close` |
+| [`c-popup`](./docs/components/feedback.md#c-popup-弹出层) | 弹出层：`bottom` / `center` / `top` / `left` / `right` |
+| [`c-action-sheet`](./docs/components/feedback.md#c-action-sheet-动作面板) | 动作面板：操作列表、次级说明、禁用、危险色 |
+| [`c-toast`](./docs/components/feedback.md#c-toast-轻提示) | 轻提示：函数式调用 `open` / `success` / `fail` / `warning` / `loading` |
+| [`c-loading`](./docs/components/feedback.md#c-loading-加载) | 加载中：尺寸、文字、纵向排列 |
+
+### 导航组件（3）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-nav-bar`](./docs/components/navigation.md#c-nav-bar-顶部导航栏) | 顶部导航：自动适配状态栏、返回 / 菜单 / 隐藏、左右与标题插槽 |
+| [`c-tabs`](./docs/components/navigation.md#c-tabs-标签页) | 标签页：`line` / `pill`、角标、横向滚动、滑动指示器 |
+| [`c-tab-bar`](./docs/components/navigation.md#c-tab-bar-底部标签栏) | 底部标签栏：**WebGL 液态玻璃 Dock**（按下升起透镜 / 拖动跟手 / 松手回弹），无 `src` 自动 CSS 降级 |
+
+### 液态玻璃（WebGL）（1 + 引擎）
+
+| 组件 | 说明 |
+|---|---|
+| [`c-liquid-glass`](./docs/glass.md#c-liquid-glass-液态玻璃容器) | 液态玻璃容器：WebGL 真折射面板 + 可拖动凸透镜（放大 / 折射 / 弹簧跟随） |
+| `glass/*.js` | WebGL 引擎：着色器（Dock 透镜 / 表面折射 / 离屏 UI 纹理）+ 弹簧物理，供上面两个组件复用 |
+
+---
+
+## 为什么是「真」液态玻璃
+
+`c-liquid-glass` 与 `c-tab-bar` 的玻璃不是 CSS 毛玻璃近似，而是 WebGL 片元着色器逐像素计算（移植自微信小程序 `webgl-glass` 实验 v10）：
+
+- **折射**：用圆角矩形的有向距离场（SDF）求边缘法线，在玻璃倒角带内按法线方向偏移采样背景纹理，R/G/B 三通道微错位产生色散；
+- **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；
+- **弹性运动**：临界阻尼弹簧驱动位置 / 宽度 / 升起高度 / 速度拉伸（越快越被拉长压扁），松手吸附到最近标签并落回扁平胶囊；
+- **UI 纹理**：图标（SVG path 解析器绘制到离屏 2D 画布）与标签文字作为透明度蒙版上传为纹理，由着色器按选中态着色，因此能被透镜真实折射。
+
+运行前提：WebGL 无法直接读取下层 WXML 画面，所以需要传入与页面背景一致的**背景图纹理** `src`（示例用全屏 `<image mode="scaleToFill">`）。没有 `src`、WebGL 不可用或传 `fallback` 时，组件自动降级为 CSS 磨砂 Dock / 磨砂玻璃面板。详见[液态玻璃文档](./docs/glass.md)。
 
 ---
 
@@ -80,14 +125,15 @@
 @import "./components/cell/base.wxss";
 ```
 
-3. 在页面 JSON 里声明要用的组件（路径按你实际放置位置调整）：
+3. 在页面 JSON 里声明要用的组件：
 
 ```json
 {
   "usingComponents": {
-    "c-dock": "/components/cell/c-dock/index",
-    "c-sheet": "/components/cell/c-sheet/index",
-    "c-cell": "/components/cell/c-cell/index"
+    "c-button": "/components/cell/c-button/index",
+    "c-input": "/components/cell/c-input/index",
+    "c-cell": "/components/cell/c-cell/index",
+    "c-cell-group": "/components/cell/c-cell-group/index"
   }
 }
 ```
@@ -95,12 +141,10 @@
 4. 在 WXML 里使用：
 
 ```xml
-<c-sheet>
-  <c-cell title="3号楼 5层梁板砼浇筑旁站" meta="今天 14:00 · 3号楼 5层" status="coral" tone="amber" right="25 分钟后" chevron divider="{{false}}" clickable bind:click="onTaskTap" />
-  <c-cell title="2号楼钢筋隐蔽验收申请" meta="张工 · 2 小时前" status="default" tone="blue" right="待验收" chevron clickable bind:click="onTaskTap" />
-</c-sheet>
-
-<c-dock fixed value="todo" items="{{dockItems}}" bind:change="onDockChange" />
+<c-cell-group title="项目信息">
+  <c-cell title="项目名称" value="滨江壹号院" arrow clickable border="{{false}}" bind:click="onProjectTap" />
+</c-cell-group>
+<c-button type="primary" block round bind:click="onSubmit">提交</c-button>
 ```
 
 **方式二：npm（需在开发者工具里「构建 npm」）**
@@ -112,18 +156,12 @@ npm i @njhtr/cell
 ```json
 {
   "usingComponents": {
-    "c-dock": "@njhtr/cell/c-dock/index"
+    "c-button": "@njhtr/cell/c-button/index"
   }
 }
 ```
 
-```css
-/* app.wxss：npm 方式下按构建后的实际路径引入 */
-@import "./miniprogram_npm/@njhtr/cell/tokens.wxss";
-@import "./miniprogram_npm/@njhtr/cell/base.wxss";
-```
-
-> 更完整的安装、主题切换、常见问题见 [`docs/getting-started.md`](./docs/getting-started.md)。
+> 完整安装、主题切换、FAQ 见 [`docs/getting-started.md`](./docs/getting-started.md)。
 
 ---
 
@@ -131,9 +169,9 @@ npm i @njhtr/cell
 
 用**微信开发者工具**导入本仓库的 [`demo`](./demo) 目录即可（`demo/cell` 是 `miniprogram_dist` 的同步副本，无需构建 npm）：
 
-- 首页默认是「待办」预设，点击底部 Dock 切换 待办 / 记录 / 工作台 / 资料 / 我。
-- 右上角「夜间 / 日间」切换浅色与深色主题。
-- 「我的 → 组件实验室」查看全部组件、材质、状态与降级开关。
+- 首页按分类进入 基础 / 表单 / 数据展示 / 反馈 / 导航 / 液态玻璃 六个页面。
+- 首页「深色主题」开关演示令牌驱动的深浅主题切换。
+- **液态玻璃页**：全屏背景图 + WebGL 液态玻璃容器（拖动凸透镜）+ WebGL 液态玻璃 Dock（按住选中项升起、拖动、松手回弹）。
 - 导入时如提示 AppID 无效，选择「测试号」即可；或把 `demo/project.config.json` 的 `appid` 改成你自己的。
 
 ---
@@ -142,12 +180,15 @@ npm i @njhtr/cell
 
 | 文档 | 内容 |
 |---|---|
-| [快速开始](./docs/getting-started.md) | 引入方式、主题切换、目录结构、兼容性与 FAQ |
-| [预设效果](./docs/presets.md) | 五屏预设、预设主题与背景、如何复用预设页 |
-| [设计令牌](./docs/tokens.md) | 全部 `--cell-*` 令牌表、覆盖主题、品牌色定制 |
-| [液态玻璃原理](./docs/liquid-glass.md) | 四层玻璃结构、小程序端的近似与降级、squircle 与 mask 图标 |
-| [组件文档](./docs/components/) | 10 个组件的 Props / Events / Slots / 样式变量 / 示例 |
-| [扩展指南](./docs/extending.md) | 新增组件规范、组合组件、自定义图标、发布 npm、贡献流程 |
+| [快速开始](./docs/getting-started.md) | 引入方式、主题切换、容器约定、兼容性与 FAQ |
+| [设计令牌](./docs/tokens.md) | 全部 `--cell-*` 令牌表、覆盖主题、自定义主题 |
+| [液态玻璃（WebGL）](./docs/glass.md) | 着色器与弹簧原理、`c-liquid-glass` / `c-tab-bar` 用法、背景纹理要求、降级 |
+| [基础组件](./docs/components/basic.md) | `c-icon` `c-button` `c-divider` `c-cell` `c-cell-group` |
+| [表单组件](./docs/components/form.md) | `c-form` `c-form-item` `c-input` `c-switch` `c-slider` `c-checkbox*` `c-radio*` |
+| [数据展示](./docs/components/data.md) | `c-card` `c-tag` `c-badge` `c-avatar` `c-progress` |
+| [反馈组件](./docs/components/feedback.md) | `c-dialog` `c-popup` `c-action-sheet` `c-toast` `c-loading` |
+| [导航组件](./docs/components/navigation.md) | `c-nav-bar` `c-tabs` `c-tab-bar` |
+| [扩展指南](./docs/extending.md) | 组件规范、新增组件、扩展 WebGL 玻璃、自定义图标/主题、发布 npm |
 | [更新日志](./CHANGELOG.md) | 版本记录 |
 
 ---
@@ -158,20 +199,22 @@ npm i @njhtr/cell
 Cell/
 ├── miniprogram_dist/          # ★ 核心产物：拷贝这个文件夹即可使用
 │   ├── tokens.wxss            #   主题令牌（浅色 / 深色）—— 由脚本生成
-│   ├── base.wxss              #   图标 mask 与通用类 —— 由脚本生成
-│   └── c-*/index.{wxml,wxss,js,json}   # 10 个组件
+│   ├── base.wxss              #   45 个 mask 图标 + 动画关键帧 —— 由脚本生成
+│   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / dock-engine / surface-engine）
+│   └── c-*/index.{wxml,wxss,js,json}   # 28 个组件
 ├── demo/                      # 示例小程序（微信开发者工具可直接导入）
 │   ├── cell/                  # miniprogram_dist 的同步副本（生成）
-│   ├── pages/{index,work,agent,kb,me,lab}/
-│   └── utils/                 # Dock 图标生成、主题、路由
+│   ├── assets/bg-sky.jpg      # WebGL 演示用背景图
+│   ├── pages/{index,basic,form,data,feedback,navigation,glass}/
+│   └── utils/theme.js
 ├── docs/                      # 完整文档与截图
 ├── scripts/
-│   ├── tokens.mjs             # 设计令牌单一事实来源
+│   ├── tokens.mjs             # 设计令牌 + 图标单一事实来源
 │   ├── build-tokens.mjs       # 生成 tokens.wxss / base.wxss
 │   ├── sync-demo.mjs          # 同步 miniprogram_dist → demo/cell
-│   ├── check.mjs              # 仓库自检（JSON / JS 语法 / WXML 配对 / WXSS 令牌…）
-│   └── preview.mjs            # 抽取真实 WXSS 生成文档截图
-├── package.json               # npm 包元信息（miniprogram 字段指向 miniprogram_dist）
+│   ├── check.mjs              # 仓库自检（结构 / JSON / JS 语法 / WXML 配对 / WXSS 令牌…）
+│   └── preview.mjs            # 生成文档截图（含在浏览器中运行真实 WebGL 引擎）
+├── package.json
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── LICENSE
@@ -179,21 +222,12 @@ Cell/
 
 ---
 
-## 设计原则
-
-1. **克制**：默认无阴影、无渐变装饰；品牌色只出现在主按钮、选中态与链接。
-2. **只有两处玻璃**：悬浮 Dock 与顶部圆形菜单按钮；其余是扁平卡片与细线列表。
-3. **语义色只表达状态**：三角标、右侧状态文字、指标图标使用蓝 / 琥珀 / 绿 / 珊瑚。
-4. **令牌先行**：颜色、圆角、模糊、间距、动效全部走 `--cell-*`，改一处全站生效。
-5. **可降级**：`fallback` 一键切换实心表面；不支持 `corner-shape` 时自动回落普通圆角。
-
----
-
 ## 兼容性
 
-- 基础库 **≥ 2.11**（CSS 变量、`:host`、`backdrop-filter`；建议 2.20+）。
-- iOS / Android 微信 WebView 均可运行；`backdrop-filter` 不可用时自动退化为半透明渐变（视觉差异很小），也可主动开启 `fallback`。
-- `corner-shape: superellipse(1.35)` 为渐进增强：支持的 Chromium 内核呈现更圆润的连续曲率圆角，其余内核自动使用 `border-radius` 胶囊。
+- 基础库 **≥ 2.11**（CSS 变量、`:host`；WebGL 组件需要 canvas 2d 节点与离屏画布，建议 2.20+、真机调试）。
+- 常规 27 个组件不依赖 WebGL，iOS / Android 微信 WebView 直接可用。
+- `c-liquid-glass` / `c-tab-bar` 在 WebGL 不可用、未传 `src` 或 `fallback` 时自动降级为 CSS 磨砂样式。
+- 深色主题通过 `.cell-theme-dark` 类 + 令牌切换；WebGL Dock 额外支持 `theme="dark"`。
 
 ---
 

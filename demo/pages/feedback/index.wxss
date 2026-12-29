@@ -1,0 +1,36 @@
+.dialog-rich {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--cell-flat-sub, #eef2f7);
+  text-align: left;
+}
+
+.dialog-rich__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.popup-body {
+  padding: 8px 4px 4px;
+}
+
+.popup-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.popup-desc {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--cell-ink-1, #667689);
+}

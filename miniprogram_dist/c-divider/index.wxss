@@ -1,0 +1,37 @@
+/* c-divider · 分割线 */
+:host {
+  display: block;
+}
+
+.cell-divider {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.cell-divider__line {
+  flex: 1;
+  height: 1px;
+  background: var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.cell-divider__line.is-dashed {
+  background: transparent;
+  border-top: 1px dashed var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.cell-divider__text {
+  flex: none;
+  padding: 0 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-divider--left .cell-divider__line:first-child {
+  flex: 0 0 24px;
+}
+
+.cell-divider--right .cell-divider__line:last-child {
+  flex: 0 0 24px;
+}

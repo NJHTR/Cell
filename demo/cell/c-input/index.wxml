@@ -1,0 +1,29 @@
+<view class="cell-input cell-input--{{size}} {{disabled ? 'is-disabled' : ''}} {{focused ? 'is-focus' : ''}} {{readonly ? 'is-readonly' : ''}} custom-class">
+  <slot name="prefix"></slot>
+  <view wx:if="{{prefixIcon}}" class="cell-ic cell-ic--{{prefixIcon}} cell-input__icon"></view>
+  <input
+    class="cell-input__inner cell-input__inner--{{align}}"
+    value="{{inner}}"
+    type="{{nativeType}}"
+    password="{{passwordMode}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="cell-input__ph"
+    disabled="{{disabled}}"
+    read-only="{{readonly}}"
+    maxlength="{{maxlength}}"
+    confirm-type="{{confirmType}}"
+    bindinput="onInput"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+    bindconfirm="onConfirm"
+  />
+  <view
+    wx:if="{{clearable && inner && !disabled && !readonly}}"
+    class="cell-ic cell-ic--close cell-input__clear"
+    aria-role="button"
+    aria-label="清空"
+    catchtap="onClear"
+  ></view>
+  <view wx:if="{{suffixIcon}}" class="cell-ic cell-ic--{{suffixIcon}} cell-input__icon"></view>
+  <slot name="suffix"></slot>
+</view>

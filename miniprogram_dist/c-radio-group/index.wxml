@@ -1,0 +1,3 @@
+<view class="cell-radio-group custom-class" aria-role="radiogroup">
+  <slot></slot>
+</view>

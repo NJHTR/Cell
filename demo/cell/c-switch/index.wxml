@@ -1,0 +1,10 @@
+<view
+  class="cell-switch cell-switch--{{size}} {{inner ? 'is-on' : ''}} {{disabled ? 'is-disabled' : ''}} custom-class"
+  style="{{inner && activeColor ? 'background:' + activeColor + ';' : ''}}"
+  aria-role="switch"
+  aria-checked="{{inner}}"
+  aria-disabled="{{disabled}}"
+  bindtap="onTap"
+>
+  <view class="cell-switch__knob"></view>
+</view>

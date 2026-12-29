@@ -1,0 +1,7 @@
+<view wx:if="{{visible}}" class="cell-toast custom-class" style="z-index:{{zIndex}}">
+  <view class="cell-toast__box">
+    <view wx:if="{{loading}}" class="cell-toast__spinner"></view>
+    <view wx:elif="{{iconName}}" class="cell-ic cell-ic--{{iconName}} cell-toast__icon"></view>
+    <view wx:if="{{message}}" class="cell-toast__text">{{message}}</view>
+  </view>
+</view>

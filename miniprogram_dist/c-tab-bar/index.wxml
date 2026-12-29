@@ -1,0 +1,40 @@
+<view class="cell-tab-bar {{fixed ? 'is-fixed' : ''}} custom-class" style="z-index:{{zIndex}}">
+  <block wx:if="{{useGL && !webglFailed}}">
+    <canvas
+      type="webgl"
+      id="cellTabbarCanvas"
+      class="cell-tab-bar__canvas"
+      catchtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      catchtouchend="onTouchEnd"
+      catchtouchcancel="onTouchEnd"
+    ></canvas>
+    <view class="cell-tab-bar__badges">
+      <block wx:for="{{badgeList}}" wx:key="key">
+        <view wx:if="{{item.show}}" class="cell-tab-bar__badge" style="left:{{item.left}}%">{{item.text}}</view>
+      </block>
+    </view>
+  </block>
+
+  <view wx:else class="cell-tab-bar__css {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+    <view
+      wx:for="{{list}}"
+      wx:key="key"
+      class="cell-tab-bar__item {{current === item.key ? 'is-active' : ''}}"
+      data-key="{{item.key}}"
+      aria-role="tab"
+      aria-label="{{item.label}}"
+      bindtap="onCssTap"
+    >
+      <image
+        wx:if="{{item.iconImage}}"
+        class="cell-tab-bar__img"
+        src="{{current === item.key && item.iconImageActive ? item.iconImageActive : item.iconImage}}"
+        mode="aspectFit"
+      />
+      <view wx:else class="cell-ic cell-ic--{{item.icon}} cell-tab-bar__ic"></view>
+      <text class="cell-tab-bar__label">{{item.label}}</text>
+      <view wx:if="{{item._showBadge}}" class="cell-tab-bar__badge cell-tab-bar__badge--css">{{item._badge}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,96 @@
+@import "../base.wxss";
+
+/* c-action-sheet · 动作面板 */
+.cell-action-sheet {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.cell-action-sheet__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--cell-mask, rgba(8, 16, 32, .45));
+  animation: cell-fade-in .2s ease;
+}
+
+.cell-action-sheet__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  padding: 8px 8px 8px;
+  padding-bottom: calc(8px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  animation: cell-slide-up .24s ease;
+}
+
+.cell-action-sheet__desc {
+  margin-bottom: 8px;
+  padding: 12px 16px;
+  border-radius: var(--cell-radius-lg, 16px);
+  background: var(--cell-flat-card, #ffffff);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-action-sheet__list {
+  border-radius: var(--cell-radius-lg, 16px);
+  background: var(--cell-flat-card, #ffffff);
+  overflow: hidden;
+}
+
+.cell-action-sheet__item {
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-0, #10151C);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-action-sheet__item + .cell-action-sheet__item {
+  border-top: 1px solid var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.cell-action-sheet__item.is-disabled {
+  opacity: .4;
+}
+
+.cell-action-sheet__name {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.cell-action-sheet__subname {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-action-sheet__cancel {
+  margin-top: 8px;
+  height: 52px;
+  border-radius: var(--cell-radius-lg, 16px);
+  background: var(--cell-flat-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--cell-ink-0, #10151C);
+  -webkit-tap-highlight-color: transparent;
+}

@@ -1,21 +1,19 @@
 # 组件文档
 
-| 组件 | 说明 |
-|---|---|
-| [c-glass](./c-glass.md) | 玻璃表面容器：liquid / frost / flat 三种材质 |
-| [c-dock](./c-dock.md) | 悬浮玻璃 Dock：磨砂底座 + 液态玻璃滑块 |
-| [c-nav-bar](./c-nav-bar.md) | 页面导航行：圆形液态玻璃菜单按钮 + 标题 |
-| [c-sheet](./c-sheet.md) | 列表卡片容器 |
-| [c-cell](./c-cell.md) | 列表项：状态三角 + 语义色 + 箭头 |
-| [c-segmented](./c-segmented.md) | 分段控制：弹性滑块 |
-| [c-composer](./c-composer.md) | AI 输入条：相机 + 输入 + 发送 |
-| [c-bubble](./c-bubble.md) | 消息气泡：AI / 用户两种样式 |
-| [c-hero-stat](./c-hero-stat.md) | 大数字指标 + 三列小指标 |
-| [c-search-bar](./c-search-bar.md) | 搜索框：只读入口 / 可清空 |
+按 Element Plus 式分类组织的原子组件，共 28 个组件 + 1 套 WebGL 液态玻璃引擎：
+
+| 分类 | 文档 | 组件 |
+|---|---|---|
+| 基础组件 | [basic.md](./basic.md) | `c-icon` `c-button` `c-divider` `c-cell` `c-cell-group` |
+| 表单组件 | [form.md](./form.md) | `c-form` `c-form-item` `c-input` `c-switch` `c-slider` `c-checkbox` `c-checkbox-group` `c-radio` `c-radio-group` |
+| 数据展示 | [data.md](./data.md) | `c-card` `c-tag` `c-badge` `c-avatar` `c-progress` |
+| 反馈组件 | [feedback.md](./feedback.md) | `c-dialog` `c-popup` `c-action-sheet` `c-toast` `c-loading` |
+| 导航组件 | [navigation.md](./navigation.md) | `c-nav-bar` `c-tabs` `c-tab-bar` |
+| 液态玻璃（WebGL） | [../glass.md](../glass.md) | `c-liquid-glass` + `glass/*.js` 引擎 |
 
 通用约定：
 
-- 所有组件都支持 `custom-class` 外部类（`externalClasses: ['custom-class']`），用于从外部覆盖根节点样式，例如 `<c-sheet custom-class="my-sheet">`。
-- 组件不写外部 `margin`（`c-bubble` 的消息间距除外），布局间距由页面控制。
+- 所有组件支持 `custom-class` 外部类，用于从外部覆盖根节点样式。
+- 组件不写外部 `margin`（自带定位的 `c-nav-bar` / `c-dialog` / `c-popup` / `c-action-sheet` / `c-toast` / `c-tab-bar` 除外）。
 - 所有颜色 / 尺寸来自 `--cell-*` 令牌，可在 `app.wxss` 覆盖，详见[设计令牌](../tokens.md)。
-- 示例代码中的 `bind:click`、`bind:change` 等均为自定义事件，`bindtap` 为原生冒泡事件。
+- 表单类组件（`c-input` / `c-switch` / `c-slider` / `c-checkbox-group` / `c-radio-group` / `c-tabs` / `c-tab-bar`）均为受控组件：事件抛出后由页面回写 `value`。

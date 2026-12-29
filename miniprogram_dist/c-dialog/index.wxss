@@ -1,0 +1,87 @@
+/* c-dialog · 弹窗 */
+@import "../base.wxss";
+
+.cell-dialog {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.cell-dialog__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--cell-mask, rgba(8, 16, 32, .45));
+  animation: cell-fade-in .2s ease;
+}
+
+.cell-dialog__panel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 84%;
+  max-width: 320px;
+  box-sizing: border-box;
+  padding: 22px 20px 16px;
+  border-radius: var(--cell-dialog-radius, 24px);
+  background: var(--cell-flat-card, #ffffff);
+  box-shadow: var(--cell-shadow-float, 0 14px 40px rgba(20, 40, 80, .18));
+  animation: cell-pop-center .22s ease;
+}
+
+.cell-dialog__title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-dialog__body {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--cell-ink-1, #667689);
+}
+
+.cell-dialog__text {
+  display: block;
+}
+
+.cell-dialog__footer {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+.cell-dialog__btn {
+  flex: 1;
+  height: 44px;
+  border-radius: var(--cell-radius-md, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-dialog__btn--cancel {
+  background: var(--cell-flat-sub, #eef2f7);
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-dialog__btn--confirm {
+  background: var(--cell-primary, #1F7AEC);
+  color: var(--cell-on-primary, #ffffff);
+}
+
+.cell-dialog__btn.is-disabled {
+  opacity: .45;
+}

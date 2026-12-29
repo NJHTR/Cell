@@ -1,0 +1,3 @@
+<view class="cell-checkbox-group custom-class" aria-role="group">
+  <slot></slot>
+</view>

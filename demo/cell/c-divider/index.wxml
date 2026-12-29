@@ -1,0 +1,5 @@
+<view class="cell-divider cell-divider--{{contentPosition}} custom-class" style="padding: 0 {{inset}}px;">
+  <view wx:if="{{text}}" class="cell-divider__line {{dashed ? 'is-dashed' : ''}}"></view>
+  <text wx:if="{{text}}" class="cell-divider__text">{{text}}</text>
+  <view class="cell-divider__line {{dashed ? 'is-dashed' : ''}}"></view>
+</view>

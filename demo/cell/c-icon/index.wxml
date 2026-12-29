@@ -1,0 +1,2 @@
+<image wx:if="{{src}}" class="cell-icon__img custom-class" src="{{src}}" mode="aspectFit" style="{{imgStyle}}" />
+<view wx:else class="cell-icon cell-ic cell-ic--{{name}} {{spin ? 'is-spin' : ''}} custom-class" style="{{styleStr}}"></view>

@@ -1,0 +1,3 @@
+<view class="cell-form cell-form--{{labelPosition}} custom-class">
+  <slot></slot>
+</view>

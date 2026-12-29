@@ -1,0 +1,24 @@
+/* c-icon · 图标
+   内置图标来自 base.wxss 的 .cell-ic--<name>（CSS mask，颜色 = currentColor）。 */
+
+@import "../base.wxss";
+
+:host {
+  display: inline-block;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.cell-icon {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-icon.is-spin {
+  animation: cell-spin 1s linear infinite;
+}
+
+.cell-icon__img {
+  display: block;
+  vertical-align: middle;
+}

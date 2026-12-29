@@ -1,0 +1,88 @@
+/* 液态玻璃演示页：全屏背景图 + WebGL 液态玻璃容器 + WebGL Dock */
+.glass-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #dbe9ff;
+}
+
+.glass-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+}
+
+.glass-back {
+  position: fixed;
+  left: 16px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, .55);
+  color: #10151C;
+  box-shadow: 0 4px 14px rgba(20, 40, 80, .12);
+}
+
+.glass-top {
+  position: relative;
+  z-index: 2;
+  padding-left: 20px;
+  padding-right: 20px;
+  box-sizing: border-box;
+}
+
+.glass-title {
+  margin-top: 12px;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  line-height: 1.25;
+  color: #0F1E33;
+}
+
+.glass-hint {
+  margin-top: 6px;
+  min-height: 19px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: rgba(15, 30, 51, .66);
+}
+
+.glass-card {
+  position: relative;
+  z-index: 2;
+  margin: 20px 20px 0;
+}
+
+.glass-card__inner {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #0F1E33;
+}
+
+.glass-card__title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  line-height: 1.2;
+}
+
+.glass-card__desc {
+  margin-top: 8px;
+  max-width: 270px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(15, 30, 51, .74);
+}

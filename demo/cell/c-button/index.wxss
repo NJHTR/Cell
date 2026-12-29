@@ -1,0 +1,143 @@
+/* c-button · 按钮
+   高度：large 50 / default 44 / small 34；圆角 16 / 12 / 8；round 为 999px 胶囊。
+   primary 用实心品牌色 + 柔和品牌投影，其余类型无投影。 */
+
+@import "../base.wxss";
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--cell-btn-h, 44px);
+  padding: 0 20px;
+  border-radius: var(--cell-radius-md, 12px);
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .15s ease;
+}
+
+.cell-btn--large {
+  height: var(--cell-btn-h-lg, 50px);
+  padding: 0 26px;
+  border-radius: var(--cell-radius-lg, 16px);
+  font-size: 16px;
+}
+
+.cell-btn--small {
+  height: var(--cell-btn-h-sm, 34px);
+  padding: 0 14px;
+  border-radius: var(--cell-radius-sm, 8px);
+  font-size: 13px;
+}
+
+.cell-btn.is-round {
+  border-radius: 999px;
+}
+
+.cell-btn.is-block {
+  display: flex;
+  width: 100%;
+}
+
+/* ---------- 类型 ---------- */
+.cell-btn--default {
+  background: var(--cell-flat-sub, #eef2f7);
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-btn--primary {
+  background: var(--cell-primary, #1F7AEC);
+  color: var(--cell-on-primary, #ffffff);
+  box-shadow: 0 6px 16px var(--cell-primary-shadow, rgba(31, 122, 236, .22));
+}
+
+.cell-btn--ghost {
+  background: transparent;
+  color: var(--cell-brand, #1F7AEC);
+}
+
+.cell-btn--danger {
+  background: var(--cell-danger, #FF4D4F);
+  color: #ffffff;
+}
+
+/* ---------- 朴素按钮 ---------- */
+.cell-btn.is-plain {
+  background: transparent;
+  box-shadow: none;
+}
+
+.cell-btn--default.is-plain {
+  border-color: var(--cell-line, rgba(16, 21, 28, .08));
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-btn--primary.is-plain {
+  border-color: var(--cell-brand, #1F7AEC);
+  color: var(--cell-brand, #1F7AEC);
+}
+
+.cell-btn--danger.is-plain {
+  border-color: var(--cell-danger, #FF4D4F);
+  color: var(--cell-danger, #FF4D4F);
+}
+
+.cell-btn--ghost.is-plain {
+  border-color: var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+/* ---------- 状态 ---------- */
+.cell-btn.is-disabled {
+  opacity: .45;
+}
+
+.cell-btn--hover {
+  opacity: .82;
+}
+
+.cell-btn__text {
+  display: inline-flex;
+  align-items: center;
+}
+
+.cell-btn__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.cell-btn--large .cell-btn__icon {
+  width: 20px;
+  height: 20px;
+}
+
+.cell-btn--small .cell-btn__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.cell-btn__spinner {
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: cell-spin .8s linear infinite;
+}
+
+.cell-btn--small .cell-btn__spinner {
+  width: 14px;
+  height: 14px;
+}

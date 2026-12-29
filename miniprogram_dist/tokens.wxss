@@ -1,6 +1,6 @@
 /* ============================================================
  * Cell UI · tokens.wxss
- * 由 scripts/build-tokens.mjs 自动生成，请勿手改；改 scripts/tokens.mjs 后重跑 npm run build:tokens
+ * 由 scripts/build-tokens.mjs 自动生成，请勿手改；改 scripts/tokens.mjs 后重跑 npm run build
  *
  * 用法：在小程序 app.wxss 中引入
  *   @import "./components/cell/tokens.wxss";
@@ -12,6 +12,7 @@ page,
   --cell-ink-0: #10151C;
   --cell-ink-1: #667689;
   --cell-ink-2: #93a1b2;
+  --cell-ink-3: #b4bfcd;
   --cell-line: rgba(16, 21, 28, .08);
 
   /* ---- 品牌与语义色 ---- */
@@ -19,26 +20,44 @@ page,
   --cell-brand-soft: rgba(31, 122, 236, .12);
   --cell-brand-soft-line: rgba(31, 122, 236, .28);
   --cell-primary: #1F7AEC;
+  --cell-primary-pressed: #1866C9;
   --cell-primary-shadow: rgba(31, 122, 236, .22);
   --cell-on-primary: #ffffff;
   --cell-tone-blue: #1F7AEC;
   --cell-tone-amber: #D98600;
   --cell-tone-green: #1E9E72;
+  --cell-tone-blue-soft: rgba(31, 122, 236, .12);
+  --cell-tone-amber-soft: rgba(217, 134, 0, .14);
+  --cell-tone-green-soft: rgba(30, 158, 114, .14);
   --cell-coral: #FF6B5E;
+  --cell-coral-soft: rgba(255, 107, 94, .14);
   --cell-green: #1E9E72;
   --cell-danger: #FF4D4F;
+  --cell-danger-soft: rgba(255, 77, 79, .12);
   --cell-tri-blue: #2F80ED;
   --cell-tri-neutral: #a9b7c8;
 
-  /* ---- 扁平表面 ---- */
+  /* ---- 表面与交互 ---- */
+  --cell-bg-page: #EEF5FE;
   --cell-flat-card: #ffffff;
   --cell-flat-line: rgba(16, 21, 28, .06);
   --cell-flat-sub: #eef2f7;
   --cell-flat-active: #ffffff;
   --cell-solid-bg: #ffffff;
   --cell-solid-line: rgba(16, 40, 80, .07);
+  --cell-input-bg: #f1f4f8;
+  --cell-switch-off: rgba(16, 21, 28, .14);
+  --cell-slider-track: rgba(16, 21, 28, .10);
+  --cell-mask: rgba(8, 16, 32, .45);
+  --cell-toast-bg: rgba(16, 21, 28, .88);
+  --cell-toast-fg: #ffffff;
+  --cell-nav-bg: rgba(249, 252, 255, .92);
+  --cell-thumb: #ffffff;
+  --cell-thumb-shadow: rgba(16, 40, 80, .22);
+  --cell-shadow-card: 0 8px 24px rgba(20, 40, 80, .08);
+  --cell-shadow-float: 0 14px 40px rgba(20, 40, 80, .18);
 
-  /* ---- 液态玻璃 ---- */
+  /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(255, 255, 255, .52);
   --cell-liquid-b: rgba(255, 255, 255, .16);
   --cell-liquid-c: rgba(255, 255, 255, .30);
@@ -48,68 +67,45 @@ page,
   --cell-liquid-hair: rgba(16, 40, 80, .05);
   --cell-liquid-shadow: rgba(20, 40, 80, .18);
 
-  /* ---- 磨砂玻璃 ---- */
+  /* ---- 磨砂玻璃（CSS 近似） ---- */
   --cell-frost-a: rgba(255, 255, 255, .58);
   --cell-frost-b: rgba(255, 255, 255, .34);
   --cell-frost-top: rgba(255, 255, 255, .85);
   --cell-frost-shadow: rgba(20, 40, 80, .12);
 
-  /* ---- 圆形玻璃按钮 ---- */
-  --cell-btn-a: rgba(255, 255, 255, .52);
-  --cell-btn-b: rgba(255, 255, 255, .16);
-  --cell-btn-c: rgba(255, 255, 255, .30);
-  --cell-btn-top: rgba(255, 255, 255, .98);
-  --cell-btn-bot: rgba(12, 40, 80, .08);
-  --cell-btn-edge: rgba(255, 255, 255, .62);
-  --cell-btn-hair: rgba(16, 40, 80, .05);
-  --cell-btn-shadow: rgba(20, 40, 80, .16);
-
-  /* ---- 悬浮 Dock 与滑块 ---- */
-  --cell-dock-bg-a: rgba(255, 255, 255, .56);
-  --cell-dock-bg-b: rgba(255, 255, 255, .30);
-  --cell-dock-border: rgba(255, 255, 255, .65);
-  --cell-dock-shadow: rgba(20, 40, 80, .16);
-  --cell-dock-active: #1F7AEC;
-  --cell-blob-a: rgba(255, 255, 255, .58);
-  --cell-blob-b: rgba(255, 255, 255, .20);
-  --cell-blob-c: rgba(255, 255, 255, .40);
-  --cell-blob-top: rgba(255, 255, 255, .95);
-  --cell-blob-bot: rgba(12, 40, 80, .08);
-  --cell-blob-edge: rgba(255, 255, 255, .65);
-  --cell-blob-hair: rgba(16, 40, 80, .05);
-  --cell-blob-shadow: rgba(20, 40, 80, .10);
-
   /* ---- 其它 ---- */
   --cell-badge-ring: #ffffff;
   --cell-bubble-shadow: rgba(31, 122, 236, .22);
 
-  /* ---- 尺寸 ---- */
+  /* ---- 圆角与尺寸 ---- */
+  --cell-radius-sm: 8px;
+  --cell-radius-md: 12px;
+  --cell-radius-lg: 16px;
+  --cell-radius-xl: 24px;
+  --cell-radius-pill: 999px;
   --cell-squircle: 1.35;
-  --cell-dock-h: 58px;
-  --cell-dock-pad: 2px;
-  --cell-dock-radius: 29px;
-  --cell-dock-item-h: 54px;
-  --cell-dock-item-radius: 27px;
-  --cell-sheet-radius: 28px;
-  --cell-sheet-pad-x: 18px;
-  --cell-seg-h: 38px;
-  --cell-seg-pad: 3px;
-  --cell-seg-radius: 14px;
-  --cell-seg-item-h: 30px;
-  --cell-seg-item-radius: 11px;
-  --cell-search-h: 44px;
-  --cell-search-radius: 16px;
-  --cell-composer-h: 54px;
-  --cell-composer-radius: 27px;
-  --cell-bubble-radius: 20px;
-  --cell-bubble-tail: 7px;
+  --cell-card-radius: 16px;
+  --cell-sheet-radius: 20px;
+  --cell-sheet-pad-x: 16px;
   --cell-nav-h: 44px;
-  --cell-nav-btn: 46px;
+  --cell-btn-h: 44px;
+  --cell-btn-h-sm: 34px;
+  --cell-btn-h-lg: 50px;
+  --cell-input-h: 44px;
+  --cell-switch-w: 48px;
+  --cell-switch-h: 28px;
+  --cell-switch-w-sm: 40px;
+  --cell-switch-h-sm: 24px;
+  --cell-slider-h: 36px;
+  --cell-slider-thumb: 20px;
+  --cell-dialog-radius: 24px;
+  --cell-popup-radius: 24px;
+  --cell-tabbar-h: 116rpx;
 
   /* ---- 模糊 ---- */
   --cell-blur-liquid: 0px;
   --cell-blur-frost: 26px;
-  --cell-blur-dock: 18px;
+  --cell-blur-nav: 20px;
   --cell-saturate: 160%;
   --cell-saturate-frost: 130%;
 
@@ -131,33 +127,52 @@ page,
   --cell-ink-0: #F3F8FF;
   --cell-ink-1: rgba(214, 232, 255, .68);
   --cell-ink-2: rgba(190, 212, 240, .46);
+  --cell-ink-3: rgba(190, 212, 240, .32);
   --cell-line: rgba(165, 205, 255, .14);
 
   /* ---- 品牌与语义色 ---- */
   --cell-brand: #8FC6FF;
   --cell-brand-soft: rgba(74, 163, 255, .18);
   --cell-brand-soft-line: rgba(93, 174, 255, .35);
-  --cell-primary: #1F7AEC;
+  --cell-primary: #2B86F0;
+  --cell-primary-pressed: #1F7AEC;
   --cell-primary-shadow: rgba(0, 6, 18, .35);
   --cell-on-primary: #ffffff;
   --cell-tone-blue: #5DAEFF;
   --cell-tone-amber: #FFB454;
   --cell-tone-green: #5AD3A4;
+  --cell-tone-blue-soft: rgba(93, 174, 255, .18);
+  --cell-tone-amber-soft: rgba(255, 180, 84, .18);
+  --cell-tone-green-soft: rgba(90, 211, 164, .18);
   --cell-coral: #FF6B5E;
+  --cell-coral-soft: rgba(255, 107, 94, .20);
   --cell-green: #5AD3A4;
-  --cell-danger: #FF4D4F;
+  --cell-danger: #FF5C5E;
+  --cell-danger-soft: rgba(255, 77, 79, .20);
   --cell-tri-blue: #4EA8F5;
   --cell-tri-neutral: #a9b7c8;
 
-  /* ---- 扁平表面 ---- */
+  /* ---- 表面与交互 ---- */
+  --cell-bg-page: #0B1E3E;
   --cell-flat-card: rgba(13, 30, 56, .80);
   --cell-flat-line: rgba(190, 215, 250, .12);
   --cell-flat-sub: rgba(255, 255, 255, .08);
   --cell-flat-active: rgba(255, 255, 255, .16);
   --cell-solid-bg: #173252;
   --cell-solid-line: rgba(176, 212, 255, .16);
+  --cell-input-bg: rgba(255, 255, 255, .08);
+  --cell-switch-off: rgba(255, 255, 255, .20);
+  --cell-slider-track: rgba(255, 255, 255, .16);
+  --cell-mask: rgba(0, 0, 0, .58);
+  --cell-toast-bg: rgba(243, 248, 255, .92);
+  --cell-toast-fg: #10151C;
+  --cell-nav-bg: rgba(11, 30, 62, .88);
+  --cell-thumb: #F3F8FF;
+  --cell-thumb-shadow: rgba(0, 6, 18, .45);
+  --cell-shadow-card: 0 10px 28px rgba(0, 6, 18, .35);
+  --cell-shadow-float: 0 16px 44px rgba(0, 6, 18, .50);
 
-  /* ---- 液态玻璃 ---- */
+  /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(132, 176, 228, .28);
   --cell-liquid-b: rgba(48, 88, 140, .26);
   --cell-liquid-c: rgba(16, 38, 70, .34);
@@ -167,36 +182,11 @@ page,
   --cell-liquid-hair: rgba(176, 212, 255, .08);
   --cell-liquid-shadow: rgba(0, 6, 18, .42);
 
-  /* ---- 磨砂玻璃 ---- */
+  /* ---- 磨砂玻璃（CSS 近似） ---- */
   --cell-frost-a: rgba(94, 136, 190, .24);
   --cell-frost-b: rgba(24, 50, 88, .32);
   --cell-frost-top: rgba(255, 255, 255, .22);
   --cell-frost-shadow: rgba(0, 6, 18, .36);
-
-  /* ---- 圆形玻璃按钮 ---- */
-  --cell-btn-a: rgba(132, 176, 228, .28);
-  --cell-btn-b: rgba(48, 88, 140, .26);
-  --cell-btn-c: rgba(16, 38, 70, .34);
-  --cell-btn-top: rgba(255, 255, 255, .34);
-  --cell-btn-bot: rgba(110, 160, 220, .10);
-  --cell-btn-edge: rgba(186, 220, 255, .26);
-  --cell-btn-hair: rgba(176, 212, 255, .08);
-  --cell-btn-shadow: rgba(0, 6, 18, .42);
-
-  /* ---- 悬浮 Dock 与滑块 ---- */
-  --cell-dock-bg-a: rgba(102, 142, 198, .30);
-  --cell-dock-bg-b: rgba(16, 38, 70, .30);
-  --cell-dock-border: rgba(190, 220, 255, .26);
-  --cell-dock-shadow: rgba(0, 6, 18, .40);
-  --cell-dock-active: #A8D2FF;
-  --cell-blob-a: rgba(150, 190, 240, .32);
-  --cell-blob-b: rgba(70, 110, 165, .20);
-  --cell-blob-c: rgba(40, 76, 128, .28);
-  --cell-blob-top: rgba(255, 255, 255, .40);
-  --cell-blob-bot: rgba(0, 8, 20, .25);
-  --cell-blob-edge: rgba(196, 226, 255, .34);
-  --cell-blob-hair: rgba(10, 26, 50, .16);
-  --cell-blob-shadow: rgba(0, 6, 18, .30);
 
   /* ---- 其它 ---- */
   --cell-badge-ring: #0e2342;

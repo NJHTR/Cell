@@ -1,0 +1,9 @@
+<view class="cell-cell-group custom-class">
+  <view wx:if="{{title}}" class="cell-cell-group__title">
+    <slot name="title"></slot>
+    <text wx:if="{{title}}">{{title}}</text>
+  </view>
+  <view class="cell-cell-group__body">
+    <slot></slot>
+  </view>
+</view>

@@ -1,0 +1,51 @@
+@import "../base.wxss";
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cell-ink-0, #10151C);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-radio.is-disabled {
+  opacity: .45;
+}
+
+.cell-radio__box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 1.5px solid var(--cell-ink-3, #b4bfcd);
+  background: var(--cell-flat-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .15s ease;
+}
+
+.cell-radio.is-checked .cell-radio__box {
+  border-color: var(--cell-primary, #1F7AEC);
+}
+
+.cell-radio__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cell-primary, #1F7AEC);
+  animation: cell-pop-in .18s ease;
+}
+
+.cell-radio__label {
+  line-height: 1.4;
+}

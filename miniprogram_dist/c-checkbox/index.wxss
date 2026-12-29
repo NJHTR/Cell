@@ -1,0 +1,54 @@
+@import "../base.wxss";
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cell-ink-0, #10151C);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-checkbox.is-disabled {
+  opacity: .45;
+}
+
+.cell-checkbox__box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: 6px;
+  border: 1.5px solid var(--cell-ink-3, #b4bfcd);
+  background: var(--cell-flat-card, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.cell-checkbox__box--round {
+  border-radius: 50%;
+}
+
+.cell-checkbox.is-checked .cell-checkbox__box {
+  background: var(--cell-primary, #1F7AEC);
+  border-color: var(--cell-primary, #1F7AEC);
+}
+
+.cell-checkbox__mark {
+  width: 13px;
+  height: 13px;
+  color: #ffffff;
+}
+
+.cell-checkbox__label {
+  line-height: 1.4;
+}

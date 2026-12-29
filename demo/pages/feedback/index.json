@@ -1,0 +1,12 @@
+{
+  "usingComponents": {
+    "c-nav-bar": "../../cell/c-nav-bar/index",
+    "c-button": "../../cell/c-button/index",
+    "c-dialog": "../../cell/c-dialog/index",
+    "c-popup": "../../cell/c-popup/index",
+    "c-action-sheet": "../../cell/c-action-sheet/index",
+    "c-toast": "../../cell/c-toast/index",
+    "c-loading": "../../cell/c-loading/index",
+    "c-icon": "../../cell/c-icon/index"
+  }
+}

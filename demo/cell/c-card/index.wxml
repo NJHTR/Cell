@@ -1,0 +1,17 @@
+<view
+  class="cell-card {{shadow ? 'cell-card--' + shadow : ''}} {{glass !== 'none' ? 'cell-card--' + glass : ''}} {{border ? 'has-border' : ''}} custom-class"
+  hover-class="{{shadow === 'hover' ? 'cell-card--hover' : 'none'}}"
+  style="{{styleStr}}"
+>
+  <view wx:if="{{title || extra}}" class="cell-card__header">
+    <slot name="header"></slot>
+    <text wx:if="{{title}}" class="cell-card__title">{{title}}</text>
+    <view class="cell-card__extra" catchtap="onExtraTap">
+      <slot name="extra"></slot>
+      <text wx:if="{{extra}}">{{extra}}</text>
+    </view>
+  </view>
+  <view class="cell-card__body" style="{{bodyStyle}}">
+    <slot></slot>
+  </view>
+</view>

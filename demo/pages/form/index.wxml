@@ -1,0 +1,120 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+  <c-nav-bar title="表单组件" />
+
+  <view class="page-body">
+    <!-- Form + Input -->
+    <view class="section">
+      <view class="section__title">Form 表单 · Input 输入框</view>
+      <view class="section__desc">model + rules 统一校验；错误提示显示在字段下方</view>
+      <view class="demo-box">
+        <c-form id="demoForm" model="{{form}}" rules="{{rules}}" label-width="76px">
+          <c-form-item label="姓名" prop="name">
+            <c-input value="{{form.name}}" placeholder="请输入姓名" clearable data-field="name" bind:input="onFieldInput" />
+          </c-form-item>
+          <c-form-item label="手机号" prop="phone">
+            <c-input value="{{form.phone}}" type="number" maxlength="{{11}}" placeholder="请输入手机号" clearable data-field="phone" bind:input="onFieldInput" />
+          </c-form-item>
+          <c-form-item label="邮箱" prop="email">
+            <c-input value="{{form.email}}" placeholder="选填" clearable data-field="email" bind:input="onFieldInput" />
+          </c-form-item>
+          <c-form-item label="密码" prop="pwd">
+            <c-input value="{{form.pwd}}" type="password" placeholder="至少 6 位" data-field="pwd" bind:input="onFieldInput" />
+          </c-form-item>
+        </c-form>
+        <view class="row mt-12">
+          <c-button type="primary" round bind:click="onSubmit">提交校验</c-button>
+          <c-button round bind:click="onClear">清除校验</c-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- Input -->
+    <view class="section">
+      <view class="section__title">Input 输入框</view>
+      <view class="col">
+        <c-input placeholder="基础输入" prefix-icon="user" clearable />
+        <c-input placeholder="禁用状态" disabled value="不可编辑" />
+        <c-input placeholder="只读状态" readonly value="只读内容" />
+        <c-input placeholder="右对齐" align="right" value="188.00" />
+        <c-input placeholder="大尺寸" size="large" prefix-icon="search" clearable />
+      </view>
+    </view>
+
+    <!-- Switch -->
+    <view class="section">
+      <view class="section__title">Switch 开关</view>
+      <view class="demo-box col">
+        <view class="row row--between">
+          <text class="muted">消息通知</text>
+          <c-switch checked="{{form.notify}}" bind:change="onNotifyChange" />
+        </view>
+        <view class="row row--between">
+          <text class="muted">小尺寸</text>
+          <c-switch size="small" checked="{{true}}" />
+        </view>
+        <view class="row row--between">
+          <text class="muted">自定义颜色</text>
+          <c-switch checked="{{true}}" active-color="#1E9E72" />
+        </view>
+        <view class="row row--between">
+          <text class="muted">禁用</text>
+          <c-switch checked="{{true}}" disabled />
+        </view>
+      </view>
+    </view>
+
+    <!-- Slider -->
+    <view class="section">
+      <view class="section__title">Slider 滑块</view>
+      <view class="demo-box col">
+        <view class="row row--between">
+          <text class="muted">步长 5（拖动后松手触发 change）</text>
+          <text class="value">{{form.radius}}</text>
+        </view>
+        <c-slider value="{{form.radius}}" min="0" max="100" step="5" bind:change="onSliderChange" />
+
+        <view class="row row--between mt-8">
+          <text class="muted">0-10 · 自定义颜色</text>
+          <text class="value">{{score}}</text>
+        </view>
+        <c-slider value="{{score}}" min="0" max="10" step="1" active-color="#1E9E72" bind:change="onScoreChange" />
+
+        <view class="row row--between mt-8">
+          <text class="muted">禁用</text>
+        </view>
+        <c-slider value="60" disabled show-value />
+      </view>
+    </view>
+
+    <!-- Checkbox -->
+    <view class="section">
+      <view class="section__title">Checkbox 复选框 / CheckboxGroup 复选框组</view>
+      <view class="demo-box">
+        <c-checkbox-group value="{{form.hobbies}}" bind:change="onHobbiesChange">
+          <c-checkbox value="inspect" label="巡视检查" />
+          <c-checkbox value="parallel" label="旁站" />
+          <c-checkbox value="accept" label="验收" />
+          <c-checkbox value="witness" label="见证" />
+          <c-checkbox value="stop" label="禁用项" disabled />
+        </c-checkbox-group>
+        <view class="muted mt-8">已选：{{form.hobbies.length ? form.hobbies : '无'}}</view>
+      </view>
+    </view>
+
+    <!-- Radio -->
+    <view class="section">
+      <view class="section__title">Radio 单选框 / RadioGroup 单选框组</view>
+      <view class="demo-box">
+        <c-radio-group value="{{form.level}}" bind:change="onLevelChange">
+          <c-radio value="junior" label="初级" />
+          <c-radio value="mid" label="中级" />
+          <c-radio value="senior" label="高级" />
+          <c-radio value="expert" label="专家（禁用）" disabled />
+        </c-radio-group>
+        <view class="muted mt-8">当前：{{form.level}}</view>
+      </view>
+    </view>
+  </view>
+
+  <c-toast id="toast" />
+</view>

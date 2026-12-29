@@ -4,92 +4,87 @@
 
 page {
   background: #EEF5FE;
-  font-family: var(--cell-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
   color: #10151C;
+  font-family: var(--cell-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 
 .page {
-  position: relative;
   min-height: 100vh;
   box-sizing: border-box;
-  overflow-x: hidden;
+  background: var(--cell-bg-page, #EEF5FE);
+  color: var(--cell-ink-0, #10151C);
 }
 
-.page.cell-theme-dark {
-  color: #F3F8FF;
-}
-
-/* ---------- 预设背景 1：蓝图日光（浅色） ---------- */
-.bg-blueprint {
-  background-color: #EEF5FE;
-  background-image:
-    radial-gradient(55% 26% at 88% -4%, rgba(255, 226, 170, .45), transparent 72%),
-    linear-gradient(rgba(37, 99, 235, .07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, .07) 1px, transparent 1px),
-    linear-gradient(rgba(37, 99, 235, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(37, 99, 235, .045) 1px, transparent 1px),
-    linear-gradient(180deg, #F9FCFF 0%, #EEF5FE 55%, #E2EDFB 100%);
-  background-size: 100% 100%, 24px 24px, 24px 24px, 120px 120px, 120px 120px, 100% 100%;
-  background-repeat: no-repeat, repeat, repeat, repeat, repeat, no-repeat;
-}
-
-/* ---------- 预设背景 2：暮色工地（深色） ---------- */
-.bg-dusk {
-  background-color: #0B1E3E;
-  background-image:
-    radial-gradient(120% 52% at 50% 100%, rgba(255, 166, 104, .62) 0%, rgba(255, 166, 104, 0) 68%),
-    linear-gradient(180deg, #0B1E3E 0%, #153460 40%, #4C4E7A 64%, #B86F5C 86%, #E0956A 100%);
-  background-size: 100% 100%, 100% 100%;
-  background-repeat: no-repeat;
-}
-
-.screen {
-  padding: 0 16px 136px;
+.page-body {
+  padding: 8px 16px 48px;
   box-sizing: border-box;
 }
 
-/* 导航栏右侧的主题切换按钮 */
-.theme-toggle {
-  height: 30px;
-  padding: 0 12px;
-  border-radius: 99px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.section {
+  margin-top: 22px;
+}
+
+.section__title {
+  margin: 0 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.section__desc {
+  margin: -4px 4px 10px;
   font-size: 12px;
-  font-weight: 500;
-  color: var(--cell-ink-1, #667689);
+  line-height: 1.5;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.demo-box {
+  padding: 14px;
+  box-sizing: border-box;
+  border-radius: var(--cell-card-radius, 16px);
   background: var(--cell-flat-card, #ffffff);
   border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
-  box-sizing: border-box;
 }
 
-/* 日期行（待办 / 工作记录共用） */
-.date-line {
-  margin-top: 14px;
+.row {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row--between {
+  justify-content: space-between;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.muted {
   font-size: 12.5px;
   color: var(--cell-ink-1, #667689);
 }
 
-.date-line__ic {
-  width: 14px;
-  height: 14px;
-  color: var(--cell-ink-2, #93a1b2);
+.value {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cell-ink-0, #10151C);
+  font-variant-numeric: tabular-nums;
 }
 
-.gap-14 {
-  margin-top: 14px;
+.mt-8 {
+  margin-top: 8px;
 }
 
-.gap-16 {
+.mt-12 {
+  margin-top: 12px;
+}
+
+.mt-16 {
   margin-top: 16px;
-}
-
-.gap-20 {
-  margin-top: 20px;
 }

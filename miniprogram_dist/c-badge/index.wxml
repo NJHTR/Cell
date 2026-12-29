@@ -1,0 +1,8 @@
+<view class="cell-badge custom-class">
+  <slot></slot>
+  <view
+    wx:if="{{show}}"
+    class="cell-badge__tag {{dot ? 'is-dot' : ''}}"
+    style="{{color ? 'background:' + color + ';' : ''}}"
+  >{{dot ? '' : text}}</view>
+</view>

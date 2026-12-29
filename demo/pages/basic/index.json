@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "c-nav-bar": "../../cell/c-nav-bar/index",
+    "c-icon": "../../cell/c-icon/index",
+    "c-button": "../../cell/c-button/index",
+    "c-divider": "../../cell/c-divider/index",
+    "c-cell": "../../cell/c-cell/index",
+    "c-cell-group": "../../cell/c-cell-group/index"
+  }
+}

@@ -1,0 +1,15 @@
+<view
+  class="cell-checkbox {{inner ? 'is-checked' : ''}} {{disabled ? 'is-disabled' : ''}} custom-class"
+  hover-class="{{disabled ? 'none' : 'cell-pressed'}}"
+  hover-stay-time="80"
+  aria-role="checkbox"
+  aria-checked="{{inner}}"
+  aria-disabled="{{disabled}}"
+  bindtap="onTap"
+>
+  <view class="cell-checkbox__box cell-checkbox__box--{{shape}}">
+    <view wx:if="{{inner}}" class="cell-ic cell-ic--check cell-checkbox__mark"></view>
+  </view>
+  <view wx:if="{{label}}" class="cell-checkbox__label">{{label}}</view>
+  <slot></slot>
+</view>

@@ -1,0 +1,15 @@
+<view
+  class="cell-radio {{inner ? 'is-checked' : ''}} {{disabled ? 'is-disabled' : ''}} custom-class"
+  hover-class="{{disabled ? 'none' : 'cell-pressed'}}"
+  hover-stay-time="80"
+  aria-role="radio"
+  aria-checked="{{inner}}"
+  aria-disabled="{{disabled}}"
+  bindtap="onTap"
+>
+  <view class="cell-radio__box">
+    <view wx:if="{{inner}}" class="cell-radio__dot"></view>
+  </view>
+  <view wx:if="{{label}}" class="cell-radio__label">{{label}}</view>
+  <slot></slot>
+</view>

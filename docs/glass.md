@@ -1,0 +1,285 @@
+# 液态玻璃（WebGL）
+
+Cell UI 的液态玻璃不是 CSS 毛玻璃近似，而是**微信小程序 WebGL 画布上的实时着色器**：移植并通用化了 `webgl-glass` 实验 v10 的片元着色器与弹簧物理，封装为可复用的引擎与两个组件：
+
+- [`c-liquid-glass`](#c-liquid-glass-液态玻璃容器)：任意圆角矩形玻璃面板（边缘折射 + 色散 + 高光边 + 投影），可选**可拖动凸透镜**；
+- [`c-tab-bar`](#c-tab-bar-底部标签栏)：底部标签栏形态的液态玻璃 Dock（磨砂底座 + 选中项液态透镜 + 按压 / 拖动 / 松手回弹）。
+
+| 常态 | 按住选中项（升起液态透镜） |
+|---|---|
+| ![液态玻璃常态](./images/preview-glass.png) | ![液态玻璃按压](./images/preview-glass-press.png) |
+
+> 两张图都是 `scripts/preview.mjs` 在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js`** 渲染的，和小程序端是同一份着色器代码。
+
+## 目录
+
+- [为什么需要背景图纹理](#为什么需要背景图纹理)
+- [引擎结构](#引擎结构)
+- [c-liquid-glass 液态玻璃容器](#c-liquid-glass-液态玻璃容器)
+- [c-tab-bar 底部标签栏（WebGL Dock）](#c-tab-bar-底部标签栏webgl-dock)
+- [降级策略](#降级策略)
+- [性能与兼容](#性能与兼容)
+- [自定义着色参数](#自定义着色参数)
+
+---
+
+## 为什么需要背景图纹理
+
+WebGL 画布是独立图层，**无法读取下层 WXML 渲染出来的画面**。因此玻璃的折射 / 模糊都来自采样一张背景图纹理 `src`：
+
+- 页面用 `<image src="/assets/bg-sky.jpg" mode="scaleToFill">` 铺满屏幕作为背景；
+- 组件用 `src="/assets/bg-sky.jpg"` 把同一张图上传为纹理；
+- 着色器用 `pos / screen` 把屏幕坐标映射到纹理 uv（与 `scaleToFill` 的拉伸方式一致），玻璃区域就像真的覆盖在背景上一样折射它。
+
+要求与建议：
+
+| 要求 | 说明 |
+|---|---|
+| `src` 与页面背景图一致 | 否则玻璃内外画面对不上 |
+| `mode="scaleToFill"` | 着色器按整屏拉伸采样 |
+| 背景图 `position: fixed` 铺满屏幕 | 玻璃通常固定悬浮在屏幕上 |
+| 页面 `"disableScroll": true` | 避免滚动后组件屏幕坐标变化导致采样偏移 |
+
+没有 `src` 或 WebGL 不可用时组件自动降级为 CSS 磨砂（见[降级策略](#降级策略)），不会白屏。
+
+---
+
+## 引擎结构
+
+```
+miniprogram_dist/glass/
+├── core.js            # 着色器编译、纹理加载（mipmap）、弹簧积分 stepSpring、窗口信息
+├── icons.js           # Canvas 2D 图标：迷你 SVG path 解析器（M/L/H/V/C/S/Q/T/Z）+ 内置图标集
+├── dock-engine.js     # DockRenderer：Dock 片元着色器 + v10 交互物理 + 离屏 UI 纹理
+└── surface-engine.js  # SurfaceRenderer：玻璃面板 / 可拖动透镜片元着色器 + 透镜弹簧
+```
+
+### 1. SurfaceRenderer（`c-liquid-glass`）
+
+片元着色器（`surface-engine.js` 的 `FRAG`）逐像素完成：
+
+1. **SDF 圆角矩形**：`sdRoundBox` 求像素到圆角矩形的有向距离，`gradBox` 求边缘法线；
+2. **边缘折射**：倒角带内（宽度 = 短边 × 0.55）按法线方向把采样点向中心推 `refraction` 像素，过渡用 smoothstep；
+3. **色散**：R / G / B 三个通道的偏移量相差 `±0.045 × s × refraction`，玻璃边缘出现轻微彩边；
+4. **背景模糊**：12 次多点采样（中心、十字、对角）模拟高斯模糊，半径 = `blur` 像素；
+5. **材质**：5% 提白 + `tintAlpha` 乳白染色 + 边缘 `rim` 高光（按左上光向加权）+ 顶部柔光 + 底部内阴影 + 边缘细暗线；
+6. **透镜**（`lens` 开启时）：以透镜中心为基准做 `lp / lensZoom` 缩放采样（放大），同样叠加边缘折射 / 色散 / 高光 / 底部暗边 / 投影；
+7. **投影 + 预乘 alpha 合成**：面板与透镜各自向下偏移投影，画布清空为全透明，只输出玻璃区域像素。
+
+交互：`touchstart` 时透镜**立即跳到手指位置**，`touchmove` 以临界阻尼弹簧（`response 0.22 / damping 0.85`）跟随，松手后停留在落点。
+
+### 2. DockRenderer（`c-tab-bar`）
+
+片元着色器（`dock-engine.js` 的 `FRAG`）绘制四层，全部由 uniform 驱动：
+
+| uniform | 作用 |
+|---|---|
+| `u_bg` / `u_ui` | 背景纹理（mipmap）与离屏 UI 纹理（图标 + 标签的透明度蒙版） |
+| `u_dock` | Dock 圆角矩形（屏幕坐标） |
+| `u_blob` | 液态透镜矩形（位置 / 宽高随弹簧变化） |
+| `u_flat` | 未按下时的扁平选中胶囊 |
+| `u_up` | 0 → 1：扁平胶囊 → 液态透镜（升起进度） |
+| `u_lift` | 升起高度（0..1，放大 1 + 0.22 × lift，折射增强 1 + 0.10 × lift） |
+| `u_strength` / `u_slotW` / `u_dockPad` / `u_active` | 折射强度、槽宽、内边距、当前选中项 |
+| `u_lightX` / `u_speed` | 高光随透镜位置 / 速度偏移、亮度随速度变化 |
+| `u_uiIdle` / `u_uiActive` / `u_frostTint` / `u_milk` / `u_flatTint` / `u_flatMix` | 主题着色（light / dark） |
+
+**运动状态机**（`DockRenderer` + `core.stepSpring`，数值来自 `bilalgursen/liquid-glass`）：
+
+| 阶段 | 行为 |
+|---|---|
+| 常态 | 磨砂 Dock 底座 + 选中项位置的扁平胶囊（`u_up = 0`，不显示折射） |
+| 按下 | 选中项「升起」为液态玻璃透镜：`lift` 弹簧到 1（16px 放大系数）、`clear` 到 1（折射开启）、Dock 受压回弹（`hold` 弹簧） |
+| 拖动 | 透镜弹簧跟随指针（`follow` 曲线），速度越快越被拉长压扁（`flex` 弹簧）；高光（`u_lightX`）随位置和速度移动 |
+| 松手 | 吸附到最近的标签，滑行到位并至少停留 0.22s 后落回扁平胶囊；`change` 事件在选中项改变时触发 |
+
+**UI 纹理**：图标用 `icons.js` 的迷你 SVG path 解析器画到离屏 2D 画布（`wx.createOffscreenCanvas({ type: '2d' })`），标签用 `fillText`；整张离屏画布上传为 `u_ui` 纹理。着色器读取其 alpha 通道作为蒙版，按 `u_active` 在 `u_uiIdle` / `u_uiActive` 之间插值着色——所以图标与文字是「画在玻璃里」的，会被透镜一起放大折射。
+
+---
+
+## c-liquid-glass 液态玻璃容器
+
+```xml
+<view class="glass-page">
+  <image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+  <view class="glass-card">
+    <c-liquid-glass
+      src="/assets/bg-sky.jpg"
+      height="220px"
+      radius="26px"
+      lens="{{true}}"
+      lens-size="92"
+      bind:ready="onGlassReady"
+      bind:error="onGlassError"
+    >
+      <view class="glass-card__inner">
+        <view class="glass-card__title">Liquid Glass</view>
+        <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</view>
+      </view>
+    </c-liquid-glass>
+  </view>
+</view>
+```
+
+```css
+.glass-page { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.glass-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; }
+.glass-card { position: relative; z-index: 2; margin: 20px; }
+.glass-card__inner { height: 100%; box-sizing: border-box; padding: 20px; }
+```
+
+```json
+{
+  "navigationStyle": "custom",
+  "disableScroll": true,
+  "usingComponents": {
+    "c-liquid-glass": "/components/cell/c-liquid-glass/index"
+  }
+}
+```
+
+### 属性（Props）
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `src` | `String` | `''` | **背景图地址**（与页面全屏背景图一致）。为空时显示 CSS 磨砂降级 |
+| `radius` | `Number` | `24` | 玻璃圆角（px） |
+| `blur` | `Number` | `6` | 背景模糊采样半径（px） |
+| `refraction` | `Number` | `16` | 边缘折射强度（px），越大边缘弯曲越明显 |
+| `tintAlpha` | `Number` | `0.06` | 乳白染色强度（0-1） |
+| `lens` | `Boolean` | `false` | 开启可拖动凸透镜（按下即跳到手指处，松手停留） |
+| `lensSize` | `Number` | `96` | 透镜直径（px） |
+| `lensZoom` | `Number` | `1.18` | 透镜放大倍率 |
+| `height` | `String` | `''` | 容器高度（如 `"220px"`）；不传则撑满父容器（父级需有明确高度） |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `ready` | — | WebGL 初始化完成、首帧已绘制 |
+| `error` | `{ message }` | WebGL 不可用 / 着色器编译失败 / 背景图加载失败（此时组件已切到 CSS 降级，可据此提示） |
+
+### 插槽
+
+| 插槽 | 说明 |
+|---|---|
+| 默认插槽 | 覆盖在玻璃上的内容（WXML 正常渲染在 WebGL 画布上方，**不会被透镜折射**） |
+
+### 外部类
+
+`custom-class` 作用于 `.cell-liquid-glass` 根节点。
+
+---
+
+## c-tab-bar 底部标签栏（WebGL Dock）
+
+```xml
+<!-- 页面全屏背景图 -->
+<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+
+<c-tab-bar
+  src="/assets/bg-sky.jpg"
+  items="{{[
+    { key: 'home', label: '首页', icon: 'home' },
+    { key: 'chat', label: '消息', icon: 'chat', badge: 3 },
+    { key: 'doc', label: '记录', icon: 'doc' },
+    { key: 'book', label: '资料', icon: 'book' },
+    { key: 'user', label: '我', icon: 'user' }
+  ]}}"
+  value="{{active}}"
+  theme="light"
+  bind:change="onTabChange"
+  bind:ready="onTabReady"
+  bind:error="onTabError"
+/>
+```
+
+```js
+Page({
+  data: { active: 'home' },
+  onTabChange(e) {
+    // e.detail = { key, index, item }
+    this.setData({ active: e.detail.key });
+  },
+});
+```
+
+不传 `src` 时自动使用 CSS 磨砂降级版（无需背景图）：
+
+```xml
+<c-tab-bar items="{{items}}" value="{{active}}" bind:change="onTabChange" />
+```
+
+### 属性（Props）
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `items` | `Array` | `[]` | 标签项，见下表；数量任意（2–6 项效果最佳） |
+| `value` | `String` | `''` | 当前选中项 `key`（受控） |
+| `fixed` | `Boolean` | `true` | 固定在页面底部（含安全区适配）；`false` 为普通文档流（高 196rpx） |
+| `src` | `String` | `''` | **背景图地址**；不传 / 为空 → CSS 降级版 |
+| `fallback` | `Boolean` | `false` | 强制使用 CSS 降级版（低端机 / 不需要 WebGL 时） |
+| `theme` | `String` | `'light'` | WebGL 着色主题：`light` \| `dark` |
+| `zIndex` | `Number` | `100` | 层级 |
+
+### item 结构
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `key` | `String` | 建议 | 唯一标识，不传用下标 |
+| `label` | `String` | 否 | 标签文字 |
+| `icon` | `String` | 否 | 内置图标名（两种模式通用）：`home` `chat` `doc` `book` `user` `bell` `star` `heart` `grid` `search` `settings` `check` `plus` `mail` `cal` `clock` `shield` `alert` `cam` `trash` `edit` `lock` `download` `upload` `refresh` `more` `image` `share` `sparkle` |
+| `iconImage` | `String` | 否 | 自定义单色图片（透明底，按 alpha 着色）；传入后优先于 `icon`（WebGL 模式下为异步入纹理） |
+| `iconImageActive` | `String` | 否 | 选中态图片（仅 CSS 降级模式使用；WebGL 模式由着色器统一着色） |
+| `badge` | `Number \| String` | 否 | 角标；`> 99` 显示 `99+`（WebGL 模式下由 WXML 浮层绘制，支持任意项） |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `change` | `{ key, index, item }` | 松手吸附到新标签时触发（CSS 降级模式下点击即触发） |
+| `ready` | — | WebGL 首帧绘制完成 |
+| `error` | `{ message }` | WebGL 失败（已自动降级为 CSS 版） |
+
+### 交互说明
+
+- **点击**：轻点（按下 → 抬起）会升起透镜再落回同一项，不触发 `change`；拖到另一项再松手才切换并触发 `change`。
+- **拖动**：按住任意项左右拖动，透镜跟手并被速度拉伸；拖出 Dock 两端时自动吸附到边缘标签。
+- **外部切换**：页面修改 `value` 时，扁平胶囊平滑滑到目标项（不触发透镜升起）。
+- **定位**：WebGL 模式画布为 726rpx × 196rpx（含外扩留白），位于底部 `4rpx + 安全区` 上方，实际 Dock 在画布内缩后与屏幕左右各留 16px、距底 22px，与 CSS 降级版位置一致。
+
+---
+
+## 降级策略
+
+```
+有 src 且未 fallback 且 WebGL 可用 ──► WebGL 液态玻璃（真折射）
+        │ 初始化失败 / 背景图加载失败 / WebGL 不可用
+        ▼
+CSS 磨砂玻璃（backdrop-filter + 渐变 + 高光边）
+```
+
+- 触发降级时组件抛出 `error` 事件（`detail.message` 为原因），同时在组件内部切换为 CSS 外观，**不会白屏**。
+- `c-tab-bar` 的 CSS 版：58px 高磨砂胶囊 + 白色选中胶囊 + 红色角标，交互（点击切换）完整可用。
+- `c-liquid-glass` 的 CSS 版：26px 模糊磨砂面板，`radius` 生效，插槽内容正常显示。
+- `c-card` 也提供 `glass="frost" | "liquid"` 的 CSS 近似材质，适合不需要真折射的场景。
+
+低端机 / 电量敏感场景建议：`c-tab-bar` 传 `fallback`；`c-liquid-glass` 不传 `src` 或直接改用 `c-card`。
+
+---
+
+## 性能与兼容
+
+- 画布分辨率：Dock 用 `pixelRatio × 1.5`，玻璃面板用 `pixelRatio × 1.25`，保证清晰度的同时控制填充率。
+- WebGL 只在状态变化时绘制（弹簧未收敛前 16ms 一帧，收敛后停表），静止时零 GPU 占用。
+- 玻璃面板片元着色器每个像素最多 12 次背景采样（面板 + 透镜各自一组），建议单个玻璃面板不超过 2–3 个 / 屏。
+- 兼容：微信基础库建议 ≥ 2.20（canvas 2d 节点、`wx.createOffscreenCanvas`）；WebGL 在 iOS / Android 微信 WebView 均可用。若设备返回 `getContext('webgl') === null`，自动降级。
+- 已知限制：背景采样基于屏幕坐标，页面滚动后玻璃位置与背景会错位（请 `disableScroll` 或固定背景图）；同一页面多个 WebGL 画布各自持有上下文（微信限制同时活跃的 WebGL 上下文数量，通常 ≤ 4 个，避免滥用）。
+
+---
+
+## 自定义着色参数
+
+- **c-liquid-glass**：`blur`、`refraction`、`tintAlpha`、`lensSize`、`lensZoom` 直接映射为着色器 uniform，按需调整即可；需要新的玻璃形状 / 效果时改 `glass/surface-engine.js` 的 `FRAG`。
+- **c-tab-bar**：折射强度在 `dock-engine.js` 的 `_draw()` 中：`gl.uniform1f(this.u.strength, 4.8 * (1 + 0.10 * lift) * (d.height / 58))`；主题色在 `THEMES` 常量里；运动曲线在 `MOTION` 常量与 `_weigh()` 里。
+- 更多扩展方式见[扩展指南](./extending.md)。

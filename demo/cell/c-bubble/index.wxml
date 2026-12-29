@@ -1,4 +1,0 @@
-<view class="cell-bubble cell-bubble--{{role}} custom-class">
-  <slot></slot>
-  <text wx:if="{{text}}" class="cell-bubble__text" user-select="{{true}}">{{text}}</text>
-</view>

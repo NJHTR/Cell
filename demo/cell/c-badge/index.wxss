@@ -1,0 +1,41 @@
+/* c-badge · 徽标 */
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-badge {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.cell-badge__tag {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(50%, -50%);
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--cell-danger, #FF4D4F);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--cell-badge-ring, #ffffff);
+  pointer-events: none;
+}
+
+.cell-badge__tag.is-dot {
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  top: 1px;
+  right: 1px;
+}

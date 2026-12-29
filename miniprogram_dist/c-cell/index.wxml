@@ -1,13 +1,13 @@
 <view
-  class="cell-cell {{divider ? 'has-divider' : ''}} {{clickable ? 'is-clickable' : ''}} {{done ? 'is-done' : ''}} custom-class"
-  hover-class="{{clickable ? 'cell-pressed' : 'none'}}"
+  class="cell-cell {{border ? 'has-border' : ''}} {{clickable && !disabled ? 'is-clickable' : ''}} {{disabled ? 'is-disabled' : ''}} {{center ? 'is-center' : ''}} custom-class"
+  hover-class="{{clickable && !disabled ? 'cell-pressed' : 'none'}}"
   hover-stay-time="80"
   aria-role="{{clickable ? 'button' : ''}}"
   aria-label="{{title}}"
   bindtap="onTap"
 >
-  <slot name="leading"></slot>
-
+  <slot name="icon"></slot>
+  <view wx:if="{{icon}}" class="cell-ic cell-ic--{{icon}} cell-cell__icon"></view>
   <view wx:if="{{status !== 'none'}}" class="cell-cell__tri cell-cell__tri--{{status}}"></view>
 
   <view class="cell-cell__main">
@@ -15,14 +15,12 @@
       <slot name="title"></slot>
       <text wx:if="{{title}}" class="cell-cell__title-text">{{title}}</text>
     </view>
-    <view wx:if="{{meta}}" class="cell-cell__meta">
-      <text>{{meta}}</text>
-    </view>
+    <view wx:if="{{label}}" class="cell-cell__label">{{label}}</view>
   </view>
 
-  <view class="cell-cell__right cell-cell__right--{{tone}}">
+  <view class="cell-cell__value cell-cell__value--{{tone}}">
     <slot name="right"></slot>
-    <text wx:if="{{right}}" class="cell-cell__right-text">{{right}}</text>
-    <view wx:if="{{chevron}}" class="cell-ic cell-ic--chev cell-cell__chev"></view>
+    <text wx:if="{{value}}" class="cell-cell__value-text">{{value}}</text>
+    <view wx:if="{{arrow}}" class="cell-ic cell-ic--chev cell-cell__arrow"></view>
   </view>
 </view>

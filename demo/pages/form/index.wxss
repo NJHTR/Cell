@@ -1,0 +1,3 @@
+.section .demo-box .muted {
+  line-height: 1.4;
+}

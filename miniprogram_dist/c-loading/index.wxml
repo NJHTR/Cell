@@ -1,0 +1,4 @@
+<view class="cell-loading {{vertical ? 'is-vertical' : ''}} custom-class" style="{{color ? 'color:' + color + ';' : ''}}">
+  <view class="cell-loading__spinner" style="width:{{size}}px;height:{{size}}px;border-width:{{borderWidth}}px;"></view>
+  <text wx:if="{{text}}" class="cell-loading__text">{{text}}</text>
+</view>

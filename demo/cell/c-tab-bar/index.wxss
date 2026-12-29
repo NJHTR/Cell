@@ -1,0 +1,149 @@
+/* c-tab-bar · 底部标签栏（WebGL 液态玻璃 Dock + CSS 降级）
+   WebGL 模式：canvas 尺寸 726rpx × 196rpx（含外扩留白），实际 Dock 位于画布内缩 20rpx/40rpx 处。
+   CSS 降级模式：标准磨砂玻璃胶囊 Dock（58px 高，圆角 29px）。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-tab-bar {
+  position: relative;
+  width: 100%;
+  height: 196rpx;
+}
+
+.cell-tab-bar.is-fixed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* ---------- WebGL 画布 ---------- */
+.cell-tab-bar__canvas {
+  position: absolute;
+  left: 12rpx;
+  top: 0;
+  width: 726rpx;
+  height: 196rpx;
+  z-index: 5;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.cell-tab-bar.is-fixed .cell-tab-bar__canvas {
+  top: auto;
+  bottom: calc(4rpx + constant(safe-area-inset-bottom));
+  bottom: calc(4rpx + env(safe-area-inset-bottom));
+}
+
+.cell-tab-bar__badges {
+  position: absolute;
+  left: 12rpx;
+  top: 0;
+  width: 726rpx;
+  height: 196rpx;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.cell-tab-bar.is-fixed .cell-tab-bar__badges {
+  top: auto;
+  bottom: calc(4rpx + constant(safe-area-inset-bottom));
+  bottom: calc(4rpx + env(safe-area-inset-bottom));
+}
+
+.cell-tab-bar__badge {
+  position: absolute;
+  top: 46rpx;
+  margin-left: 4rpx;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--cell-danger, #FF4D4F);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 1.5px var(--cell-badge-ring, #ffffff);
+}
+
+/* ---------- CSS 降级 Dock ---------- */
+.cell-tab-bar__css {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 22px;
+  bottom: calc(22px + constant(safe-area-inset-bottom));
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  height: 58px;
+  padding: 2px;
+  box-sizing: border-box;
+  border-radius: 29px;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(
+    180deg,
+    var(--cell-frost-a, rgba(255, 255, 255, .58)),
+    var(--cell-frost-b, rgba(255, 255, 255, .34))
+  );
+  box-shadow:
+    inset 0 1px 0 var(--cell-frost-top, rgba(255, 255, 255, .85)),
+    0 14px 34px var(--cell-frost-shadow, rgba(20, 40, 80, .12));
+  backdrop-filter: blur(var(--cell-blur-frost, 26px)) saturate(var(--cell-saturate-frost, 130%));
+  -webkit-backdrop-filter: blur(var(--cell-blur-frost, 26px)) saturate(var(--cell-saturate-frost, 130%));
+  pointer-events: auto;
+  z-index: 6;
+}
+
+.cell-tab-bar__item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 54px;
+  border-radius: 27px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--cell-ink-1, #667689);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-tab-bar__item.is-active {
+  color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-flat-active, #ffffff);
+  box-shadow: 0 1px 4px var(--cell-frost-shadow, rgba(20, 40, 80, .12));
+}
+
+.cell-tab-bar__ic {
+  width: 22px;
+  height: 22px;
+}
+
+.cell-tab-bar__img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.cell-tab-bar__label {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.cell-tab-bar__badge--css {
+  top: 3px;
+  right: 15px;
+  left: auto;
+}

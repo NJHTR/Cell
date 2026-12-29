@@ -1,0 +1,124 @@
+/* c-popup · 弹出层 */
+@import "../base.wxss";
+
+.cell-popup {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.cell-popup__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--cell-mask, rgba(8, 16, 32, .45));
+  animation: cell-fade-in .2s ease;
+}
+
+.cell-popup__panel {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--cell-flat-card, #ffffff);
+  box-shadow: var(--cell-shadow-float, 0 14px 40px rgba(20, 40, 80, .18));
+  overflow: hidden;
+}
+
+.cell-popup__body {
+  box-sizing: border-box;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.cell-popup__body.is-safe {
+  padding-bottom: 16px;
+  padding-bottom: calc(16px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+.cell-popup__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-2, #93a1b2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-popup__close-ic {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- 位置 ---------- */
+.cell-popup--bottom .cell-popup__panel {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  animation: cell-slide-up .24s ease;
+}
+
+.cell-popup.is-round.cell-popup--bottom .cell-popup__panel {
+  border-radius: var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px) 0 0;
+}
+
+.cell-popup--top .cell-popup__panel {
+  left: 0;
+  right: 0;
+  top: 0;
+  max-height: 82vh;
+  animation: cell-slide-down .24s ease;
+}
+
+.cell-popup.is-round.cell-popup--top .cell-popup__panel {
+  border-radius: 0 0 var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px);
+}
+
+.cell-popup--center .cell-popup__panel {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 84%;
+  max-width: 340px;
+  max-height: 76vh;
+  animation: cell-pop-center .22s ease;
+}
+
+.cell-popup.is-round.cell-popup--center .cell-popup__panel {
+  border-radius: var(--cell-popup-radius, 24px);
+}
+
+.cell-popup--left .cell-popup__panel {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 76%;
+  animation: cell-slide-in-left .24s ease;
+}
+
+.cell-popup.is-round.cell-popup--left .cell-popup__panel {
+  border-radius: 0 var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px) 0;
+}
+
+.cell-popup--right .cell-popup__panel {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 76%;
+  animation: cell-slide-in-right .24s ease;
+}
+
+.cell-popup.is-round.cell-popup--right .cell-popup__panel {
+  border-radius: var(--cell-popup-radius, 24px) 0 0 var(--cell-popup-radius, 24px);
+}

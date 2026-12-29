@@ -32,13 +32,13 @@ function walk(dir, exts, out = []) {
 
 /* ---------- 1. 组件结构 ---------- */
 const compDirs = readdirSync(DIST).filter((n) => n.startsWith('c-'));
-if (compDirs.length !== 10) fail(`miniprogram_dist 组件数量应为 10，实际 ${compDirs.length}`);
+if (compDirs.length < 10) fail(`miniprogram_dist 组件数量过少，实际 ${compDirs.length}`);
 for (const c of compDirs) {
   for (const f of ['index.json', 'index.wxml', 'index.wxss', 'index.js']) {
     if (!existsSync(join(DIST, c, f))) fail(`缺少文件：${c}/${f}`);
   }
 }
-for (const f of ['tokens.wxss', 'base.wxss']) {
+for (const f of ['tokens.wxss', 'base.wxss', 'glass/core.js', 'glass/icons.js', 'glass/dock-engine.js', 'glass/surface-engine.js']) {
   if (!existsSync(join(DIST, f))) fail(`缺少文件：miniprogram_dist/${f}`);
 }
 

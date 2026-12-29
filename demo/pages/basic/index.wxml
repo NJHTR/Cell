@@ -1,0 +1,89 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+  <c-nav-bar title="基础组件" />
+
+  <view class="page-body">
+    <!-- Icon -->
+    <view class="section">
+      <view class="section__title">Icon 图标</view>
+      <view class="section__desc">45 个内置单线图标（name），支持 size / color / spin / 图片 src</view>
+      <view class="demo-box">
+        <view class="icon-grid">
+          <view wx:for="{{iconNames}}" wx:key="*this" class="icon-cell">
+            <c-icon name="{{item}}" size="22" />
+          </view>
+        </view>
+        <view class="row mt-12">
+          <c-icon name="heart" size="20" color="#FF6B5E" />
+          <c-icon name="star" size="26" color="#D98600" />
+          <c-icon name="sparkle" size="30" color="#1F7AEC" />
+          <c-icon name="search" size="22" color="#1E9E72" />
+          <c-icon name="bell" size="24" color="#8FC6FF" />
+          <c-icon name="refresh" size="24" spin />
+        </view>
+      </view>
+    </view>
+
+    <!-- Button -->
+    <view class="section">
+      <view class="section__title">Button 按钮</view>
+      <view class="section__desc">type: primary / default / ghost / danger · size: large / default / small</view>
+      <view class="demo-box col">
+        <view class="row">
+          <c-button type="primary" bind:click="onBtnTap">主要按钮</c-button>
+          <c-button bind:click="onBtnTap">次要按钮</c-button>
+          <c-button type="ghost" bind:click="onBtnTap">文字按钮</c-button>
+          <c-button type="danger" bind:click="onBtnTap">危险按钮</c-button>
+        </view>
+        <view class="row">
+          <c-button type="primary" size="large">大按钮</c-button>
+          <c-button type="primary">默认</c-button>
+          <c-button type="primary" size="small">小按钮</c-button>
+        </view>
+        <view class="row">
+          <c-button type="primary" round icon="check">胶囊圆角</c-button>
+          <c-button type="primary" plain>朴素主要</c-button>
+          <c-button plain>朴素次要</c-button>
+          <c-button type="danger" plain>朴素危险</c-button>
+        </view>
+        <view class="row">
+          <c-button disabled>禁用</c-button>
+          <c-button type="primary" loading>加载中</c-button>
+          <c-button type="primary" loading="{{loadingBtn}}" data-name="异步提交" bind:click="onLoadingTap">{{loadingBtn ? '提交中…' : '点我加载'}}</c-button>
+        </view>
+        <c-button type="primary" block round icon="plus">占满整行</c-button>
+      </view>
+    </view>
+
+    <!-- Divider -->
+    <view class="section">
+      <view class="section__title">Divider 分割线</view>
+      <view class="demo-box">
+        <c-divider text="文字分割线" />
+        <view class="mt-12"><c-divider text="左侧文字" content-position="left" /></view>
+        <view class="mt-12"><c-divider text="虚线" dashed inset="{{16}}" /></view>
+        <view class="mt-12"><c-divider inset="{{16}}" /></view>
+      </view>
+    </view>
+
+    <!-- Cell -->
+    <view class="section">
+      <view class="section__title">Cell 单元格 / CellGroup 单元格组</view>
+      <c-cell-group title="状态三角与语义色">
+        <c-cell title="带图标 · 可点击" icon="settings" arrow clickable bind:click="onCellTap" />
+        <c-cell title="紧急 · 珊瑚三角" label="status=coral / tone=amber" status="coral" value="25 分钟后" tone="amber" />
+        <c-cell title="完成 · 绿色三角" label="status=green / tone=green" status="green" value="已归档" tone="green" />
+        <c-cell title="等待 · 朝下灰三角" label="status=down / tone=gray" status="down" value="待办" tone="gray" />
+        <c-cell title="默认 · 蓝色三角" label="status=default / tone=blue" status="default" value="待验收" tone="blue" />
+        <c-cell title="普通行" value="说明" border="{{false}}" />
+      </c-cell-group>
+
+      <view class="mt-16">
+        <c-cell-group title="其它状态">
+          <c-cell title="禁用" label="disabled" icon="lock" disabled arrow />
+          <c-cell title="多行描述（顶部对齐）" label="当描述文字较长需要换行时，传 center={{false}} 让图标与标题顶部对齐。" center="{{false}}" value="说明" />
+          <c-cell title="带图标与值" icon="bell" value="3 条新消息" tone="blue" arrow clickable border="{{false}}" bind:click="onCellTap" />
+        </c-cell-group>
+      </view>
+    </view>
+  </view>
+</view>

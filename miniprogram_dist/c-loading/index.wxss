@@ -1,0 +1,35 @@
+@import "../base.wxss";
+
+/* c-loading · 加载中 */
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--cell-brand, #1F7AEC);
+  vertical-align: middle;
+}
+
+.cell-loading.is-vertical {
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cell-loading__spinner {
+  box-sizing: border-box;
+  border-radius: 50%;
+  border-style: solid;
+  border-color: var(--cell-ink-3, #b4bfcd);
+  border-top-color: currentColor;
+  animation: cell-spin .8s linear infinite;
+}
+
+.cell-loading__text {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--cell-ink-1, #667689);
+}

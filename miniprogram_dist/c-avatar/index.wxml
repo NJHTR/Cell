@@ -1,0 +1,11 @@
+<view
+  class="cell-avatar custom-class"
+  style="width:{{sizePx}};height:{{sizePx}};border-radius:{{shapeStyle}};{{bg ? 'background:' + bg + ';' : ''}}{{color ? 'color:' + color + ';' : ''}}"
+  hover-class="cell-pressed"
+  bindtap="onTap"
+>
+  <image wx:if="{{src}}" class="cell-avatar__img" src="{{src}}" mode="aspectFill" />
+  <view wx:elif="{{icon}}" class="cell-ic cell-ic--{{icon}} cell-avatar__icon" style="width:{{iconSize}}px;height:{{iconSize}}px"></view>
+  <text wx:elif="{{text}}" class="cell-avatar__text" style="font-size:{{fontSize}}px">{{text}}</text>
+  <slot></slot>
+</view>

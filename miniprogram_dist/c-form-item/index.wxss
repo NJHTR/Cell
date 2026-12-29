@@ -1,0 +1,57 @@
+/* c-form-item · 表单项
+   左/右标签：固定宽度 + 内容弹性；top 标签：上下排列。
+   必填星号在标签前，错误提示在内容下方。 */
+
+:host {
+  display: block;
+}
+
+.cell-form-item {
+  display: flex;
+  padding: 10px 0;
+  box-sizing: border-box;
+}
+
+.cell-form-item--top {
+  display: block;
+}
+
+.cell-form-item__label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-right: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cell-ink-0, #10151C);
+  min-height: 44px;
+}
+
+.cell-form-item--top .cell-form-item__label {
+  padding: 0 0 8px;
+  min-height: 0;
+}
+
+.cell-form-item--right .cell-form-item__label {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.cell-form-item__req {
+  margin-right: 2px;
+  color: var(--cell-danger, #FF4D4F);
+  font-weight: 600;
+}
+
+.cell-form-item__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.cell-form-item__error {
+  margin-top: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--cell-danger, #FF4D4F);
+}

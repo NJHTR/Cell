@@ -1,0 +1,24 @@
+.demo-nav {
+  padding: 0 4px;
+  overflow: hidden;
+}
+
+.nav-right-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-1, #667689);
+  background: var(--cell-flat-sub, #eef2f7);
+}
+
+.tabbar-demo {
+  border-radius: var(--cell-card-radius, 16px);
+  overflow: hidden;
+  background:
+    radial-gradient(90% 80% at 10% 20%, #cfe4ff 0%, transparent 62%),
+    radial-gradient(80% 90% at 92% 88%, #ffd9c7 0%, transparent 62%),
+    linear-gradient(135deg, #e8f1ff 0%, #f5f0ff 55%, #fff1e8 100%);
+}

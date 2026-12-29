@@ -1,0 +1,23 @@
+/* c-cell-group · 单元格组 */
+:host {
+  display: block;
+}
+
+.cell-cell-group__title {
+  display: flex;
+  align-items: center;
+  margin: 14px 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-cell-group__body {
+  box-sizing: border-box;
+  padding: 0 var(--cell-sheet-pad-x, 16px);
+  border-radius: var(--cell-sheet-radius, 20px);
+  background: var(--cell-flat-card, #ffffff);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  overflow: hidden;
+}

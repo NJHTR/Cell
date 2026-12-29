@@ -1,11 +1,12 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/work/index",
-    "pages/agent/index",
-    "pages/kb/index",
-    "pages/me/index",
-    "pages/lab/index"
+    "pages/basic/index",
+    "pages/form/index",
+    "pages/data/index",
+    "pages/feedback/index",
+    "pages/navigation/index",
+    "pages/glass/index"
   ],
   "window": {
     "navigationStyle": "custom",

@@ -1,0 +1,74 @@
+/* c-input · 输入框
+   默认高度 44 / 圆角 12 / 浅灰填充底（--cell-input-bg）；聚焦时品牌色描边 + 卡片底。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--cell-input-h, 44px);
+  padding: 0 12px;
+  border-radius: var(--cell-radius-md, 12px);
+  background: var(--cell-input-bg, #f1f4f8);
+  border: 1px solid transparent;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.cell-input--large {
+  height: 50px;
+  padding: 0 14px;
+  border-radius: var(--cell-radius-lg, 16px);
+}
+
+.cell-input.is-focus {
+  border-color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-flat-card, #ffffff);
+}
+
+.cell-input.is-disabled {
+  opacity: .55;
+}
+
+.cell-input__inner {
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--cell-input-h, 44px) - 2px);
+  font-size: 14px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-input--large .cell-input__inner {
+  height: 48px;
+  font-size: 15px;
+}
+
+.cell-input__inner--center {
+  text-align: center;
+}
+
+.cell-input__inner--right {
+  text-align: right;
+}
+
+.cell-input__ph {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-input__icon {
+  width: 18px;
+  height: 18px;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-input__clear {
+  width: 16px;
+  height: 16px;
+  color: var(--cell-ink-2, #93a1b2);
+  -webkit-tap-highlight-color: transparent;
+}

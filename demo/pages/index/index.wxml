@@ -1,40 +1,45 @@
-<view class="page {{theme === 'dark' ? 'cell-theme-dark bg-dusk' : 'bg-blueprint'}}">
-  <view style="height: {{statusBarHeight}}px"></view>
+<view class="page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+  <c-nav-bar title="Cell UI" left="none" />
 
-  <view class="screen">
-    <c-nav-bar title="滨江壹号院" bind:menu="onMenuTap" bind:titleclick="onTitleTap">
-      <view slot="right" class="theme-toggle" bindtap="onToggleTheme">{{theme === 'dark' ? '日间' : '夜间'}}</view>
-    </c-nav-bar>
-
-    <view class="date-line">
-      <view class="cell-ic cell-ic--cal date-line__ic"></view>
-      <text>今天 · 12月29日</text>
+  <view class="page-body">
+    <view class="hero">
+      <view class="hero__title">Cell UI</view>
+      <view class="hero__sub">微信小程序 · 液态玻璃 × 磨砂玻璃组件库</view>
+      <view class="hero__tags">
+        <c-tag type="primary" text="28 个组件" />
+        <c-tag type="success" text="WebGL 真折射" />
+        <c-tag type="warning" text="深浅双主题" />
+        <c-tag type="info" text="零依赖" />
+      </view>
     </view>
 
-    <view class="gap-20">
-      <c-hero-stat value="{{pending}}" label="项待你处理" sub="{{heroSub}}" metrics="{{metrics}}" />
+    <view class="demo-box row row--between mt-16">
+      <view>
+        <view class="switch-title">深色主题</view>
+        <view class="muted mt-4">所有组件通过令牌自动切换</view>
+      </view>
+      <c-switch checked="{{theme === 'dark'}}" bind:change="onThemeChange" />
     </view>
 
-    <view class="gap-16">
-      <c-sheet>
-        <c-cell
-          wx:for="{{tasks}}"
-          wx:key="id"
-          title="{{item.title}}"
-          meta="{{item.meta}}"
-          status="{{item.done ? 'green' : item.status}}"
-          tone="{{item.done ? 'green' : item.tone}}"
-          right="{{item.done ? '已完成' : item.right}}"
-          chevron="{{!item.done}}"
-          divider="{{index !== 0}}"
-          done="{{item.done}}"
-          clickable
-          data-index="{{index}}"
-          bind:click="onTaskTap"
-        />
-      </c-sheet>
+    <view class="mt-16">
+      <c-button type="primary" block round icon="sparkle" bind:click="onGlassTap">体验 WebGL 液态玻璃</c-button>
     </view>
+
+    <c-cell-group wx:for="{{groups}}" wx:key="title" title="{{item.title}}">
+      <c-cell
+        wx:for="{{item.items}}"
+        wx:for-item="c"
+        wx:for-index="ci"
+        wx:key="name"
+        title="{{c.name}}"
+        label="{{c.desc}}"
+        icon="{{c.icon}}"
+        clickable
+        arrow
+        border="{{ci !== item.items.length - 1}}"
+        data-url="{{c.url}}"
+        bind:click="onNavTap"
+      />
+    </c-cell-group>
   </view>
-
-  <c-dock fixed value="todo" items="{{dockItems}}" bind:change="onDockChange" />
 </view>

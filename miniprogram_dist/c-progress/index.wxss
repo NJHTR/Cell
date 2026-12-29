@@ -1,0 +1,45 @@
+/* c-progress · 进度条 */
+:host {
+  display: block;
+}
+
+.cell-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cell-progress__track {
+  flex: 1;
+  overflow: hidden;
+  background: var(--cell-slider-track, rgba(16, 21, 28, .10));
+}
+
+.cell-progress__inner {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--cell-primary, #1F7AEC);
+  transition: width .3s ease;
+}
+
+.cell-progress__inner--success {
+  background: var(--cell-tone-green, #1E9E72);
+}
+
+.cell-progress__inner--warning {
+  background: var(--cell-tone-amber, #D98600);
+}
+
+.cell-progress__inner--exception {
+  background: var(--cell-danger, #FF4D4F);
+}
+
+.cell-progress__text {
+  flex: none;
+  min-width: 36px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--cell-ink-1, #667689);
+  font-variant-numeric: tabular-nums;
+}

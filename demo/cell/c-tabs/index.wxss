@@ -1,0 +1,116 @@
+/* c-tabs · 标签页
+   line：44px 高的横向标签 + 底部 3px 品牌色下划线（弹性滑动）
+   pill：浅灰底槽 + 白色滑块（与 c-segmented 同款视觉） */
+
+:host {
+  display: block;
+}
+
+.cell-tabs {
+  position: relative;
+}
+
+.cell-tabs__scroll {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.cell-tabs__inner {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.cell-tabs.is-scrollable .cell-tabs__inner {
+  display: inline-flex;
+  min-width: 100%;
+}
+
+.cell-tabs__item {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-tabs.is-scrollable .cell-tabs__item {
+  flex: none;
+  padding: 0 14px;
+}
+
+/* ---------- line ---------- */
+.cell-tabs--line .cell-tabs__item {
+  height: 44px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--cell-ink-1, #667689);
+  transition: color .15s ease;
+}
+
+.cell-tabs--line .cell-tabs__item.is-active {
+  color: var(--cell-ink-0, #10151C);
+  font-weight: 600;
+}
+
+.cell-tabs--line .cell-tabs__indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--cell-primary, #1F7AEC);
+  transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .26s ease, opacity .18s ease;
+  will-change: transform, width;
+}
+
+/* ---------- pill ---------- */
+.cell-tabs--pill {
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: var(--cell-radius-md, 12px);
+  background: var(--cell-flat-sub, #eef2f7);
+  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+}
+
+.cell-tabs--pill .cell-tabs__item {
+  height: 32px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cell-ink-1, #667689);
+}
+
+.cell-tabs--pill .cell-tabs__item.is-active {
+  color: var(--cell-ink-0, #10151C);
+  font-weight: 600;
+}
+
+.cell-tabs--pill .cell-tabs__indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--cell-flat-active, #ffffff);
+  transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .26s ease, opacity .18s ease;
+  will-change: transform, width;
+}
+
+.cell-tabs__badge {
+  flex: none;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: var(--cell-danger, #FF4D4F);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}

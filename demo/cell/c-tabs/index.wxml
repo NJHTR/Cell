@@ -1,0 +1,19 @@
+<view class="cell-tabs cell-tabs--{{type}} {{scrollable ? 'is-scrollable' : ''}} custom-class">
+  <scroll-view class="cell-tabs__scroll" scroll-x="{{scrollable}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <view class="cell-tabs__inner">
+      <view class="cell-tabs__indicator" style="{{indicatorStyle}}"></view>
+      <view
+        wx:for="{{list}}"
+        wx:key="_key"
+        class="cell-tabs__item {{current === index ? 'is-active' : ''}}"
+        data-index="{{index}}"
+        aria-role="tab"
+        aria-selected="{{current === index}}"
+        bindtap="onTap"
+      >
+        <text class="cell-tabs__label">{{item.label}}</text>
+        <text wx:if="{{item._badge}}" class="cell-tabs__badge">{{item._badge}}</text>
+      </view>
+    </view>
+  </scroll-view>
+</view>

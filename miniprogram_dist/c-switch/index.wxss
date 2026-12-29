@@ -1,0 +1,56 @@
+/* c-switch · 开关
+   默认 48×28，small 40×24；滑块白色圆形带轻微回弹（cubic-bezier(.34,1.56,.64,1)）。 */
+
+:host {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.cell-switch {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--cell-switch-w, 48px);
+  height: var(--cell-switch-h, 28px);
+  border-radius: 999px;
+  background: var(--cell-switch-off, rgba(16, 21, 28, .14));
+  transition: background .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-switch--small {
+  width: var(--cell-switch-w-sm, 40px);
+  height: var(--cell-switch-h-sm, 24px);
+}
+
+.cell-switch.is-on {
+  background: var(--cell-primary, #1F7AEC);
+}
+
+.cell-switch.is-disabled {
+  opacity: .45;
+}
+
+.cell-switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--cell-switch-h, 28px) - 4px);
+  height: calc(var(--cell-switch-h, 28px) - 4px);
+  border-radius: 50%;
+  background: var(--cell-thumb, #ffffff);
+  box-shadow: 0 2px 6px var(--cell-thumb-shadow, rgba(16, 40, 80, .22));
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.cell-switch--small .cell-switch__knob {
+  width: calc(var(--cell-switch-h-sm, 24px) - 4px);
+  height: calc(var(--cell-switch-h-sm, 24px) - 4px);
+}
+
+.cell-switch.is-on .cell-switch__knob {
+  transform: translateX(calc(var(--cell-switch-w, 48px) - var(--cell-switch-h, 28px)));
+}
+
+.cell-switch--small.is-on .cell-switch__knob {
+  transform: translateX(calc(var(--cell-switch-w-sm, 40px) - var(--cell-switch-h-sm, 24px)));
+}

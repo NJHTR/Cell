@@ -1,0 +1,52 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+  <c-nav-bar title="导航组件" />
+
+  <view class="page-body">
+    <!-- NavBar -->
+    <view class="section">
+      <view class="section__title">NavBar 顶部导航</view>
+      <view class="section__desc">页面顶部这一条就是默认形态（fixed + 自动状态栏 + 返回）。下面是内联变体：</view>
+      <view class="demo-box demo-nav">
+        <c-nav-bar title="内联导航 · 左侧菜单" left="menu" fixed="{{false}}" placeholder="{{false}}" bind:lefttap="onMenuTap" />
+      </view>
+      <view class="demo-box demo-nav mt-12">
+        <c-nav-bar title="无左侧按钮" left="none" fixed="{{false}}" placeholder="{{false}}" />
+      </view>
+      <view class="demo-box demo-nav mt-12">
+        <c-nav-bar title="右侧插槽" fixed="{{false}}" placeholder="{{false}}" border="{{false}}" bind:lefttap="onInlineBack">
+          <view slot="right" class="nav-right-icon"><c-icon name="bell" size="20" /></view>
+        </c-nav-bar>
+      </view>
+    </view>
+
+    <!-- Tabs -->
+    <view class="section">
+      <view class="section__title">Tabs 标签页</view>
+      <view class="demo-box">
+        <c-tabs tabs="{{lineTabs}}" value="{{lineValue}}" bind:change="onLineTabChange" />
+        <view class="muted mt-12">line 类型 · 当前：{{lineValue}}</view>
+      </view>
+      <view class="demo-box mt-12">
+        <c-tabs type="pill" tabs="{{pillTabs}}" value="{{pillValue}}" bind:change="onPillTabChange" />
+        <view class="muted mt-12">pill 类型（支持角标）· 当前：{{pillValue}}</view>
+      </view>
+      <view class="demo-box mt-12">
+        <c-tabs scrollable tabs="{{longTabs}}" value="{{longValue}}" bind:change="onLongTabChange" />
+        <view class="muted mt-12">scrollable · 当前：{{longValue}}</view>
+      </view>
+    </view>
+
+    <!-- TabBar -->
+    <view class="section">
+      <view class="section__title">TabBar 底部标签栏</view>
+      <view class="section__desc">WebGL 液态玻璃 Dock：按下选中项升起为液态透镜、拖动跟手、松手回弹；没传 src 时自动使用 CSS 磨砂降级版。</view>
+      <view class="tabbar-demo">
+        <c-tab-bar fixed="{{false}}" items="{{tabItems}}" value="{{tabValue}}" bind:change="onTabBarChange" />
+      </view>
+      <view class="muted mt-8">CSS 降级版 · 当前：{{tabValue}}（内联预览，非 fixed）</view>
+      <view class="mt-12">
+        <c-button type="primary" block round icon="sparkle" bind:click="onGlassTap">查看 WebGL 液态玻璃 Dock</c-button>
+      </view>
+    </view>
+  </view>
+</view>

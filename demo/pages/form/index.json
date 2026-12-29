@@ -1,0 +1,16 @@
+{
+  "usingComponents": {
+    "c-nav-bar": "../../cell/c-nav-bar/index",
+    "c-form": "../../cell/c-form/index",
+    "c-form-item": "../../cell/c-form-item/index",
+    "c-input": "../../cell/c-input/index",
+    "c-switch": "../../cell/c-switch/index",
+    "c-slider": "../../cell/c-slider/index",
+    "c-checkbox": "../../cell/c-checkbox/index",
+    "c-checkbox-group": "../../cell/c-checkbox-group/index",
+    "c-radio": "../../cell/c-radio/index",
+    "c-radio-group": "../../cell/c-radio-group/index",
+    "c-button": "../../cell/c-button/index",
+    "c-toast": "../../cell/c-toast/index"
+  }
+}

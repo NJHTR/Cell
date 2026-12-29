@@ -1,0 +1,113 @@
+<view class="page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
+  <c-nav-bar title="反馈组件" />
+
+  <view class="page-body">
+    <!-- Dialog -->
+    <view class="section">
+      <view class="section__title">Dialog 弹窗</view>
+      <view class="section__desc">confirm / cancel / close 三个事件，由页面决定何时关闭</view>
+      <view class="demo-box row">
+        <c-button type="primary" round bind:click="openDialogBasic">基础弹窗</c-button>
+        <c-button round bind:click="openDialogCustom">自定义内容</c-button>
+      </view>
+    </view>
+
+    <!-- Popup -->
+    <view class="section">
+      <view class="section__title">Popup 弹出层</view>
+      <view class="section__desc">position: bottom（默认）/ center / top / left / right</view>
+      <view class="demo-box row">
+        <c-button size="small" round data-pos="bottom" bind:click="openPopup">底部</c-button>
+        <c-button size="small" round data-pos="center" bind:click="openPopup">居中</c-button>
+        <c-button size="small" round data-pos="top" bind:click="openPopup">顶部</c-button>
+        <c-button size="small" round data-pos="left" bind:click="openPopup">左侧</c-button>
+        <c-button size="small" round data-pos="right" bind:click="openPopup">右侧</c-button>
+      </view>
+    </view>
+
+    <!-- ActionSheet -->
+    <view class="section">
+      <view class="section__title">ActionSheet 动作面板</view>
+      <view class="demo-box row">
+        <c-button round bind:click="openSheet">选择操作方式</c-button>
+      </view>
+    </view>
+
+    <!-- Toast -->
+    <view class="section">
+      <view class="section__title">Toast 轻提示</view>
+      <view class="section__desc">页面放一个 &lt;c-toast id="toast" /&gt;，调用 this.selectComponent('#toast').success(...)</view>
+      <view class="demo-box row">
+        <c-button size="small" round data-type="text" bind:click="onToastTap">文本</c-button>
+        <c-button size="small" round data-type="success" bind:click="onToastTap">成功</c-button>
+        <c-button size="small" round data-type="fail" bind:click="onToastTap">失败</c-button>
+        <c-button size="small" round data-type="warning" bind:click="onToastTap">警告</c-button>
+        <c-button size="small" round data-type="loading" bind:click="onToastTap">加载中</c-button>
+      </view>
+    </view>
+
+    <!-- Loading -->
+    <view class="section">
+      <view class="section__title">Loading 加载</view>
+      <view class="demo-box col">
+        <view class="row">
+          <c-loading />
+          <c-loading size="{{28}}" text="加载中…" />
+          <c-loading size="{{18}}" color="#1E9E72" />
+        </view>
+        <c-loading vertical size="{{30}}" text="正在同步数据…" />
+      </view>
+    </view>
+  </view>
+
+  <c-dialog
+    show="{{dialogBasic}}"
+    title="删除这条记录？"
+    content="删除后无法恢复，请确认是否继续。"
+    confirm-text="删除"
+    bind:confirm="onDialogConfirm"
+    bind:cancel="onDialogCancel"
+    bind:close="closeDialogBasic"
+  />
+
+  <c-dialog
+    show="{{dialogCustom}}"
+    title="确认创建隐患？"
+    confirm-text="确认创建"
+    bind:confirm="onCustomConfirm"
+    bind:cancel="closeDialogCustom"
+    bind:close="closeDialogCustom"
+  >
+    <view class="dialog-rich">
+      <view class="dialog-rich__row">
+        <c-icon name="alert" size="18" color="#FF6B5E" />
+        <text>2号楼 3层东侧 · 临边防护缺失</text>
+      </view>
+      <view class="dialog-rich__row">
+        <c-icon name="image" size="18" color="#667689" />
+        <text>已附带 2 张现场取证照片</text>
+      </view>
+    </view>
+  </c-dialog>
+
+  <c-popup show="{{popupShow}}" position="{{popupPosition}}" closeable bind:close="closePopup">
+    <view class="popup-body">
+      <view class="popup-title">{{popupPosition}} 弹出</view>
+      <view class="popup-desc">点击遮罩或右上角关闭按钮触发 close 事件。</view>
+      <view class="mt-16">
+        <c-button type="primary" block round bind:click="closePopup">知道了</c-button>
+      </view>
+    </view>
+  </c-popup>
+
+  <c-action-sheet
+    show="{{sheetShow}}"
+    description="请选择操作方式"
+    actions="{{actions}}"
+    bind:select="onSheetSelect"
+    bind:cancel="closeSheet"
+    bind:close="closeSheet"
+  />
+
+  <c-toast id="toast" />
+</view>

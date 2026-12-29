@@ -1,16 +1,18 @@
 {
   "name": "@njhtr/cell",
-  "version": "0.1.0",
-  "description": "Cell UI · 微信小程序液态玻璃 × 磨砂玻璃组件库（原生 wxml + wxss + js，无第三方依赖）",
+  "version": "0.2.0",
+  "description": "Cell UI · 微信小程序液态玻璃组件库：28 个原子组件（基础/表单/数据展示/反馈/导航）+ WebGL 真实液态玻璃引擎，原生 wxml + wxss + js，零依赖",
   "keywords": [
     "weapp",
     "miniprogram",
     "wechat",
     "component",
     "ui",
+    "element-plus",
     "liquid-glass",
+    "webgl",
     "glassmorphism",
-    "vant-weapp"
+    "canvas"
   ],
   "license": "MIT",
   "miniprogram": "miniprogram_dist",
@@ -25,7 +27,8 @@
     "build:tokens": "node scripts/build-tokens.mjs",
     "sync:demo": "node scripts/sync-demo.mjs",
     "build": "npm run build:tokens && npm run sync:demo",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "preview": "node scripts/preview.mjs"
   },
   "repository": {
     "type": "git",

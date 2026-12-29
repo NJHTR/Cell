@@ -1,6 +1,6 @@
-/* c-nav-bar · 页面导航行
-   左侧汉堡按钮是全页少数保留「液态玻璃」的元素之一（与悬浮 Dock 呼应），
-   标题 16px / 600 居中，右侧箭头 12px 次要文字色。 */
+/* c-nav-bar · 顶部导航栏
+   fixed 定位在顶部，自带状态栏占位；毛玻璃底（20px 模糊）+ 底部 1px 线。
+   左右区域绝对定位垂直居中，标题最大宽度 64% 超长省略。 */
 
 @import "../base.wxss";
 
@@ -8,18 +8,33 @@
   display: block;
 }
 
-.cell-nav {
+.cell-nav-bar {
+  position: relative;
+  box-sizing: border-box;
+  background: var(--cell-nav-bg, rgba(249, 252, 255, .92));
+  backdrop-filter: blur(var(--cell-blur-nav, 20px)) saturate(var(--cell-saturate-frost, 130%));
+  -webkit-backdrop-filter: blur(var(--cell-blur-nav, 20px)) saturate(var(--cell-saturate-frost, 130%));
+}
+
+.cell-nav-bar.is-fixed {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+}
+
+.cell-nav-bar__inner {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--cell-nav-h, 44px);
   box-sizing: border-box;
+  padding: 0 12px;
 }
 
-.cell-nav__left {
+.cell-nav-bar__left {
   position: absolute;
-  left: 0;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -27,9 +42,9 @@
   z-index: 1;
 }
 
-.cell-nav__right {
+.cell-nav-bar__right {
   position: absolute;
-  right: 0;
+  right: 8px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -37,65 +52,46 @@
   z-index: 1;
 }
 
-/* ---------- 圆形液态玻璃按钮 ---------- */
-.cell-nav__menu {
-  width: var(--cell-nav-btn, 46px);
-  height: var(--cell-nav-btn, 46px);
-  border-radius: 50%;
+.cell-nav-bar__btn {
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cell-ink-0, #10151C);
-  background: linear-gradient(
-    155deg,
-    var(--cell-btn-a, rgba(255, 255, 255, .52)) 0%,
-    var(--cell-btn-b, rgba(255, 255, 255, .16)) 44%,
-    var(--cell-btn-c, rgba(255, 255, 255, .30)) 100%
-  );
-  box-shadow:
-    inset 0 2px 1px -1px var(--cell-btn-top, rgba(255, 255, 255, .98)),
-    inset 0 -3px 5px var(--cell-btn-bot, rgba(12, 40, 80, .08)),
-    inset 0 0 0 1px var(--cell-btn-edge, rgba(255, 255, 255, .62)),
-    inset 0 0 0 1.5px var(--cell-btn-hair, rgba(16, 40, 80, .05)),
-    0 10px 24px var(--cell-btn-shadow, rgba(20, 40, 80, .16));
-  backdrop-filter: blur(var(--cell-blur-liquid, 0px)) saturate(var(--cell-saturate, 160%));
-  -webkit-backdrop-filter: blur(var(--cell-blur-liquid, 0px)) saturate(var(--cell-saturate, 160%));
   -webkit-tap-highlight-color: transparent;
 }
 
-.cell-nav__menu-ic {
-  width: 20px;
-  height: 20px;
+.cell-nav-bar__icon {
+  width: 22px;
+  height: 22px;
 }
 
-.cell-nav__menu-img {
-  width: 20px;
-  height: 20px;
-  display: block;
-}
-
-/* ---------- 标题 ---------- */
-.cell-nav__title {
+.cell-nav-bar__title {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  max-width: 70%;
+  max-width: 64%;
   min-width: 0;
-}
-
-.cell-nav__title-text {
   font-size: 16px;
   font-weight: 600;
-  line-height: 1.3;
   color: var(--cell-ink-0, #10151C);
+}
+
+.cell-nav-bar__title-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cell-nav__caret {
-  width: 12px;
-  height: 12px;
-  color: var(--cell-ink-2, #93a1b2);
+.cell-nav-bar__border {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--cell-line, rgba(16, 21, 28, .08));
+  transform: scaleY(.8);
+  transform-origin: bottom;
 }

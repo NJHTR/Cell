@@ -1,0 +1,7 @@
+:host {
+  display: block;
+}
+
+.cell-form {
+  box-sizing: border-box;
+}

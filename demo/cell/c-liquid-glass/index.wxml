@@ -1,0 +1,23 @@
+<view class="cell-liquid-glass custom-class" style="{{rootStyle}}">
+  <block wx:if="{{useGL && !webglFailed}}">
+    <canvas
+      type="webgl"
+      id="cellLiquidCanvas"
+      class="cell-liquid-glass__canvas"
+      disable-scroll="{{true}}"
+      catchtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      catchtouchend="onTouchEnd"
+      catchtouchcancel="onTouchEnd"
+    ></canvas>
+    <view class="cell-liquid-glass__content">
+      <slot></slot>
+    </view>
+  </block>
+
+  <view wx:else class="cell-liquid-glass__fallback" style="border-radius:{{radius}}px">
+    <view class="cell-liquid-glass__content">
+      <slot></slot>
+    </view>
+  </view>
+</view>
