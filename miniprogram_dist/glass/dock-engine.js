@@ -3,9 +3,9 @@
  * WebGL 液态玻璃 Dock 渲染器（移植自 experiments/webgl-glass v10，通用化为任意 N 项）。
  *
  * 能力：
- *  - 4K 背景纹理采样 + 12 次多点模糊 + 乳白磨砂底座
- *  - 选中项上方的液态玻璃凸透镜（真实折射 / 边缘高光 / 内阴影 / 投影）
- *  - 按压：选中项「升起」为液态玻璃透镜（+16px 放大、折射增强）
+ *  - 背景纹理采样 + 12 次多点模糊 + 干净玻璃底座（饱和提亮 + 游走发丝高光边）
+ *  - 选中项上方的液滴透镜（真实折射 / 强色散 / 发丝高光边 / 柔和投影 / 径向光池）
+ *  - 按压：选中项「升起」为液滴透镜（+16px 放大、折射加深 1.35×、投影抬高、光池亮起）
  *  - 拖动：透镜跟手（弹簧跟随），速度越快越被拉长压扁；松手吸附到最近项并落回扁平胶囊
  *  - 图标与文字绘制到离屏 2D 画布作为 UI 纹理，被透镜一起放大折射
  *
@@ -57,6 +57,13 @@ vec2 gradBox(vec2 p, vec2 b, float r) {
 vec3 bgAt(vec2 pos) {
   return texture2D(u_bg, pos / u_screen).rgb;
 }
+// 玻璃后的场景色彩：饱和 +28% / 对比 +6%，像透过液体看到的颜色
+vec3 grade(vec3 c) {
+  float lum = dot(c, vec3(0.299, 0.587, 0.114));
+  c = mix(vec3(lum), c, 1.28);
+  c = (c - 0.5) * 1.06 + 0.5;
+  return max(c, vec3(0.0));
+}
 vec3 blurBg(vec2 pos, float rad) {
   vec3 acc = bgAt(pos) * 0.16;
   acc += (bgAt(pos + vec2(rad, 0.0)) + bgAt(pos - vec2(rad, 0.0))
@@ -81,27 +88,17 @@ vec3 dockGlassAt(vec2 pos, float k, float blurRad, float milk) {
   float nx = clamp(dp.x / dH.x, -1.0, 1.0);
   float ny = clamp(dp.y / dH.y * 0.5 + 0.5, 0.0, 1.0);
 
+  // 干净的玻璃体：饱和提亮的背景模糊 + 极轻染色，不画大面积高光渐变
   vec3 bgBlur = blurBg(pos, blurRad);
-  float lum = dot(bgBlur, vec3(0.299, 0.587, 0.114));
-  vec3 frost = mix(vec3(lum), bgBlur, 1.15);
-  vec3 col = mix(frost, u_frostTint, milk);
-  col += vec3(0.018, 0.022, 0.028) * (1.0 - smoothstep(0.0, 0.60, ny));
-  col += vec3(0.022, 0.026, 0.032) * gauss(nx - u_lightX * 0.30, 0.62) * (1.0 - smoothstep(0.0, 0.5, ny));
-  col = mix(col, col * vec3(0.87, 0.91, 0.97), smoothstep(0.50, 1.0, ny) * 0.9);
-
-  float ridge = gauss(insetD - 0.95 * k, 0.42 * k);
-  float soften = exp(-max(insetD, 0.0) / (1.35 * k));
-  float topDir = smoothstep(0.18, 0.96, -nD.y);
-  float centerW = gauss(nx - u_lightX * 0.55, 0.72);
-  float topW = topDir * (0.30 + 0.70 * centerW);
-  float sideW = pow(abs(nD.x), 1.8) * smoothstep(0.55, 0.0, ny);
-  float topSpec = ridge * topW * 0.55 + soften * topW * 0.055;
-  float sideSpec = ridge * sideW * 0.022;
-  col += vec3(0.88, 0.90, 0.93) * (topSpec + sideSpec);
-  float botDir = smoothstep(0.15, 0.95, nD.y);
-  float botRim = botDir * (ridge * 0.35 + soften * 0.10);
-  col = mix(col, col * vec3(0.80, 0.85, 0.94), clamp(botRim, 0.0, 1.0) * 0.40);
-  col *= 1.0 - 0.025 * gauss(insetD - 2.6 * k, 0.65 * k) * smoothstep(0.0, 0.5, ny);
+  vec3 col = mix(grade(bgBlur), u_frostTint, milk);
+  // 极淡的内折射阴影，只压出一点厚度
+  col *= 1.0 - 0.13 * exp(-max(insetD, 0.0) / (2.6 * k));
+  // 一条游走的发丝高光边（conic 渐变 rim）：受光弧白色、背面暗色，随透镜位置滑动
+  float rim = 1.0 - smoothstep(0.0, 1.15 * k, insetD);
+  vec2 L = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
+  float lit = clamp(dot(nD, L) * 0.5 + 0.5, 0.0, 1.0);
+  float litK = smoothstep(0.14, 0.88, lit);
+  col = mix(col, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.34, 0.58, litK));
   return col;
 }
 
@@ -115,15 +112,15 @@ void applyFlat(inout vec3 col, vec2 pos, float k, float flatAlpha) {
     float fin = -dF;
     vec2 nF = gradBox(fp, fH, fH.y);
     float fny = clamp(fp.y / fH.y * 0.5 + 0.5, 0.0, 1.0);
-    float fcx = clamp(fp.x / fH.x, -1.0, 1.0);
-    vec3 flatCol = mix(col, u_flatTint, u_flatMix * (1.05 - 0.18 * fny));
+    vec3 flatCol = mix(col, u_flatTint, u_flatMix * (1.04 - 0.14 * fny));
+    flatCol *= 1.0 - 0.10 * exp(-max(fin, 0.0) / (2.4 * k));
+    // 发丝高光边：受光弧白、背面暗
+    float rimF = 1.0 - smoothstep(0.0, 1.1 * k, fin);
+    vec2 LF = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
+    float litF = clamp(dot(nF, LF) * 0.5 + 0.5, 0.0, 1.0);
+    float litKF = smoothstep(0.14, 0.88, litF);
+    flatCol = mix(flatCol, mix(vec3(0.0), vec3(1.0), litKF), rimF * mix(0.30, 0.52, litKF));
     col = mix(col, flatCol, aF);
-    float fRidge = gauss(fin - 0.85 * k, 0.42 * k);
-    float fSoft = exp(-max(fin, 0.0) / (1.4 * k));
-    float fTop = smoothstep(0.18, 0.96, -nF.y) * (0.30 + 0.70 * gauss(fcx, 0.75));
-    col += vec3(0.92, 0.94, 0.96) * (fRidge * fTop * 0.17 + fSoft * fTop * 0.025) * aF;
-    float fBot = smoothstep(0.15, 0.95, nF.y) * (fRidge * 0.14 + fSoft * 0.06) * aF;
-    col = mix(col, col * vec3(0.85, 0.90, 0.97), clamp(fBot, 0.0, 1.0) * 0.30);
   }
 }
 
@@ -150,15 +147,11 @@ vec3 lensSceneAt(vec2 pos, float k, float flatAlpha) {
   float dDock = sdRoundBox(pos - dC, dH, dH.y);
   float inside = 1.0 - smoothstep(-0.8, 0.8, dDock);
 
-  vec3 bgCol = blurBg(pos, 0.35 * k);
-  float bl = dot(bgCol, vec3(0.299, 0.587, 0.114));
-  bgCol = mix(vec3(bl), bgCol, 1.10);
+  vec3 bgCol = grade(blurBg(pos, 0.35 * k));
   bgCol = mix(bgCol, vec3(0.90, 0.96, 1.0), 0.02);
 
-  vec3 inCol = dockGlassAt(pos, k, 1.6 * k, u_milk * 0.67);
-  float il = dot(inCol, vec3(0.299, 0.587, 0.114));
-  inCol = mix(vec3(il), inCol, 1.08);
-  inCol = mix(inCol, vec3(0.90, 0.96, 1.0), 0.025);
+  vec3 inCol = grade(dockGlassAt(pos, k, 1.6 * k, u_milk * 0.67));
+  inCol = mix(inCol, vec3(0.90, 0.96, 1.0), 0.015);
   applyFlat(inCol, pos, k, flatAlpha * 0.3);
   inCol = applyUi(inCol, pos);
 
@@ -197,32 +190,39 @@ void main() {
       float bezel = 20.0 * k;
       vec2 n = gradBox(bp, bH, bH.y);
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
-      float s = t * t * (3.0 - 2.0 * t);
-      float zoom = 1.0 + 0.22 * u_lift;
+      float s = t * t;
+      float liftK = clamp(u_lift, 0.0, 1.0);
+      // 按压加深折射（press-time lensing）+ 放大
+      float zoom = 1.0 + 0.22 * liftK;
       vec2 zoomed = bC + bp / zoom;
-      vec2 off = n * s * u_strength;
+      vec2 off = n * s * u_strength * (1.0 + 0.35 * liftK);
       vec2 src = zoomed + off;
       float flatAlpha = clamp(1.0 - u_up, 0.0, 1.0);
       vec3 liquid = lensSceneAt(src, k, flatAlpha);
-
-      float bny = clamp(bp.y / bH.y * 0.5 + 0.5, 0.0, 1.0);
-      float topB = smoothstep(0.15, 0.96, -n.y);
-      float edgeShade = gauss(inset - 1.9 * k, 0.8 * k) * (0.25 + 0.75 * smoothstep(-0.4, 0.8, n.y)) * (1.0 - 0.85 * topB);
-      liquid = mix(liquid, liquid * vec3(0.74, 0.80, 0.90), clamp(edgeShade, 0.0, 1.0) * 0.30);
-
-      float rimRidge = gauss(inset - 0.95 * k, 0.45 * k);
-      float rimSoft = 1.0 - smoothstep(0.0, 1.35 * k, inset);
-      float topBias = 0.30 + 0.70 * clamp(dot(n, normalize(vec2(-0.32 + u_lightX * 0.35, -1.0))), 0.0, 1.0);
-      float specTop = topB * topBias;
-      liquid += vec3(0.96, 0.98, 1.0) * (rimRidge * specTop * 0.88 + rimSoft * specTop * 0.07);
-      liquid += vec3(0.80, 0.90, 1.0) * (rimRidge * 0.03 + rimSoft * 0.008) * (0.35 + 0.65 * abs(n.x)) * (1.0 - smoothstep(0.35, 0.85, bny));
-      float botB = smoothstep(0.20, 0.95, n.y);
-      liquid = mix(liquid, liquid * vec3(0.74, 0.81, 0.92), clamp(rimRidge * 0.42 + rimSoft * 0.12, 0.0, 1.0) * botB * 0.75);
-      float botGlint = gauss(inset - 1.4 * k, 0.6 * k) * smoothstep(0.45, 0.95, n.y) * gauss(bp.x / bH.x + u_lightX * 0.25, 0.5);
-      liquid += vec3(0.92, 0.97, 1.0) * botGlint * 0.06;
-      liquid += vec3(0.025, 0.032, 0.040) * (1.0 - smoothstep(0.0, 0.35, bny)) * (0.4 + 0.6 * u_lift);
+      // 内圈柔影
+      liquid *= 1.0 - 0.14 * exp(-inset / (2.6 * k));
+      // 发丝高光边：受光弧白、背面暗（同面板 / 滑块的语言）
+      float rim = 1.0 - smoothstep(0.0, 1.25 * k, inset);
+      vec2 L = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
+      float lit = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+      float litK = smoothstep(0.14, 0.88, lit);
+      liquid = mix(liquid, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.32, 0.64, litK));
+      // 顶部柔和液滴高光点（宽而软，按压时略亮）
+      vec2 q = bp / max(bH.y, 1.0);
+      float specDot = exp(-pow(length(q - vec2(-0.30 + u_lightX * 0.25, -0.42)) / 0.36, 2.0));
+      liquid += vec3(1.0) * specDot * (0.05 + 0.07 * liftK);
       lensCol = liquid;
     }
+  }
+
+  // 液滴投影轮廓：面板内部压暗基座 + 面板外部投影共用
+  float lensHalo = 0.0;
+  if (u_blob.z > 1.0 && u_up > 0.002) {
+    vec2 bC = u_blob.xy + u_blob.zw * 0.5;
+    vec2 bH = u_blob.zw * 0.5;
+    float liftC = clamp(u_lift, 0.0, 1.2);
+    float dH = sdRoundBox(frag - (bC + vec2(0.0, (2.4 + 3.2 * liftC) * k)), bH, bH.y) - 1.2 * k;
+    lensHalo = exp(-max(dH, 0.0) / ((3.0 + 1.8 * liftC) * k)) * (1.0 - smoothstep(6.0 * k, (14.0 + 7.0 * liftC) * k, dH)) * clamp(u_up, 0.0, 1.0);
   }
 
   float glassMask = max(aDock, lensMask);
@@ -233,7 +233,9 @@ void main() {
     vec3 colPremul = vec3(0.0);
     float baseA = 0.0;
     if (aDock > 0.002) {
-      colPremul = baseSceneAt(frag, k, flatAlpha) * aDock;
+      vec3 baseCol = baseSceneAt(frag, k, flatAlpha);
+      baseCol *= 1.0 - clamp(lensHalo, 0.0, 1.0) * 0.22;
+      colPremul = baseCol * aDock;
       baseA = aDock;
     }
     if (lensA > 0.002) {
@@ -244,8 +246,18 @@ void main() {
     outA = baseA;
   }
 
+  // 指针 / 透镜辉光：柔和光池（只作用在玻璃区域内）
+  if (u_blob.z > 1.0 && u_lift > 0.01) {
+    vec2 gC = u_blob.xy + u_blob.zw * 0.5;
+    float gR = max(u_blob.z, u_blob.w) * 1.55;
+    float gt = clamp(length(frag - gC) / max(gR, 1.0), 0.0, 1.0);
+    float gl = pow(1.0 - gt, 2.3) * 0.12 * clamp(u_lift, 0.0, 1.0);
+    premul += vec3(1.0) * gl * outA;
+  }
+
+  shadowA = max(shadowA, clamp(lensHalo, 0.0, 1.0) * 0.25);
   float shadowOut = shadowA * (1.0 - outA);
-  premul += vec3(0.20, 0.28, 0.40) * shadowOut;
+  premul += vec3(0.10, 0.15, 0.24) * shadowOut;
   outA += shadowOut;
   gl_FragColor = vec4(premul, outA);
 }
@@ -270,15 +282,15 @@ const THEMES = {
     uiIdle: [0.38, 0.45, 0.55],
     uiActive: [0.075, 0.43, 0.92],
     frostTint: [0.965, 0.982, 1.0],
-    milk: 0.18,
+    milk: 0.12,
     flatTint: [0.995, 0.998, 1.0],
     flatMix: 0.30,
   },
   dark: {
     uiIdle: [0.62, 0.72, 0.86],
     uiActive: [0.66, 0.82, 1.0],
-    frostTint: [0.07, 0.14, 0.26],
-    milk: 0.12,
+    frostTint: [0.065, 0.13, 0.24],
+    milk: 0.10,
     flatTint: [0.55, 0.68, 0.86],
     flatMix: 0.22,
   },

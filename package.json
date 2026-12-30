@@ -1,6 +1,6 @@
 {
   "name": "@njhtr/cell",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Cell UI · 微信小程序液态玻璃组件库：37 个原子组件（基础/表单输入/数据展示/反馈/导航/液态玻璃）+ WebGL 真实液态玻璃引擎，原生 wxml + wxss + js，零依赖",
   "keywords": [
     "weapp",

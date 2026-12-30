@@ -384,8 +384,34 @@
     var dragging = false;
     var grab = 0;
     var curPercent = parseFloat(fill.style.width) || 0;
+    // 液滴速度拉伸（与组件 / WebGL 一致：宽 ×(1+s)、高 ×(1−0.5s)，最大 0.22）
+    var stretch = 0, stretchTarget = 0, lastX = 0, lastT = 0, raf = 0;
+    function setThumbScale(st) {
+      thumb.style.transform = 'scaleX(' + (1 + st).toFixed(3) + ') scaleY(' + (1 - st * 0.5).toFixed(3) + ')';
+    }
+    function tickStretch() {
+      raf = 0;
+      if (dragging) stretchTarget *= 0.55;
+      var tgt = dragging ? stretchTarget : 0;
+      stretch += (tgt - stretch) * 0.35;
+      var idle = tgt < 0.003 && Math.abs(stretch) < 0.004;
+      if (idle) stretch = 0;
+      setThumbScale(stretch);
+      if (!idle) raf = requestAnimationFrame(tickStretch);
+      else if (!dragging) thumb.style.transition = '';
+    }
+    function kickStretch() { if (!raf) raf = requestAnimationFrame(tickStretch); }
     // 轨道左右各内缩 13px（旋钮半径）：圆心 = 13 + (W - 26) * ratio
     function update(clientX) {
+      var now = performance.now();
+      if (dragging) {
+        var dt = Math.max(8, now - (lastT || now));
+        var v = Math.abs(clientX - (lastX || clientX)) / dt;
+        stretchTarget = Math.min(0.22, v * 0.22);
+        lastX = clientX;
+        lastT = now;
+        kickStretch();
+      }
       var r = wrap.getBoundingClientRect();
       var span = Math.max(1, r.width - 26);
       var ratio = Math.min(1, Math.max(0, (clientX - r.left - 13) / span));
@@ -404,6 +430,10 @@
       var tx = r.left + 13 + (curPercent / 100) * span;
       grab = Math.abs(e.clientX - tx) <= 24 ? tx - e.clientX : 0;
       dragging = true;
+      lastX = e.clientX;
+      lastT = performance.now();
+      stretchTarget = 0;
+      thumb.style.transition = 'none';
       slider.classList.add('is-dragging');
       try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
       update(e.clientX + grab);
@@ -416,6 +446,8 @@
       if (!dragging) return;
       dragging = false;
       slider.classList.remove('is-dragging');
+      stretchTarget = 0;
+      kickStretch();
     }
     wrap.addEventListener('pointerup', end);
     wrap.addEventListener('pointercancel', end);

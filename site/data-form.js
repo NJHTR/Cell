@@ -565,7 +565,7 @@
 
   define({
     id: 'slider', name: 'Slider', cn: '滑块', cat: 'form', doc: 'docs/components/form.md',
-    summary: '中性半透明轨道 + 实心强调色填充 + 静止纯白圆钮；按住 / 拖动时圆钮弹起为透明玻璃透镜。传入背景图 src 后升级为真 WebGL 液态玻璃滑块。',
+    summary: '中性半透明轨道 + 实心强调色填充 + 静止纯白圆钮；按住 / 拖动时圆钮弹起为液滴透镜（按压折射加深、速度拉伸成水滴形、径向光池）。传入背景图 src 后升级为真 WebGL 液态玻璃滑块。',
     demos: [
       {
         title: 'CSS 玻璃滑块',

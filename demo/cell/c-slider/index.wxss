@@ -74,12 +74,13 @@
     width .26s cubic-bezier(.34, 1.5, .64, 1),
     height .26s cubic-bezier(.34, 1.5, .64, 1),
     margin .26s cubic-bezier(.34, 1.5, .64, 1),
+    transform .26s cubic-bezier(.34, 1.5, .64, 1),
     background .18s ease,
     box-shadow .18s ease;
-  will-change: left;
+  will-change: left, transform;
 }
 
-/* 按住 / 拖动：轨道加粗，旋钮升起为透明玻璃透镜 */
+/* 按住 / 拖动：轨道加粗，旋钮升起为透明玻璃透镜（液体语言：无硬边、柔和投影与光晕、速度拉伸由 JS 写入 transform） */
 .cell-slider.is-dragging .cell-slider__track {
   transform: scaleY(1.35);
 }
@@ -92,18 +93,18 @@
   width: 32px;
   height: 32px;
   margin: -16px 0 0 -16px;
-  background: radial-gradient(circle at 32% 24%,
-    var(--cell-slider-lens-a, rgba(255, 255, 255, .36)) 0%,
-    var(--cell-slider-lens-b, rgba(255, 255, 255, .16)) 52%,
+  background: radial-gradient(circle at 34% 26%,
+    var(--cell-slider-lens-a, rgba(255, 255, 255, .34)) 0%,
+    var(--cell-slider-lens-b, rgba(255, 255, 255, .14)) 48%,
     rgba(255, 255, 255, .05) 100%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, .95),
-    inset 0 -3px 5px rgba(8, 24, 52, .18),
-    inset 0 0 0 1px rgba(255, 255, 255, .42),
-    0 1px 3px rgba(0, 0, 0, .16),
-    0 6px 14px rgba(0, 0, 0, .26);
-  backdrop-filter: blur(8px) saturate(170%);
-  -webkit-backdrop-filter: blur(8px) saturate(170%);
+    inset 0 1px 2px rgba(255, 255, 255, .85),
+    inset 0 -3px 6px rgba(8, 24, 52, .16),
+    0 1px 3px rgba(0, 0, 0, .14),
+    0 6px 14px rgba(0, 0, 0, .24),
+    0 0 20px 6px rgba(255, 255, 255, .10);
+  backdrop-filter: blur(10px) saturate(170%);
+  -webkit-backdrop-filter: blur(10px) saturate(170%);
   transition-property: width, height, margin, background, box-shadow;
 }
 

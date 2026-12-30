@@ -119,7 +119,7 @@
 
   define({
     id: 'tab-bar', name: 'TabBar', cn: '底部标签栏', cat: 'navigation', doc: 'docs/components/navigation.md',
-    summary: '底部标签栏：传入背景图 src 时启用 WebGL 液态玻璃 Dock（按下选中项升起液态透镜、拖动跟手、松手回弹）；未传 src 或 WebGL 不可用时自动降级为 CSS 磨砂形态。',
+    summary: '底部标签栏：传入背景图 src 时启用 WebGL 液态玻璃 Dock（干净玻璃底座 + 游走发丝高光边 + 选中项液滴透镜：按下升起并加深折射、拖动速度拉伸、松手吸附回弹、径向光池）；未传 src 或 WebGL 不可用时自动降级为 CSS 磨砂形态。',
     demos: [
       {
         title: 'CSS 降级形态',
@@ -154,7 +154,7 @@
           return '<div class="glass-live-slot" data-glass-stage="full"></div>';
         },
         wxml: function () {
-          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-tab-bar\n  src="/assets/bg-scene.jpg"\n  theme="light"\n  items="{{items}}"\n  value="{{active}}"\n  bind:change="onChange"\n  bind:ready="onReady"\n  bind:error="onError"\n/>';
+          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-tab-bar\n  src="/assets/bg-scene.jpg"\n  theme="dark"\n  items="{{items}}"\n  value="{{active}}"\n  bind:change="onChange"\n  bind:ready="onReady"\n  bind:error="onError"\n/>';
         },
         js: function () {
           return "Page({\n  data: {\n    active: 'home',\n    items: [\n      { key: 'home', label: '首页', icon: 'home' },\n      { key: 'chat', label: '消息', icon: 'chat', badge: 3 },\n      { key: 'doc', label: '记录', icon: 'doc' },\n      { key: 'book', label: '资料', icon: 'book' },\n      { key: 'user', label: '我', icon: 'user' },\n    ],\n  },\n  onChange(e) {\n    this.setData({ active: e.detail.key });\n  },\n  onError(e) {\n    // WebGL 不可用时已自动降级为 CSS 形态\n    console.warn(e.detail.message);\n  },\n});";

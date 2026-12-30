@@ -34,6 +34,7 @@ Component({
     inner: 0,
     percent: 0,
     dragging: false,
+    stretch: 0,
     useGL: false,
     webglFailed: false,
   },
@@ -66,6 +67,9 @@ Component({
       this._win = core.getWindowInfo();
       this._sync(this.data.value);
       this.setData({ useGL: !!this.data.src && !this.data.fallback });
+      this._stretch = 0;
+      this._stretchTarget = 0;
+      this._stretchTimer = null;
     },
     ready() {
       this._ready = true;
@@ -77,6 +81,10 @@ Component({
     },
     detached() {
       this._attached = false;
+      if (this._stretchTimer) {
+        clearTimeout(this._stretchTimer);
+        this._stretchTimer = null;
+      }
       this._destroyRenderer();
     },
   },
@@ -165,12 +173,22 @@ Component({
       const thumbX = r.left + 13 + (this.data.percent / 100) * span;
       // 按在滑块附近 24px 内：抓起并相对拖动不跳变；点轨道其他位置：直接定位
       this._grab = Math.abs(x - thumbX) <= 24 ? thumbX - x : 0;
+      this._vX = x;
+      this._vT = Date.now();
+      this._stretchTarget = 0;
       this._applyX(x + this._grab);
     },
     onTouchMove(e) {
       if (this.data.disabled || !this._dragging) return;
       const x = this._touchX(e);
       if (x === null) return;
+      // 拖动速度 → 液滴沿水平方向拉伸（与 WebGL 模式一致）
+      const now = Date.now();
+      const dt = Math.max(8, now - (this._vT || now));
+      const v = Math.abs(x - (this._vX || x)) / dt;
+      this._vX = x;
+      this._vT = now;
+      this._pushStretch(Math.min(0.22, v * 0.22));
       if (!this._rect) {
         this._measure(() => this._applyX(x + (this._grab || 0)));
         return;
@@ -180,8 +198,30 @@ Component({
     onTouchEnd() {
       if (!this._dragging) return;
       this._dragging = false;
+      this._pushStretch(0);
       this.setData({ dragging: false });
       this.triggerEvent('change', { value: this.data.inner });
+    },
+    _pushStretch(target) {
+      this._stretchTarget = target;
+      if (this._stretchTimer) return;
+      const self = this;
+      const tick = () => {
+        self._stretchTimer = null;
+        // 手指停住时目标快速衰减到 0；松手后同样收回
+        const tgt = self._dragging ? (self._stretchTarget || 0) : 0;
+        self._stretchTarget = tgt * 0.55;
+        const cur = self._stretch || 0;
+        const next = cur + (tgt - cur) * 0.35;
+        const idle = tgt < 0.003 && Math.abs(next) < 0.004;
+        const val = idle ? 0 : next;
+        if (idle || Math.abs(val - (self.data.stretch || 0)) > 0.004) {
+          self._stretch = val;
+          self.setData({ stretch: Math.round(val * 1000) / 1000 });
+        }
+        if (!idle) self._stretchTimer = setTimeout(tick, 16);
+      };
+      this._stretchTimer = setTimeout(tick, 16);
     },
     _applyX(x) {
       const r = this._rect;

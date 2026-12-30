@@ -4,7 +4,7 @@
  *
  * 视觉参考 iOS 26 Liquid Glass Slider：
  *  - 轨道：6px 中性半透明胶囊（背景提灰 20%，无描边无高光）+ 实心强调色填充（iOS 蓝）
- *  - 旋钮：静止是 26px 纯白圆 + 柔和投影；按住 / 拖动时弹起为 32px 透明玻璃透镜（放大 + 边缘折射 + 色散 + 方向性高光 + 底部内阴影）
+ *  - 旋钮：静止是 26px 纯白圆 + 柔和投影；按住 / 拖动时弹起为 32px 液体玻璃透镜（放大加深 + 边缘折射 / 色散 + 发丝高光边 + 径向光池 + 速度拉伸）
  *  - 触摸：按在滑块附近（±24px）抓起并相对拖动不跳变；点轨道任意位置滑块弹簧滑过去
  *
  * 依赖：glass/core.js
@@ -80,7 +80,7 @@ void main() {
   float aB = 1.0 - smoothstep(-0.7, 0.7, dB);
 
   float dSB = sdRoundBox(frag - (bc + vec2(0.0, 2.6 + 3.2 * u_active)), bh + 0.4, br + 0.4);
-  float shB = (0.22 + 0.10 * u_active) * exp(-max(dSB, 0.0) / (2.2 + 1.8 * u_active)) * (1.0 - smoothstep(0.0, 8.0 + 7.0 * u_active, dSB));
+  float shB = (0.20 + 0.08 * u_active) * exp(-max(dSB, 0.0) / (3.0 + 2.2 * u_active)) * (1.0 - smoothstep(0.0, 10.0 + 8.0 * u_active, dSB));
 
   vec3 col = vec3(0.0);
   if (aB > 0.002) {
@@ -94,29 +94,31 @@ void main() {
       // 按住：透明玻璃透镜 —— 放大 + 边缘折射 + 轻微 RGB 色散，看到下方的轨道与湖面
       float bezel = max(1.0, br * 0.58);
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
-      float s = t * t * (3.0 - 2.0 * t);
-      float zoom = 1.0 + 0.08 * lensOn;
+      float s = t * t;
+      // 按压加深折射（press-time lensing）+ 放大加深
+      float zoom = 1.0 + 0.12 * lensOn;
       vec2 zoomed = bc + bp / zoom;
-      vec2 off = -n * s * (3.5 * lensOn);
-      float disp = 0.05 * s * 3.5 * lensOn;
+      vec2 off = -n * s * (5.2 * lensOn);
+      float disp = 0.11 * s * 5.2 * lensOn;
       // 2×2 柔焦采样（半径 2px），让透镜里的轨道边界与湖面柔和过渡
       vec3 R = (sceneAt(zoomed + off + n * disp + vec2(2.0, 2.0)) + sceneAt(zoomed + off + n * disp - vec2(2.0, 2.0))) * 0.5;
       vec3 G = (sceneAt(zoomed + off + vec2(2.0, -2.0)) + sceneAt(zoomed + off - vec2(2.0, -2.0))) * 0.5;
       vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-2.0, 2.0)) + sceneAt(zoomed + off - n * disp - vec2(-2.0, 2.0))) * 0.5;
       vec3 glass = vec3(R.r, G.g, B.b);
-      // 玻璃体：轻微冷白 + 顶部柔和反光，像一颗通透的液滴
-      glass = mix(glass, vec3(0.92, 0.96, 1.0), 0.16 * lensOn);
+      // 干净的玻璃体：轻微冷白 + 内圈柔影 + 柔和液滴高光点（不画大面积反光）
+      glass = mix(glass, vec3(0.92, 0.96, 1.0), 0.10 * lensOn);
+      glass *= 1.0 - 0.12 * exp(-inset / 3.0) * lensOn;
       vec2 q = bp / br;
-      float dome = smoothstep(0.1, 0.95, -q.y) * (1.0 - smoothstep(0.0, 0.75, length(q - vec2(-0.22, -0.38))));
-      glass += vec3(1.0) * dome * 0.10;
-      // 发丝高光边（左上亮、右下暗），不要硬描边
-      float rim = 1.0 - smoothstep(0.0, 2.2, inset);
+      float specDot = exp(-pow(length(q - vec2(-0.30, -0.40)) / 0.34, 2.0));
+      glass += vec3(1.0) * specDot * (0.05 + 0.07 * lensOn) * lensOn;
+      // 发丝高光边：受光弧白、背面暗（同面板 / Dock 的语言）
+      float rim = 1.0 - smoothstep(0.0, 2.0, inset);
       float lit = clamp(dot(n, normalize(vec2(-0.35, -0.94))) * 0.5 + 0.5, 0.0, 1.0);
       float litK = smoothstep(0.14, 0.88, lit);
-      glass = mix(glass, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.26, 0.64, litK));
-      // 底部柔和内阴影
+      glass = mix(glass, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.28, 0.62, litK));
+      // 底部柔和内阴影（很轻）
       float bot = smoothstep(0.15, 0.95, n.y) * exp(-max(inset, 0.0) / 5.5);
-      glass = mix(glass, glass * vec3(0.66, 0.76, 0.90), clamp(bot, 0.0, 1.0) * 0.5);
+      glass = mix(glass, glass * vec3(0.70, 0.79, 0.92), clamp(bot, 0.0, 1.0) * 0.28);
       lensCol = mix(restCol, glass, smoothstep(0.0, 1.0, lensOn));
     }
     col = lensCol;
@@ -133,6 +135,16 @@ void main() {
   if (aB > 0.002) {
     premul = premul * (1.0 - aB) + col * aB;
     outA = outA + aB * (1.0 - outA);
+  }
+
+  // 液滴周围的柔光池（按住时亮起，像光落在水面上）
+  float lensOnG = clamp(u_lift, 0.0, 1.0);
+  if (lensOnG > 0.002) {
+    float gR = max(bh.x, bh.y) * 1.9 + 8.0;
+    float gt = clamp(length(frag - bc) / gR, 0.0, 1.0);
+    float gl = pow(1.0 - gt, 2.3) * 0.12 * lensOnG;
+    premul += vec3(1.0) * gl;
+    outA = outA + gl * (1.0 - outA);
   }
 
   gl_FragColor = vec4(premul, outA);
