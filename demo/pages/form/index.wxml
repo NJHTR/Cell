@@ -164,7 +164,7 @@
     <!-- Slider -->
     <view class="section">
       <view class="section__title">Slider 滑块</view>
-      <view class="section__desc">玻璃轨道 + 白色玻璃胶囊滑块；按住 / 拖动时滑块膨胀为透镜形态</view>
+      <view class="section__desc">6px 中性轨道 + 实心强调色填充 + 纯白圆钮；按住 / 拖动时圆钮弹起为透明玻璃透镜</view>
       <view class="demo-box col">
         <view class="row row--between">
           <text class="muted">步长 5（拖动后松手触发 change）</text>

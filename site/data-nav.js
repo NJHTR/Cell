@@ -154,7 +154,7 @@
           return '<div class="glass-live-slot" data-glass-stage="full"></div>';
         },
         wxml: function () {
-          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />\n\n<c-tab-bar\n  src="/assets/bg-sky.jpg"\n  theme="light"\n  items="{{items}}"\n  value="{{active}}"\n  bind:change="onChange"\n  bind:ready="onReady"\n  bind:error="onError"\n/>';
+          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-tab-bar\n  src="/assets/bg-scene.jpg"\n  theme="light"\n  items="{{items}}"\n  value="{{active}}"\n  bind:change="onChange"\n  bind:ready="onReady"\n  bind:error="onError"\n/>';
         },
         js: function () {
           return "Page({\n  data: {\n    active: 'home',\n    items: [\n      { key: 'home', label: '首页', icon: 'home' },\n      { key: 'chat', label: '消息', icon: 'chat', badge: 3 },\n      { key: 'doc', label: '记录', icon: 'doc' },\n      { key: 'book', label: '资料', icon: 'book' },\n      { key: 'user', label: '我', icon: 'user' },\n    ],\n  },\n  onChange(e) {\n    this.setData({ active: e.detail.key });\n  },\n  onError(e) {\n    // WebGL 不可用时已自动降级为 CSS 形态\n    console.warn(e.detail.message);\n  },\n});";

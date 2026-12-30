@@ -21,17 +21,17 @@ Component({
     /** 玻璃圆角（px） */
     radius: { type: Number, value: 24 },
     /** 背景模糊半径（px） */
-    blur: { type: Number, value: 6 },
-    /** 边缘折射强度（px） */
-    refraction: { type: Number, value: 16 },
+    blur: { type: Number, value: 4 },
+    /** 边缘折射强度（px），越大边缘弯折越明显 */
+    refraction: { type: Number, value: 24 },
     /** 乳白染色强度 0-1 */
-    tintAlpha: { type: Number, value: 0.06 },
+    tintAlpha: { type: Number, value: 0.04 },
     /** 开启可拖动的液态玻璃透镜 */
     lens: { type: Boolean, value: false },
     /** 透镜直径（px） */
     lensSize: { type: Number, value: 96 },
     /** 透镜放大倍率 */
-    lensZoom: { type: Number, value: 1.18 },
+    lensZoom: { type: Number, value: 1.16 },
     /** 容器高度，如 "220px"；不传则撑满父容器（父级需有明确高度） */
     height: { type: String, value: '' },
   },

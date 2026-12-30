@@ -163,7 +163,7 @@ Page({
 
 ```xml
 <view class="glass-page">
-  <image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+  <image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />
   <!-- 液态玻璃组件 -->
 </view>
 ```
@@ -173,7 +173,7 @@ Page({
 .glass-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; }
 ```
 
-2. 把**同一张图的地址**传给组件的 `src`：`<c-liquid-glass src="/assets/bg-sky.jpg" ... />`、`<c-tab-bar src="/assets/bg-sky.jpg" ... />`、`<c-slider src="/assets/bg-sky.jpg" ... />`。
+2. 把**同一张图的地址**传给组件的 `src`：`<c-liquid-glass src="/assets/bg-scene.jpg" ... />`、`<c-tab-bar src="/assets/bg-scene.jpg" ... />`、`<c-slider src="/assets/bg-scene.jpg" ... />`。
 3. 背景图使用 `mode="scaleToFill"`（拉伸铺满），与着色器 `pos / screen` 的采样映射一致。
 4. 建议页面 `"disableScroll": true`（`c-liquid-glass` / `c-slider` 的触摸坐标与屏幕坐标一一对应；滚动后折射位置会偏移）。
 5. `c-tab-bar` 默认固定在底部，无需额外定位；`c-liquid-glass` 需给定高度（`height="210px"` 或父容器有明确高度）；`c-slider` 放入正常布局即可（WebGL 画布高 48px）。

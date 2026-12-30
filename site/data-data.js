@@ -380,7 +380,7 @@
 
   define({
     id: 'progress', name: 'Progress', cn: '进度条', cat: 'data', doc: 'docs/components/data.md',
-    summary: '玻璃轨道进度条：支持百分比、线宽、四种状态（normal / success / warning / exception）、自定义颜色与隐藏文字。',
+    summary: '半透明轨道进度条：支持百分比、线宽、四种状态（normal / success / warning / exception）、自定义颜色与隐藏文字。',
     demos: [
       {
         title: '进度条',

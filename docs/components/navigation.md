@@ -142,9 +142,9 @@ Page({
 
 ```xml
 <!-- WebGL 液态玻璃版：页面需要一张全屏背景图 -->
-<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />
 <c-tab-bar
-  src="/assets/bg-sky.jpg"
+  src="/assets/bg-scene.jpg"
   items="{{items}}"
   value="{{active}}"
   bind:change="onTabChange"

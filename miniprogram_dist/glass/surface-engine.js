@@ -62,7 +62,12 @@ vec3 refractSample(vec2 pos, vec2 n, float s, float refractPx, float blurRad) {
   vec3 R = blurBg(pos + off + n * disp, blurRad);
   vec3 G = blurBg(pos + off, blurRad);
   vec3 B = blurBg(pos + off - n * disp, blurRad);
-  return vec3(R.r, G.g, B.b);
+  vec3 c = vec3(R.r, G.g, B.b);
+  // 饱和 + 轻对比：玻璃后的场景色彩更通透，避免糊成一片灰白
+  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = mix(vec3(lum), c, 1.24);
+  c = (c - 0.5) * 1.05 + 0.5;
+  return max(c, vec3(0.0));
 }
 
 void main() {
@@ -78,24 +83,23 @@ void main() {
   float aS = 1.0 - smoothstep(-0.6, 0.6, dS);
   float insetS = -dS;
   vec2 nS = gradBox(sp, shs, sr);
-  float bezelS = max(1.0, min(shs.x, shs.y) * 0.55);
+  // 折射边带收紧到 24px 以内：边缘几像素内就能看到明显的弯折与色散，中心保持清晰
+  float bezelS = max(1.0, min(min(shs.x, shs.y) * 0.6, 24.0));
   float tS = clamp(1.0 - insetS / bezelS, 0.0, 1.0);
   float sS = tS * tS * (3.0 - 2.0 * tS);
   vec3 col = refractSample(frag, nS, sS, u_refract, u_blur);
-  col = mix(col, vec3(1.0), 0.05);
+  // 干净的玻璃体：只留极轻的光学提亮 + 可选染色，不做乳白糊面
+  col = mix(col, vec3(1.0), 0.02);
   col = mix(col, vec3(0.965, 0.982, 1.0), u_tintAlpha);
-  // 顶部高光边
-  float rimS = 1.0 - smoothstep(0.0, 2.6, insetS);
-  float lightS = clamp(dot(nS, normalize(vec2(-0.35, -1.0))), 0.0, 1.0);
-  col += rimS * (0.07 + 0.42 * lightS) * vec3(1.0);
-  // 顶部柔光
-  float topSoft = (1.0 - smoothstep(0.0, 12.0, insetS)) * smoothstep(0.05, 0.95, -nS.y);
-  col += topSoft * 0.08;
-  // 底部内阴影
+  // 发丝高光边（方向性）：左上亮、右下压暗，像 Apple 液态玻璃的一条细亮线
+  float rimS = 1.0 - smoothstep(0.0, 1.5, insetS);
+  float lightS = clamp(dot(nS, normalize(vec2(-0.38, -0.92))), 0.0, 1.0);
+  float lightK = pow(lightS, 1.4);
+  col += rimS * (0.04 + 0.72 * lightK) * vec3(1.0);
+  col *= 1.0 - rimS * (1.0 - lightK) * 0.28;
+  // 底部内阴影（很轻，只托出体积）
   float botS = smoothstep(0.10, 0.95, nS.y) * exp(-max(insetS, 0.0) / (6.0 + 0.2 * min(shs.x, shs.y)));
-  col = mix(col, col * vec3(0.80, 0.86, 0.96), clamp(botS, 0.0, 1.0) * 0.45);
-  // 边缘细暗线
-  col *= 1.0 - 0.05 * exp(-abs(insetS - 2.0) / 1.4) * smoothstep(0.0, 0.5, nS.y);
+  col = mix(col, col * vec3(0.80, 0.86, 0.96), clamp(botS, 0.0, 1.0) * 0.38);
 
   // ---------- 交互透镜 ----------
   float aL = 0.0;
@@ -110,21 +114,23 @@ void main() {
     if (aL > 0.002) {
       float insetL = -dL;
       vec2 nL = gradBox(lp, lhs, lr);
-      float bezelL = max(1.0, min(lhs.x, lhs.y) * 0.70);
+      float bezelL = max(1.0, min(lhs.x, lhs.y) * 0.58);
       float tL = clamp(1.0 - insetL / bezelL, 0.0, 1.0);
       float sL = tL * tL * (3.0 - 2.0 * tL);
       // 放大：以透镜中心为基准采样更小的区域
       vec2 zoomed = lc + lp / u_lensZoom;
       lensCol = refractSample(zoomed, nL, sL, u_lensRefract, 0.5);
-      lensCol = mix(lensCol, vec3(1.0), 0.03);
-      // 透镜边缘高光与底部暗边
-      float rimL = 1.0 - smoothstep(0.0, 2.4, insetL);
-      float lightL = clamp(dot(nL, normalize(vec2(-0.35, -1.0))), 0.0, 1.0);
-      lensCol += rimL * (0.10 + 0.55 * lightL) * vec3(1.0);
-      float botL = smoothstep(0.15, 0.95, nL.y) * (rimL * 0.40 + exp(-max(insetL, 0.0) / (5.0 + 0.12 * lr)) * 0.10);
-      lensCol = mix(lensCol, lensCol * vec3(0.76, 0.82, 0.93), clamp(botL, 0.0, 1.0) * 0.55);
-      // 透镜内顶部轻微暗角
-      lensCol *= 1.0 - 0.04 * (1.0 - smoothstep(0.0, lr * 0.9, insetL)) * smoothstep(0.2, 0.9, -nL.y);
+      lensCol = mix(lensCol, vec3(0.94, 0.97, 1.0), 0.03);
+      // 透镜边缘：外圈发丝高光 + 内圈柔光 + 底部内阴影，暗背景上也清晰可辨
+      float rimL = 1.0 - smoothstep(0.0, 2.0, insetL);
+      float innerL = exp(-max(insetL - 2.0, 0.0) / 3.5) * smoothstep(1.0, 3.0, insetL);
+      float lightL = clamp(dot(nL, normalize(vec2(-0.38, -0.92))), 0.0, 1.0);
+      float lightKL = pow(lightL, 1.4);
+      lensCol += rimL * (0.10 + 0.82 * lightKL) * vec3(1.0);
+      lensCol += innerL * (0.03 + 0.10 * lightKL) * vec3(1.0);
+      lensCol *= 1.0 - rimL * (1.0 - lightKL) * 0.30;
+      float botL = smoothstep(0.15, 0.95, nL.y) * (rimL * 0.42 + exp(-max(insetL, 0.0) / (5.0 + 0.12 * lr)) * 0.16);
+      lensCol = mix(lensCol, lensCol * vec3(0.68, 0.78, 0.92), clamp(botL, 0.0, 1.0) * 0.62);
     }
   }
 
@@ -165,13 +171,13 @@ function SurfaceRenderer(opts) {
   };
   this.src = opts.src || '';
   this.radius = opts.radius === undefined ? 24 : opts.radius;
-  this.blur = opts.blur === undefined ? 6 : opts.blur;
-  this.refraction = opts.refraction === undefined ? 16 : opts.refraction;
-  this.tintAlpha = opts.tintAlpha === undefined ? 0.06 : opts.tintAlpha;
+  this.blur = opts.blur === undefined ? 4 : opts.blur;
+  this.refraction = opts.refraction === undefined ? 24 : opts.refraction;
+  this.tintAlpha = opts.tintAlpha === undefined ? 0.04 : opts.tintAlpha;
   this.lensEnabled = !!opts.lens;
   this.lensSize = opts.lensSize || 96;
   this.lensZoom = opts.lensZoom || 1.18;
-  this.lensRefract = opts.lensRefract || 14;
+  this.lensRefract = opts.lensRefract || 20;
   this.onReady = opts.onReady || function () {};
   this.onError = opts.onError || function () {};
   this.ready = false;

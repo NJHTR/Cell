@@ -3,8 +3,8 @@
  * WebGL 液态玻璃滑块渲染器（供 c-slider 在传入 src 时使用）。
  *
  * 视觉参考 iOS 26 Liquid Glass Slider：
- *  - 细轨道：磨砂玻璃胶囊（背景采样提白 + 填充段用强调色渐变 + 顶部高光 / 底部暗边）
- *  - 滑块：静止时是白色玻璃胶囊；按住 / 拖动时「升起」为透明凸透镜（放大 + 边缘折射 + 色散 + 高光 + 投影）
+ *  - 轨道：6px 中性半透明胶囊（背景提灰 20%，无描边无高光）+ 实心强调色填充（iOS 蓝）
+ *  - 旋钮：静止是 26px 纯白圆 + 柔和投影；按住 / 拖动时弹起为 32px 透明玻璃透镜（放大 + 边缘折射 + 色散 + 方向性高光 + 底部内阴影）
  *  - 触摸：按在滑块附近（±24px）抓起并相对拖动不跳变；点轨道任意位置滑块弹簧滑过去
  *
  * 依赖：glass/core.js
@@ -40,32 +40,18 @@ vec3 bgAt(vec2 pos) {
   return texture2D(u_bg, clamp(pos / u_screen, 0.0, 1.0)).rgb;
 }
 
-// 轨道 + 填充的颜色（pos 处，无论是否在轨道内）
+// 轨道 + 填充：中性半透明胶囊（提灰 / 提白），填充实心强调色，安静无描边
 vec3 railColor(vec2 pos) {
-  vec2 tc = u_track.xy + u_track.zw * 0.5;
-  vec2 th = u_track.zw * 0.5;
-  vec2 tp = pos - tc;
-  float dT = sdRoundBox(tp, th, th.y);
-  float ny = clamp(tp.y / th.y * 0.5 + 0.5, 0.0, 1.0);
   vec3 bg = bgAt(pos);
-  vec3 milk = mix(vec3(0.97, 0.985, 1.0), vec3(0.20, 0.28, 0.42), u_dark);
-  vec3 rail = mix(bg, milk, mix(0.44, 0.34, u_dark));
+  vec3 neutral = mix(vec3(0.47, 0.47, 0.50), vec3(1.0), step(0.5, u_dark));
+  vec3 rail = mix(bg, neutral, mix(0.20, 0.24, u_dark));
   float fillX = u_track.x + u_track.z * clamp(u_fill, 0.0, 1.0);
-  float aFill = 1.0 - smoothstep(fillX - 0.7, fillX + 0.7, pos.x);
-  vec3 fillCol = mix(u_accent * 1.15 + vec3(0.04), u_accent * 0.86, smoothstep(0.0, 1.0, ny));
-  rail = mix(rail, fillCol, aFill * 0.95);
-  vec2 tn = gradBox(tp, th, th.y);
-  float inset = -dT;
-  float rim = 1.0 - smoothstep(0.0, 1.7, inset);
-  float topL = clamp(-tn.y, 0.0, 1.0);
-  float botL = clamp(tn.y, 0.0, 1.0);
-  rail += rim * (0.08 + 0.38 * topL) * (1.0 - 0.45 * u_dark);
-  rail = mix(rail, rail * vec3(0.80, 0.86, 0.96), clamp(rim * botL * 0.55 + (1.0 - smoothstep(0.0, th.y * 0.6, inset)) * 0.10 * (1.0 - topL), 0.0, 1.0) * 0.6);
-  rail *= 1.0 - 0.10 * smoothstep(0.2, 0.95, topL) * (1.0 - aFill) * (1.0 - 0.5 * u_dark);
+  float aFill = 1.0 - smoothstep(fillX - 0.6, fillX + 0.6, pos.x);
+  rail = mix(rail, u_accent, aFill);
   return rail;
 }
 
-// 场景采样：背景 + 轨道（透镜折射时轨道也被一起弯折放大）
+// 场景采样：背景 + 轨道（透镜折射时轨道与填充也被一起弯折放大）
 vec3 sceneAt(vec2 pos) {
   vec2 tc = u_track.xy + u_track.zw * 0.5;
   vec2 th = u_track.zw * 0.5;
@@ -85,62 +71,69 @@ void main() {
   float aT = 1.0 - smoothstep(-0.6, 0.6, dT);
   vec3 tCol = railColor(frag);
 
-  float dSh = sdRoundBox(frag - (tc + vec2(0.0, 3.0)), th + 1.4, th.y + 1.4);
-  float shT = 0.16 * exp(-max(dSh, 0.0) / 3.2) * (1.0 - smoothstep(2.0, 11.0, dSh));
-
-  // ---------- 滑块（透镜） ----------
+  // ---------- 旋钮（静止：纯白圆；按住：透明玻璃透镜） ----------
   vec2 bc = u_thumb.xy + u_thumb.zw * 0.5;
   vec2 bh = u_thumb.zw * 0.5;
   vec2 bp = frag - bc;
   float dB = sdRoundBox(bp, bh, bh.y);
   float aB = 1.0 - smoothstep(-0.7, 0.7, dB);
 
-  float dSB = sdRoundBox(frag - (bc + vec2(0.0, 5.0 + 3.0 * u_active)), bh + 0.6, bh.y + 0.6);
-  float shB = (0.20 + 0.12 * u_active) * exp(-max(dSB, 0.0) / (3.6 + 2.4 * u_active)) * (1.0 - smoothstep(5.0, 16.0 + 8.0 * u_active, dSB));
+  float dSB = sdRoundBox(frag - (bc + vec2(0.0, 2.6 + 3.2 * u_active)), bh + 0.4, bh.y + 0.4);
+  float shB = (0.22 + 0.10 * u_active) * exp(-max(dSB, 0.0) / (2.2 + 1.8 * u_active)) * (1.0 - smoothstep(0.0, 8.0 + 7.0 * u_active, dSB));
 
-  vec3 lensCol = vec3(0.0);
+  vec3 col = vec3(0.0);
   if (aB > 0.002) {
     float inset = -dB;
     vec2 n = gradBox(bp, bh, bh.y);
-    float bezel = max(1.0, min(bh.x, bh.y) * 0.85);
-    float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
-    float s = t * t * (3.0 - 2.0 * t);
-    float zoom = 1.0 + 0.20 * u_lift;
-    vec2 zoomed = bc + bp / zoom;
-    vec2 off = -n * s * (10.0 * u_lift);
-    float disp = 0.05 * s * 10.0 * u_lift;
-    vec3 R = sceneAt(zoomed + off + n * disp);
-    vec3 G = sceneAt(zoomed + off);
-    vec3 B = sceneAt(zoomed + off - n * disp);
-    vec3 clearGlass = vec3(R.r, G.g, B.b);
-
-    // 静止：白色玻璃胶囊
-    float ny = clamp(bp.y / bh.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 pillTop = mix(vec3(1.0), vec3(0.85, 0.91, 0.98), u_dark);
-    vec3 pillBot = mix(vec3(0.90, 0.94, 0.99), vec3(0.68, 0.77, 0.90), u_dark);
-    vec3 whitePill = mix(pillTop, pillBot, ny);
-    whitePill += vec3(0.9, 0.95, 1.0) * (1.0 - smoothstep(0.0, 1.8, inset)) * (0.25 + 0.35 * clamp(-n.y, 0.0, 1.0));
-    lensCol = mix(whitePill, clearGlass, clamp(u_lift * 0.95, 0.0, 1.0));
-
-    // 边缘高光 / 底部暗边 / 内阴影
-    float rim = 1.0 - smoothstep(0.0, 2.2, inset);
-    float light = clamp(dot(n, normalize(vec2(-0.3, -1.0))), 0.0, 1.0);
-    lensCol += rim * (0.10 + 0.48 * light) * vec3(1.0);
-    float bot = smoothstep(0.1, 0.95, n.y) * (rim * 0.38 + exp(-max(inset, 0.0) / 5.0) * 0.10);
-    lensCol = mix(lensCol, lensCol * vec3(0.76, 0.82, 0.93), clamp(bot, 0.0, 1.0) * mix(0.55, 0.40, u_lift));
-    lensCol += vec3(0.02, 0.03, 0.05) * (1.0 - smoothstep(0.0, 0.35, 1.0 - ny)) * u_active;
+    // 静止：纯白圆（暗色场景略微偏冷）
+    vec3 restCol = mix(vec3(1.0), vec3(0.985, 0.992, 1.0), u_dark);
+    float lensOn = clamp(u_lift, 0.0, 1.0);
+    vec3 lensCol = restCol;
+    if (lensOn > 0.002) {
+      // 按住：透明玻璃透镜 —— 放大 + 边缘折射 + 轻微 RGB 色散，看到下方的轨道与湖面
+      float bezel = max(1.0, bh.y * 0.58);
+      float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
+      float s = t * t * (3.0 - 2.0 * t);
+      float zoom = 1.0 + 0.10 * lensOn;
+      vec2 zoomed = bc + bp / zoom;
+      vec2 off = -n * s * (4.0 * lensOn);
+      float disp = 0.05 * s * 4.0 * lensOn;
+      // 2×2 柔焦采样（半径 1.5px），让透镜里的轨道边界与湖面柔和过渡
+      vec3 R = (sceneAt(zoomed + off + n * disp + vec2(1.5, 1.5)) + sceneAt(zoomed + off + n * disp - vec2(1.5, 1.5))) * 0.5;
+      vec3 G = (sceneAt(zoomed + off + vec2(1.5, -1.5)) + sceneAt(zoomed + off - vec2(1.5, -1.5))) * 0.5;
+      vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-1.5, 1.5)) + sceneAt(zoomed + off - n * disp - vec2(-1.5, 1.5))) * 0.5;
+      vec3 glass = vec3(R.r, G.g, B.b);
+      // 玻璃体：轻微冷白提亮 + 顶部弧形反光，暗场景下也像一颗通透的玻璃珠
+      glass = mix(glass, vec3(0.90, 0.95, 1.0), 0.20 * lensOn);
+      vec2 q = bp / bh.y;
+      float dome = smoothstep(0.1, 0.95, -q.y) * (1.0 - smoothstep(0.0, 0.75, length(q - vec2(-0.22, -0.38))));
+      glass += vec3(1.0) * dome * 0.16;
+      // 方向性高光边（左上亮、右下弱）
+      float rim = 1.0 - smoothstep(0.0, 2.0, inset);
+      float inner = exp(-max(inset - 2.0, 0.0) / 3.2) * smoothstep(1.0, 3.0, inset);
+      float light = clamp(dot(n, normalize(vec2(-0.35, -0.94))), 0.0, 1.0);
+      float lightK = pow(light, 1.5);
+      glass += rim * (0.12 + 0.86 * lightK) * vec3(1.0);
+      glass += inner * (0.04 + 0.10 * lightK) * vec3(1.0);
+      glass *= 1.0 - rim * (1.0 - lightK) * 0.30;
+      // 底部内阴影与暗边
+      float bot = smoothstep(0.15, 0.95, n.y) * (rim * 0.45 + exp(-max(inset, 0.0) / 5.0) * 0.14);
+      glass = mix(glass, glass * vec3(0.62, 0.72, 0.86), clamp(bot, 0.0, 1.0) * 0.65);
+      lensCol = mix(restCol, glass, smoothstep(0.0, 1.0, lensOn));
+    }
+    col = lensCol;
   }
 
-  // ---------- 合成（预乘 alpha）：阴影 → 轨道 → 透镜 ----------
-  float shadowA = max(shT, shB);
-  vec3 premul = vec3(0.16, 0.22, 0.34) * shadowA;
+  // ---------- 合成（预乘 alpha）：投影 → 轨道 → 旋钮 ----------
+  float shadowA = shB;
+  vec3 premul = vec3(0.05, 0.08, 0.14) * shadowA;
   float outA = shadowA;
 
   premul = premul * (1.0 - aT) + tCol * aT;
   outA = outA + aT * (1.0 - outA);
 
   if (aB > 0.002) {
-    premul = premul * (1.0 - aB) + lensCol * aB;
+    premul = premul * (1.0 - aB) + col * aB;
     outA = outA + aB * (1.0 - outA);
   }
 
@@ -148,11 +141,10 @@ void main() {
 }
 `;
 
-const PAD_X = 26;
-const TRACK_H = 8;
-const THUMB_REST = 28;
-const THUMB_ACTIVE_W = 46;
-const THUMB_ACTIVE_H = 34;
+const PAD_X = 13;
+const TRACK_H = 6;
+const THUMB_REST = 26;
+const THUMB_ACTIVE = 32;
 
 function hexToRgb(hex) {
   if (!hex) return null;
@@ -203,7 +195,7 @@ function SliderRenderer(opts) {
 SliderRenderer.prototype._resolveAccent = function () {
   const custom = hexToRgb(this.accentHex);
   if (custom) return custom;
-  return this.theme === 'dark' ? [0.231, 0.608, 1.0] : [0.078, 0.467, 0.937];
+  return this.theme === 'dark' ? [0.039, 0.518, 1.0] : [0.0, 0.478, 1.0];
 };
 
 SliderRenderer.prototype._ratioOf = function (v) {
@@ -388,7 +380,7 @@ SliderRenderer.prototype._kick = function () {
 SliderRenderer.prototype._tick = function () {
   if (!this.ready || this.destroyed) return;
   const follow = { response: 0.24, damping: 0.86 };
-  const rise = { response: 0.22, damping: 0.9 };
+  const rise = { response: 0.32, damping: 0.68 };
   const m1 = core.stepSpring(this.thumb.x, this.thumb.goal, follow, 1 / 60, 1, 0.08);
   const m2 = core.stepSpring(this.active, this.dragging ? 1 : 0, rise, 1 / 60, 1, 0.002);
   this._draw();
@@ -400,8 +392,7 @@ SliderRenderer.prototype._draw = function () {
   const gl = this.gl;
   const c = this.rect;
   const active = core.clamp(this.active.x, 0, 1);
-  const w = THUMB_REST + (THUMB_ACTIVE_W - THUMB_REST) * active;
-  const h = THUMB_REST + (THUMB_ACTIVE_H - THUMB_REST) * active;
+  const size = THUMB_REST + (THUMB_ACTIVE - THUMB_REST) * active;
   const cx = this.thumb.x.x;
   const ratio = this._ratioOf(this.value);
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -412,7 +403,7 @@ SliderRenderer.prototype._draw = function () {
   gl.uniform4f(this.u.canvas, c.left, c.top, c.width, c.height);
   gl.uniform4f(this.u.track, this.trackX0, this.cy - TRACK_H / 2, this.trackX1 - this.trackX0, TRACK_H);
   gl.uniform1f(this.u.fill, ratio);
-  gl.uniform4f(this.u.thumb, cx - w / 2, this.cy - h / 2, w, h);
+  gl.uniform4f(this.u.thumb, cx - size / 2, this.cy - size / 2, size, size);
   gl.uniform1f(this.u.active, active);
   gl.uniform1f(this.u.lift, active);
   gl.uniform3fv(this.u.accent, this.accentRgb);

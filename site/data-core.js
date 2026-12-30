@@ -1,7 +1,7 @@
 /* Cell UI 展示站 · 数据核心：注册表 + HTML 构建器（与 WXML 结构一一对应） */
 (function () {
   window.CELL = {
-    version: '0.5.0',
+    version: '0.6.0',
     categories: [
       { id: 'basic', name: '基础', en: 'Basic', desc: '图标、按钮、分割线、单元格', count: 5, components: ['icon', 'button', 'divider', 'cell'] },
       { id: 'form', name: '表单输入', en: 'Form', desc: '输入、选择、滑动、开关、校验', count: 15, components: ['input', 'textarea', 'code-input', 'search-bar', 'stepper', 'select', 'segmented', 'switch', 'slider', 'checkbox', 'radio', 'form'] },
@@ -158,7 +158,7 @@
       (o.style ? ' style="' + o.style + '"' : '') + '>' +
       '<div class="cell-slider__wrap">' +
       '<div class="cell-slider__track"><div class="cell-slider__fill" style="width:' + percent + '%;' + (o.color ? 'background:' + o.color + ';' : '') + '"></div></div>' +
-      '<div class="cell-slider__thumb" style="left:' + percent + '%;' + (o.color ? 'border-color:' + o.color + ';' : '') + '"></div>' +
+      '<div class="cell-slider__thumb" style="left:calc(13px + (100% - 26px) * ' + (percent / 100) + ');"></div>' +
       '</div>' +
       (o.showValue ? '<span class="cell-slider__value">' + val + '</span>' : '') +
       '</div>';

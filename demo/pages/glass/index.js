@@ -29,7 +29,7 @@ Page({
 
   onShow() {
     const theme = readTheme();
-    syncSystemBar('light');
+    syncSystemBar('dark');
     if (theme !== this.data.theme) this.setData({ theme });
   },
 
@@ -63,7 +63,7 @@ Page({
 
   onBrightnessInput(e) {
     this.setData({ brightness: e.detail.value });
-    this.setData({ hint: '按住滑块拖动：它会升起为透明透镜，折射下方的轨道与天空' });
+    this.setData({ hint: '按住滑块拖动：它会升起为透明玻璃透镜，折射下方的轨道与湖面' });
   },
 
   onBrightnessChange(e) {

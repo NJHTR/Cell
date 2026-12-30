@@ -1,9 +1,9 @@
 /**
  * c-slider · 滑块（液态玻璃风格）
  *
- * 默认 CSS 玻璃滑块：细玻璃轨道 + 填充渐变 + 白色玻璃胶囊滑块（按住 / 拖动时膨胀为透明透镜形态）。
+ * 默认 CSS 滑块：6px 中性半透明轨道 + 实心强调色填充 + 26px 纯白圆钮（按住 / 拖动时弹起为 32px 透明玻璃透镜）。
  * 传入 src（与页面全屏背景图一致）时切换为 WebGL 液态玻璃滑块：
- *   轨道真实折射背景 + 滑块按住时升起为凸透镜（放大 / 折射轨道与背景），松手落回白色胶囊。
+ *   轨道 / 填充实时采样背景 + 旋钮按住时弹起为透明玻璃凸透镜（放大 / 折射轨道与背景），松手落回纯白圆。
  * 事件：input（拖动中）、change（松手）
  */
 const { SliderRenderer } = require('../glass/slider-engine');
@@ -21,7 +21,7 @@ Component({
     disabled: { type: Boolean, value: false },
     /** 右侧显示当前数值 */
     showValue: { type: Boolean, value: false },
-    /** 自定义强调色（填充 / 滑块描边；WebGL 模式填着色） */
+    /** 自定义强调色（填充；WebGL 模式填着色，默认 iOS 蓝 #007AFF / #0A84FF） */
     activeColor: { type: String, value: '' },
     /** 背景图地址：传入后启用 WebGL 液态玻璃滑块（与页面全屏背景图一致） */
     src: { type: String, value: '' },
@@ -160,7 +160,9 @@ Component({
     _cssStart(x) {
       const r = this._rect;
       if (!r || !r.width) return;
-      const thumbX = r.left + (this.data.percent / 100) * r.width;
+      // 轨道左右各内缩 13px（旋钮半径）：圆心坐标 = 13 + (W - 26) * ratio
+      const span = Math.max(1, r.width - 26);
+      const thumbX = r.left + 13 + (this.data.percent / 100) * span;
       // 按在滑块附近 24px 内：抓起并相对拖动不跳变；点轨道其他位置：直接定位
       this._grab = Math.abs(x - thumbX) <= 24 ? thumbX - x : 0;
       this._applyX(x + this._grab);
@@ -184,7 +186,8 @@ Component({
     _applyX(x) {
       const r = this._rect;
       if (!r || !r.width) return;
-      const ratio = Math.max(0, Math.min(1, (x - r.left) / r.width));
+      const span = Math.max(1, r.width - 26);
+      const ratio = Math.max(0, Math.min(1, (x - r.left - 13) / span));
       const min = Number(this.data.min) || 0;
       const max = Number(this.data.max);
       const raw = min + ratio * ((isFinite(max) ? max : 100) - min);

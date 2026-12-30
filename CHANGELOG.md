@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-30
+
+对照 [liquid-glass-react](https://github.com/Tsdsj/liquid-glass-react) 的滑块与玻璃实拍效果，重做 `c-slider` 的 CSS / WebGL 两套视觉，并升级液态玻璃材质与演示场景。
+
+### 滑块重做（CSS + WebGL 同一套语言）
+
+- **轨道**：8px 乳白玻璃胶囊 → **6px 中性半透明胶囊**，左右各内缩 13px，去掉描边、内阴影与 backdrop 模糊；填充由蓝色渐变改为**实心强调色**（默认 iOS 蓝 `#007AFF`，深色 `#0A84FF`，`active-color` 可覆盖）。
+- **旋钮**：28px 白渐变胶囊 → **26px 纯白圆 + 双层柔和投影**，静止时安静不抢戏。
+- **按住 / 拖动**：46×34 白色透镜胶囊 → **32px 透明玻璃透镜**（`backdrop-filter: blur(8px) saturate(170%)` + 径向高光 + 内阴影 + 投影抬升），轨道同步 `scaleY(1.35)`，带轻微回弹（`response 0.32 / damping 0.68`）。
+- **WebGL 滑块（`slider-engine.js`）**：中性轨道 + 实心填充；旋钮 26→32px 圆形弹簧插值，透镜内 2×2 柔焦 + 缩放 1.10 + 边缘折射 4px + 色散 + 顶部弧形反光 + 方向性高光边 / 内圈柔光 / 底部内阴影；抓取半径 13px 对齐轨道内缩。
+- **几何修正**：旋钮 `left: calc(13px + (100% - 26px) × ratio)`，0% / 100% 不再越出轨道；`_cssStart` / `_applyX`、展示站预览滑块与 `preview.mjs` 坐标映射同步更新。
+
+### 液态玻璃材质升级
+
+- **更清透的玻璃体（`surface-engine.js`）**：去掉顶部 12px 柔光与 5% 乳白糊面；折射倒角带收紧到 `min(短边 × 0.6, 24px)`，边缘几像素内即可看到弯折；模糊结果增加饱和 +24% / 对比 +5%；改为 1.5px **发丝高光边**（左上亮、右下压暗 28%）+ 底部内阴影。
+- **透镜**：倒角带 0.58 × 半径，外圈高光 + 内圈柔光 + 更清晰的底部内阴影，暗背景上也清晰可辨；`lensRefract` 默认 16 → 20。
+- **默认参数**：`c-liquid-glass` / `SurfaceRenderer` 默认值改为 `blur 4`、`refraction 24`、`tintAlpha 0.04`、`lensZoom 1.16`（示例面板传 `blur 3`、`refraction 30`、`tintAlpha 0.03`）；示例与展示站 Dock / 滑块使用 `theme="dark"`，文字改为白色 + 阴影，玻璃卡片底部加极轻压暗层托住文字。
+- **新演示场景**：`demo/assets/bg-scene.jpg`（1024×2048 竖版）替换原柔和天空图，由新增的 `scripts/build-scene.mjs` 原创矢量生成——蓝调时刻雪山湖泊：星空、三层雪山与雪帽、密集冷杉林线、倒影、日光碎光柱、细密波纹、前景礁石与芦苇，高频细节让折射 / 色散 / 透镜放大清晰可见。
+- **纹理健壮性（`glass/core.js`）**：WebGL1 仅 2 的幂纹理可生成 mipmap；非 2 的幂背景图（如 750×1500）此前会采样全黑，现自动退回 `LINEAR` 过滤并跳过 mipmap。
+- **展示站**：手机舞台指针坐标改为按当前布局实时换算（修复页面滚动后透镜落点偏移）；`site/site.css` 等处的背景引用、文案与实时引擎参数同步更新。
+
+### 令牌与文档
+
+- 更新滑块令牌：`--cell-slider-track`、`--cell-slider-rail-line`、`--cell-slider-fill-a/b`、`--cell-slider-thumb-a/b`、`--cell-slider-lens-a/b` 与 `--cell-slider-thumb`（26px）；令牌总数保持 119。
+- 更新 `docs/glass.md`、`docs/components/form.md`、`docs/tokens.md`、`README.md` 与展示站文案；重新生成 `docs/images/preview-glass*.png` 等截图；展示站测试保持 74/74 通过。
+
 ## [0.5.0] - 2026-12-30
 
 吸收 [liquid-glass-react](https://github.com/Tsdsj/liquid-glass-react)（MIT）的控件交互、系统偏好与文档站体验；完整源码级研究见 [docs/research/liquid-glass-react-study.md](./docs/research/liquid-glass-react-study.md)。

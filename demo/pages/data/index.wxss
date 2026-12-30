@@ -103,7 +103,7 @@
 .photo-wrap {
   border-radius: 24px;
   overflow: hidden;
-  background: url("/assets/bg-sky.jpg") center / cover no-repeat;
+  background: url("/assets/bg-scene.jpg") center / cover no-repeat;
   box-shadow: var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14));
 }
 

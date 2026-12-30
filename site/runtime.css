@@ -55,14 +55,14 @@
   --cell-seg-lens-border: rgba(0, 0, 0, .05);
   --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
   --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
-  --cell-slider-track: rgba(255, 255, 255, .52);
-  --cell-slider-rail-line: rgba(255, 255, 255, .82);
-  --cell-slider-fill-a: #4BA3FF;
-  --cell-slider-fill-b: #1477EF;
+  --cell-slider-track: rgba(120, 120, 128, .20);
+  --cell-slider-rail-line: rgba(255, 255, 255, .40);
+  --cell-slider-fill-a: #2E9BFF;
+  --cell-slider-fill-b: #007AFF;
   --cell-slider-thumb-a: #ffffff;
-  --cell-slider-thumb-b: #E9F0FA;
-  --cell-slider-lens-a: rgba(255, 255, 255, .72);
-  --cell-slider-lens-b: rgba(255, 255, 255, .38);
+  --cell-slider-thumb-b: #ffffff;
+  --cell-slider-lens-a: rgba(255, 255, 255, .36);
+  --cell-slider-lens-b: rgba(255, 255, 255, .16);
   --cell-btn-glass-a: rgba(255, 255, 255, .72);
   --cell-btn-glass-b: rgba(255, 255, 255, .44);
   --cell-btn-fill-a: #4BA3FF;
@@ -130,7 +130,7 @@
   --cell-switch-w-sm: 44px;
   --cell-switch-h-sm: 26px;
   --cell-slider-h: 44px;
-  --cell-slider-thumb: 28px;
+  --cell-slider-thumb: 26px;
   --cell-dialog-radius: 28px;
   --cell-popup-radius: 28px;
   --cell-tabbar-h: 58px;
@@ -202,14 +202,14 @@
   --cell-seg-lens-border: rgba(255, 255, 255, .22);
   --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28);
   --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36);
-  --cell-slider-track: rgba(255, 255, 255, .18);
-  --cell-slider-rail-line: rgba(255, 255, 255, .30);
-  --cell-slider-fill-a: #5BB4FF;
-  --cell-slider-fill-b: #2B86F0;
-  --cell-slider-thumb-a: #F7FAFF;
-  --cell-slider-thumb-b: #D9E6F8;
-  --cell-slider-lens-a: rgba(180, 215, 255, .42);
-  --cell-slider-lens-b: rgba(90, 140, 210, .26);
+  --cell-slider-track: rgba(255, 255, 255, .20);
+  --cell-slider-rail-line: rgba(255, 255, 255, .28);
+  --cell-slider-fill-a: #3FA0FF;
+  --cell-slider-fill-b: #0A84FF;
+  --cell-slider-thumb-a: #FFFFFF;
+  --cell-slider-thumb-b: #FFFFFF;
+  --cell-slider-lens-a: rgba(255, 255, 255, .24);
+  --cell-slider-lens-b: rgba(255, 255, 255, .10);
   --cell-btn-glass-a: rgba(74, 110, 166, .58);
   --cell-btn-glass-b: rgba(34, 62, 106, .46);
   --cell-btn-fill-a: #3B9BFF;
@@ -2711,10 +2711,12 @@
 }
 
 /* c-slider */
-/* c-slider · 滑块（液态玻璃风格）
-   轨道：8px 玻璃胶囊（半透明白 + 内阴影 + 高光边）；填充：蓝色渐变。
-   滑块：静止 28px 白色玻璃胶囊（渐变 + 顶高光 + 柔和阴影）；
-        按住 / 拖动时膨胀为 46×34 透明透镜（放大 + 渐变玻璃 + 强高光）。
+/* c-slider · 滑块（Liquid Glass / iOS 风格）
+   轨道：6px 中性半透明胶囊，左右各内缩 13px，无描边、无玻璃感；
+   填充：实心强调色（默认 iOS 蓝）；
+   旋钮：静止是 26px 纯白圆 + 双层柔和投影，安静不抢戏；
+        按住 / 拖动时膨胀为 32px 透明玻璃透镜（模糊 + 折射感高光边 + 底部内阴影 + 投影抬升），
+        轨道同时微微加粗（scaleY 1.35）。
    WebGL 模式（传 src）：canvas 高 48px，真实折射背景与轨道。 */
 
 
@@ -2740,76 +2742,80 @@
   align-items: center;
 }
 
+/* 轨道：左右内缩 13px，旋钮圆心恰好走完 13px ↔ W-13px */
 .cell-slider__track {
-  position: relative;
-  width: 100%;
-  height: 8px;
-  border-radius: 5px;
-  box-sizing: border-box;
-  background: var(--cell-slider-track, rgba(255, 255, 255, .52));
-  border: 1px solid var(--cell-slider-rail-line, rgba(255, 255, 255, .82));
-  box-shadow: inset 0 1px 2px rgba(16, 40, 80, .12), 0 1px 1px rgba(255, 255, 255, .5);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: var(--cell-slider-track, rgba(120, 120, 128, .20));
+  transition: transform .28s cubic-bezier(.34, 1.4, .64, 1);
+  transform-origin: center;
 }
 
 .cell-slider__fill {
   position: absolute;
-  left: -1px;
-  top: -1px;
-  bottom: -1px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, var(--cell-slider-fill-a, #4BA3FF) 0%, var(--cell-slider-fill-b, #1477EF) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 1px rgba(0, 30, 80, .25);
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--cell-slider-fill-b, #007AFF);
   transition: width .26s cubic-bezier(.22, .61, .36, 1);
 }
 
+/* 旋钮：静止 = 纯白圆 + 柔和投影 */
 .cell-slider__thumb {
   position: absolute;
   top: 50%;
-  width: var(--cell-slider-thumb, 28px);
-  height: var(--cell-slider-thumb, 28px);
-  border-radius: 999px;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border-radius: 50%;
   box-sizing: border-box;
-  transform: translate(-50%, -50%);
-  background: linear-gradient(180deg, var(--cell-slider-thumb-a, #ffffff) 0%, var(--cell-slider-thumb-b, #E9F0FA) 100%);
-  border: 1px solid rgba(255, 255, 255, .9);
+  background: var(--cell-slider-thumb-a, #ffffff);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .95),
-    inset 0 -2px 3px rgba(16, 40, 80, .10),
-    0 3px 8px rgba(16, 40, 80, .22),
-    0 1px 2px rgba(16, 40, 80, .14);
+    0 1px 4px rgba(0, 0, 0, .20),
+    0 3px 8px rgba(0, 0, 0, .12);
+  z-index: 1;
   transition:
     left .26s cubic-bezier(.22, .61, .36, 1),
-    width .22s cubic-bezier(.34, 1.4, .64, 1),
-    height .22s cubic-bezier(.34, 1.4, .64, 1),
-    box-shadow .2s ease,
-    background .2s ease;
+    width .26s cubic-bezier(.34, 1.5, .64, 1),
+    height .26s cubic-bezier(.34, 1.5, .64, 1),
+    margin .26s cubic-bezier(.34, 1.5, .64, 1),
+    background .18s ease,
+    box-shadow .18s ease;
+  will-change: left;
 }
 
-/* 按住 / 拖动：膨胀为透明透镜形态 */
+/* 按住 / 拖动：轨道加粗，旋钮升起为透明玻璃透镜 */
+.cell-slider.is-dragging .cell-slider__track {
+  transform: scaleY(1.35);
+}
+
 .cell-slider.is-dragging .cell-slider__fill {
   transition: none;
 }
 
 .cell-slider.is-dragging .cell-slider__thumb {
-  width: 46px;
-  height: 34px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, var(--cell-slider-lens-a, rgba(255, 255, 255, .72)) 0%, var(--cell-slider-lens-b, rgba(255, 255, 255, .38)) 100%);
-  border-color: rgba(255, 255, 255, .92);
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  background: radial-gradient(circle at 32% 24%,
+    var(--cell-slider-lens-a, rgba(255, 255, 255, .36)) 0%,
+    var(--cell-slider-lens-b, rgba(255, 255, 255, .16)) 52%,
+    rgba(255, 255, 255, .05) 100%);
   box-shadow:
-    inset 0 2px 1px -1px rgba(255, 255, 255, .98),
-    inset 0 -3px 6px rgba(12, 40, 80, .12),
-    inset 0 0 0 1px rgba(255, 255, 255, .6),
-    0 8px 18px rgba(16, 40, 80, .26);
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  transition:
-    width .2s cubic-bezier(.34, 1.4, .64, 1),
-    height .2s cubic-bezier(.34, 1.4, .64, 1),
-    box-shadow .2s ease,
-    background .2s ease;
+    inset 0 1px 1px rgba(255, 255, 255, .95),
+    inset 0 -3px 5px rgba(8, 24, 52, .18),
+    inset 0 0 0 1px rgba(255, 255, 255, .42),
+    0 1px 3px rgba(0, 0, 0, .16),
+    0 6px 14px rgba(0, 0, 0, .26);
+  backdrop-filter: blur(8px) saturate(170%);
+  -webkit-backdrop-filter: blur(8px) saturate(170%);
+  transition-property: width, height, margin, background, box-shadow;
 }
 
 .cell-slider__value {

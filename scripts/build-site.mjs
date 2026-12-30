@@ -5,7 +5,7 @@
  * 输出（写回 site/）：
  *   - runtime.css    由 miniprogram_dist 的真实 WXSS 抽取而来（tokens + base + 全部组件），与小程序端同源
  *   - glass-engine.js 打包 glass/*.js WebGL 引擎（CommonJS → 浏览器全局 window.__glass）
- *   - assets/bg-sky.jpg、assets/glass-shot.png
+ *   - assets/bg-scene.jpg、assets/glass-shot.png
  *   - .nojekyll
  *
  * 用法：node scripts/build-site.mjs
@@ -74,8 +74,8 @@ console.log('✓ site/glass-engine.js');
 
 /* 静态资源 */
 mkdirSync(resolve(SITE, 'assets'), { recursive: true });
-copyFileSync(resolve(ROOT, 'demo/assets/bg-sky.jpg'), resolve(SITE, 'assets/bg-sky.jpg'));
-console.log('✓ site/assets/bg-sky.jpg');
+copyFileSync(resolve(ROOT, 'demo/assets/bg-scene.jpg'), resolve(SITE, 'assets/bg-scene.jpg'));
+console.log('✓ site/assets/bg-scene.jpg');
 const shot = resolve(ROOT, 'docs/images/preview-glass.png');
 if (existsSync(shot)) {
   copyFileSync(shot, resolve(SITE, 'assets/glass-shot.png'));

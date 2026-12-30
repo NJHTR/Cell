@@ -217,10 +217,10 @@ iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS
 
 ## c-slider 滑块
 
-液态玻璃滑块（参考 iOS 26 Liquid Glass Slider）：细玻璃轨道 + 蓝色渐变填充 + 白色玻璃胶囊滑块；**按住 / 拖动时滑块膨胀为透明透镜形态**。
+液态玻璃滑块（参考 iOS 26 Liquid Glass Slider）：6px 中性半透明轨道（左右各内缩 13px）+ 实心强调色填充（默认 iOS 蓝）+ 26px 纯白圆钮；**按住 / 拖动时圆钮弹起为 32px 透明玻璃透镜，轨道同步加粗（scaleY 1.35）**。
 
-- **CSS 玻璃模式（默认）**：不需要背景图，开箱即用（玻璃底 + `backdrop-filter` 近似）。
-- **WebGL 液态玻璃模式**：传入与页面全屏背景一致的 `src` 后，轨道真实折射背景，滑块按住时升起为凸透镜，放大并弯折射下方的轨道与天空（详见[液态玻璃 · c-slider](../glass.md#c-slider-液态玻璃滑块)）。
+- **CSS 玻璃模式（默认）**：不需要背景图，开箱即用（`backdrop-filter` 模糊 + 径向高光 + 内阴影近似透镜）。
+- **WebGL 液态玻璃模式**：传入与页面全屏背景一致的 `src` 后，纯白圆钮按住时弹起为透明玻璃凸透镜，放大并折射下方的轨道与雪山湖面（详见[液态玻璃 · c-slider](../glass.md#c-slider-液态玻璃滑块)）。
 
 ### 基础用法
 
@@ -232,7 +232,7 @@ iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS
 <c-slider value="60" disabled show-value />
 
 <!-- WebGL 液态玻璃滑块（页面需要有全屏背景图，且 disableScroll） -->
-<c-slider src="/assets/bg-sky.jpg" value="{{brightness}}" min="0" max="100" step="5" bind:change="onBrightnessChange" />
+<c-slider src="/assets/bg-scene.jpg" value="{{brightness}}" min="0" max="100" step="5" bind:change="onBrightnessChange" />
 ```
 
 ![WebGL 液态玻璃滑块](../images/preview-glass-slider.png)
@@ -247,7 +247,7 @@ iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS
 | `step` | `Number` | `1` | 步长（按步长吸附） |
 | `disabled` | `Boolean` | `false` | 禁用 |
 | `showValue` | `Boolean` | `false` | 右侧显示当前数值 |
-| `activeColor` | `String` | `''` | 自定义强调色（填充 / 描边；WebGL 模式传十六进制如 `#34C759`） |
+| `activeColor` | `String` | `''` | 自定义强调色（填充；WebGL 模式传十六进制如 `#34C759`；默认 iOS 蓝 `#007AFF` / 深色 `#0A84FF`） |
 | `src` | `String` | `''` | 背景图地址：传入后切换为 **WebGL 液态玻璃滑块**（与页面全屏背景图一致） |
 | `fallback` | `Boolean` | `false` | 强制使用 CSS 玻璃滑块 |
 | `theme` | `String` | `'light'` | WebGL 着色主题：`light` \| `dark` |
@@ -266,12 +266,13 @@ iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS
 - 按在滑块附近（±24px）抓起：相对手指拖动，不跳变。
 - 点轨道任意位置：滑块直接定位到点击处。
 - 拖动时按 `step` 吸附并限制在 `[min, max]`；禁用时不可交互（降低透明度）。
-- WebGL 模式下点轨道同样会弹簧滑向目标值，按下滑块时生长为 46×34 的透镜胶囊。
+- WebGL 模式下点轨道同样会弹簧滑向目标值，按下滑块时弹起为 32px 的透明玻璃透镜。
 
 ### 样式要点
 
-- 轨道 8px 胶囊：半透明白（`--cell-slider-track`）+ 1px 高光边 + 内阴影 + 10px 模糊；填充为 `--cell-slider-fill-a/b` 渐变。
-- 滑块 28px：`--cell-slider-thumb-a/b` 白渐变 + 顶部内高光 + 柔和投影；按住时 46×34、透明玻璃渐变（`--cell-slider-lens-a/b`）+ 强高光 + 8px 模糊。
+- 轨道 6px 中性胶囊：`--cell-slider-track`（浅 `rgba(120,120,128,.20)` / 深 `rgba(255,255,255,.20)`），无描边无内阴影；填充为实心强调色 `--cell-slider-fill-b`（浅 `#007AFF` / 深 `#0A84FF`），`active-color` 可覆盖。
+- 旋钮 26px 纯白圆 + 双层柔和投影（`0 1px 4px` / `0 3px 8px`）；按住时 32px 透明玻璃透镜（`backdrop-filter: blur(8px) saturate(170%)` + 径向高光 `--cell-slider-lens-a/b` + 内阴影 + 投影抬升），轨道同时 `scaleY(1.35)`。
+- 几何：轨道左右各内缩 13px，旋钮 `left: calc(13px + (100% - 26px) × ratio)`，两端不会越出轨道；交互坐标映射与之一致（`_cssStart` / `_applyX`）。
 
 ---
 

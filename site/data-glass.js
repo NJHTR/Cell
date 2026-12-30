@@ -5,17 +5,17 @@
 
   define({
     id: 'liquid-glass', name: 'LiquidGlass', cn: '液态玻璃容器', cat: 'glass', doc: 'docs/glass.md',
-    summary: 'WebGL 液态玻璃面板：圆角矩形边缘真实折射与 RGB 色散、12 点背景模糊、乳白染色、高光边与投影；可开启可拖动的液态凸透镜（放大 + 折射下方内容）。',
+    summary: 'WebGL 液态玻璃面板：圆角矩形边缘真实折射与 RGB 色散、12 点背景模糊、淡染色、发丝高光边与投影；可开启可拖动的液态凸透镜（放大 + 折射下方内容）。',
     demos: [
       {
         title: '实时 WebGL 液态玻璃（可拖动透镜）',
-        desc: '下方是运行在浏览器中的真实 SurfaceRenderer 引擎：按住玻璃面板内的凸透镜并拖动，可放大并弯曲下方的天空与云层。真实小程序中把页面背景换成同样一张全屏 <image>，并给页面设置 "disableScroll": true。',
+        desc: '下方是运行在浏览器中的真实 SurfaceRenderer 引擎：按住玻璃面板内的凸透镜并拖动，可放大并弯曲下方的雪山、冷杉林与湖面波纹。真实小程序中把页面背景换成同样一张全屏 <image>，并给页面设置 "disableScroll": true。',
         frame: 'plain',
         render: function () {
           return '<div class="glass-live-slot" data-glass-stage="full"></div>';
         },
         wxml: function () {
-          return '<!-- glass 页：全屏背景图 + 组件 src 与背景图一致 -->\n<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />\n\n<c-liquid-glass\n  src="/assets/bg-sky.jpg"\n  height="210px"\n  radius="26px"\n  lens="{{true}}"\n  lens-size="92"\n  bind:ready="onGlassReady"\n  bind:error="onGlassError"\n>\n  <view class="glass-card__inner">\n    <view class="glass-card__title">Liquid Glass</view>\n    <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</view>\n  </view>\n</c-liquid-glass>';
+          return '<!-- glass 页：全屏场景图（蓝调雪山湖泊）+ 组件 src 与背景图一致 -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-liquid-glass\n  src="/assets/bg-scene.jpg"\n  height="210px"\n  radius="{{26}}"\n  refraction="{{28}}"\n  tint-alpha="{{0.04}}"\n  lens="{{true}}"\n  lens-size="{{92}}"\n  bind:ready="onGlassReady"\n  bind:error="onGlassError"\n>\n  <view class="glass-card__inner">\n    <view class="glass-card__title">Liquid Glass</view>\n    <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方雪山、冷杉林与湖面波纹。</view>\n  </view>\n</c-liquid-glass>';
         },
         js: function () {
           return "Page({\n  onGlassReady() {\n    // WebGL 引擎就绪\n  },\n  onGlassError(e) {\n    // 初始化失败：组件已自动降级为 CSS 磨砂形态\n    console.warn(e.detail.message);\n  },\n});";
@@ -36,7 +36,7 @@
             '</div></div>';
         },
         wxml: function (s) {
-          return '<c-liquid-glass src="/assets/bg-sky.jpg" height="210px" radius="' + s.radius + '" lens="{{true}}">\n  <view class="glass-card__inner">…</view>\n</c-liquid-glass>\n<!-- WebGL 不可用时自动渲染为 CSS 磨砂降级形态 -->';
+          return '<c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="' + s.radius + '" refraction="{{28}}" lens="{{true}}">\n  <view class="glass-card__inner">…</view>\n</c-liquid-glass>\n<!-- WebGL 不可用时自动渲染为 CSS 磨砂降级形态 -->';
         },
       },
     ],
@@ -44,12 +44,12 @@
       props: [
         ['src', 'string', '—', '背景图地址（必须，与页面全屏背景图一致）'],
         ['radius', 'number', '24', '玻璃圆角（px）'],
-        ['blur', 'number', '6', '背景模糊半径（px）'],
-        ['refraction', 'number', '16', '边缘折射强度（px）'],
-        ['tintAlpha', 'number', '0.06', '乳白染色强度 0–1'],
+        ['blur', 'number', '4', '背景模糊采样半径（px）'],
+        ['refraction', 'number', '24', '边缘折射强度（px），越大边缘弯折越明显'],
+        ['tintAlpha', 'number', '0.05', '淡染色强度 0–1'],
         ['lens', 'boolean', 'false', '开启可拖动的液态玻璃透镜'],
         ['lensSize', 'number', '96', '透镜直径（px）'],
-        ['lensZoom', 'number', '1.18', '透镜放大倍率'],
+        ['lensZoom', 'number', '1.16', '透镜放大倍率'],
         ['height', 'string', '—', '容器高度，如 "220px"；不传则撑满父容器'],
       ],
       events: [
@@ -64,13 +64,13 @@
     + '<div class="doc-article">'
     + '<div class="crumb"><a href="#/">首页</a><span class="sep">/</span><span>液态玻璃</span><span class="sep">/</span><span>引擎指南</span></div>'
     + '<h1>液态玻璃引擎指南</h1>'
-    + '<p>Cell UI 的液态玻璃不是 CSS 近似，而是运行在 WebGL 里的真实着色器：采样页面背景图，做 <b>圆角 SDF、边缘折射、RGB 色散、12 点高斯模糊、乳白染色、高光描边与投影</b>。三个引擎位于 <code>miniprogram_dist/glass/</code>，CommonJS 写法、零第三方依赖，组件内部会按需加载。</p>'
+    + '<p>Cell UI 的液态玻璃不是 CSS 近似，而是运行在 WebGL 里的真实着色器：采样页面背景图，做 <b>圆角 SDF、边缘折射、RGB 色散、12 点高斯模糊、淡染色、发丝高光边与投影</b>。三个引擎位于 <code>miniprogram_dist/glass/</code>，CommonJS 写法、零第三方依赖，组件内部会按需加载。</p>'
     + '<div class="glass-live-slot" data-glass-stage="full"></div>'
     + '<h2>三个引擎</h2>'
     + '<table><thead><tr><th>文件</th><th>导出</th><th>用于</th><th>能力</th></tr></thead><tbody>'
     + '<tr><td><code>glass/dock-engine.js</code></td><td><code>DockRenderer</code></td><td><code>c-tab-bar</code></td><td>磨砂 Dock 底座 + 选中胶囊 + 按下升起的液态透镜，拖动跟手与弹性形变</td></tr>'
     + '<tr><td><code>glass/surface-engine.js</code></td><td><code>SurfaceRenderer</code></td><td><code>c-liquid-glass</code></td><td>任意圆角玻璃面板（边缘折射 / 色散 / 模糊 / 高光）+ 可拖动凸透镜</td></tr>'
-    + '<tr><td><code>glass/slider-engine.js</code></td><td><code>SliderRenderer</code></td><td><code>c-slider</code></td><td>玻璃轨道 + 强调色填充 + 静止白色胶囊滑块，按住 / 拖动升起为透明透镜</td></tr>'
+    + '<tr><td><code>glass/slider-engine.js</code></td><td><code>SliderRenderer</code></td><td><code>c-slider</code></td><td>中性半透明轨道 + 实心强调色填充 + 静止纯白圆钮，按住 / 拖动弹起为透明玻璃透镜</td></tr>'
     + '<tr><td><code>glass/core.js</code> / <code>glass/icons.js</code></td><td>工具函数 / 图标集</td><td>以上三者共用</td><td>着色器编译、纹理加载、弹簧物理、Canvas 2D 图标纹理</td></tr>'
     + '</tbody></table>'
     + '<h2>使用要求</h2>'
@@ -85,7 +85,7 @@
     + '<h3>pages/glass/index.json</h3>'
     + '<pre><code>{ "navigationStyle": "custom", "disableScroll": true }</code></pre>'
     + '<h3>pages/glass/index.wxml</h3>'
-    + '<pre><code>&lt;view class="glass-page"&gt;\n  &lt;image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" /&gt;\n\n  &lt;c-liquid-glass src="/assets/bg-sky.jpg" height="210px" radius="26px" lens="{{true}}" lens-size="92"&gt;\n    &lt;view class="glass-card__inner"&gt;…&lt;/view&gt;\n  &lt;/c-liquid-glass&gt;\n\n  &lt;c-slider\n    src="/assets/bg-sky.jpg"\n    value="{{brightness}}"\n    min="0" max="100" step="5"\n    bind:input="onInput"\n    bind:change="onChange"\n  /&gt;\n\n  &lt;c-tab-bar\n    src="/assets/bg-sky.jpg"\n    items="{{items}}"\n    value="{{active}}"\n    bind:change="onTabChange"\n  /&gt;\n&lt;/view&gt;</code></pre>'
+    + '<pre><code>&lt;view class="glass-page"&gt;\n  &lt;image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" /&gt;\n\n  &lt;c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="{{26}}" refraction="{{28}}" tint-alpha="{{0.04}}" lens="{{true}}" lens-size="{{92}}"&gt;\n    &lt;view class="glass-card__inner"&gt;…&lt;/view&gt;\n  &lt;/c-liquid-glass&gt;\n\n  &lt;c-slider\n    src="/assets/bg-scene.jpg"\n    value="{{brightness}}"\n    min="0" max="100" step="5"\n    bind:input="onInput"\n    bind:change="onChange"\n  /&gt;\n\n  &lt;c-tab-bar\n    src="/assets/bg-scene.jpg"\n    items="{{items}}"\n    value="{{active}}"\n    bind:change="onTabChange"\n  /&gt;\n&lt;/view&gt;</code></pre>'
     + '<h3>pages/glass/index.wxss</h3>'
     + '<pre><code>.glass-bg {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100vw;\n  height: 100vh;\n  z-index: 0;\n}</code></pre>'
     + '<h2>性能与兼容</h2>'

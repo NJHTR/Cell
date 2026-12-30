@@ -357,7 +357,7 @@ img { max-width: 100%; }
   height: 640px;
   border-radius: 42px;
   overflow: hidden;
-  background: #0d1b33;
+  background: #0b1c29;
   box-shadow:
     0 0 0 9px #101827,
     0 0 0 11px rgba(255, 255, 255, .18),
@@ -393,15 +393,15 @@ img { max-width: 100%; }
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -.02em;
-  color: #0e2340;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, .6);
+  color: #ffffff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .38);
 }
 .glass-phone__hint {
   margin-top: 4px;
   font-size: 11.5px;
   line-height: 1.5;
-  color: rgba(14, 35, 64, .82);
-  text-shadow: 0 1px 10px rgba(255, 255, 255, .65);
+  color: rgba(255, 255, 255, .74);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .42);
 }
 .glass-phone__card {
   position: absolute;
@@ -426,22 +426,28 @@ img { max-width: 100%; }
   z-index: 2;
   height: 100%;
   padding: 20px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   pointer-events: none;
+  border-radius: 26px;
+  /* 极轻的底部压暗，只托住文字可读性；玻璃折射在上半部完整可见 */
+  background: linear-gradient(180deg, rgba(4, 12, 22, 0) 40%, rgba(4, 12, 22, .32) 100%);
 }
 .glass-phone__card-title {
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -.02em;
-  color: #10151c;
+  color: #ffffff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, .42);
 }
 .glass-phone__card-desc {
   margin-top: 6px;
   font-size: 12px;
   line-height: 1.55;
-  color: #3c4a5e;
+  color: rgba(255, 255, 255, .80);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
 }
 .glass-phone__slider {
   position: absolute;
@@ -456,11 +462,11 @@ img { max-width: 100%; }
   justify-content: space-between;
   gap: 8px;
   font-size: 12px;
-  color: #10151c;
-  text-shadow: 0 1px 8px rgba(255, 255, 255, .55);
+  color: #ffffff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .42);
 }
 .glass-phone__slider-head b { font-variant-numeric: tabular-nums; }
-.glass-phone__slider-head span:last-child { font-size: 10.5px; color: #4d596b; }
+.glass-phone__slider-head span:last-child { font-size: 10.5px; color: rgba(255, 255, 255, .68); }
 .glass-phone__slider-canvas {
   display: block;
   width: 284px;
@@ -870,7 +876,7 @@ html.cell-theme-dark .preview-frame.is-phone {
   border-radius: 24px;
   overflow: hidden;
   padding: 18px;
-  background: url("./assets/bg-sky.jpg") center / cover no-repeat;
+  background: url("./assets/bg-scene.jpg") center / cover no-repeat;
   box-shadow: var(--site-shadow);
 }
 .photo-desc { font-size: 13.5px; line-height: 1.55; color: rgba(255, 255, 255, .92); text-shadow: 0 1px 6px rgba(0, 20, 50, .25); }
@@ -960,7 +966,7 @@ html.cell-theme-dark .preview-frame.is-phone {
   border-radius: 24px;
   overflow: hidden;
   padding: 18px;
-  background: url("./assets/bg-sky.jpg") center / cover no-repeat;
+  background: url("./assets/bg-scene.jpg") center / cover no-repeat;
 }
 .glass-fallback {
   height: 190px;
@@ -1435,18 +1441,18 @@ html.cell-theme-dark .preview-frame.is-phone.cell-theme-light {
 html.cell-theme-dark .preview-frame.cell-theme-light[data-surface="media"]:not(.is-plain) {
   background:
     linear-gradient(rgba(246, 250, 255, .42), rgba(246, 250, 255, .26)),
-    url("./assets/bg-sky.jpg") center / cover no-repeat;
+    url("./assets/bg-scene.jpg") center / cover no-repeat;
 }
 .preview-frame.is-phone[data-surface="media"]:not(.is-plain),
 html.cell-theme-dark .preview-frame.is-phone.cell-theme-light[data-surface="media"]:not(.is-plain) {
   background:
     linear-gradient(rgba(246, 250, 255, .30), rgba(246, 250, 255, .16)),
-    url("./assets/bg-sky.jpg") center / cover no-repeat;
+    url("./assets/bg-scene.jpg") center / cover no-repeat;
 }
 .preview-frame.cell-theme-dark[data-surface="media"]:not(.is-plain) {
   background:
     linear-gradient(rgba(8, 16, 30, .55), rgba(8, 16, 30, .42)),
-    url("./assets/bg-sky.jpg") center / cover no-repeat;
+    url("./assets/bg-scene.jpg") center / cover no-repeat;
 }
 
 /* ---------- 代码块：复制按钮 ---------- */

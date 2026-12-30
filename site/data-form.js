@@ -565,7 +565,7 @@
 
   define({
     id: 'slider', name: 'Slider', cn: '滑块', cat: 'form', doc: 'docs/components/form.md',
-    summary: '玻璃轨道 + 白色玻璃胶囊滑块；按住 / 拖动时滑块膨胀为透镜形态。传入背景图 src 后升级为真 WebGL 液态玻璃滑块。',
+    summary: '中性半透明轨道 + 实心强调色填充 + 静止纯白圆钮；按住 / 拖动时圆钮弹起为透明玻璃透镜。传入背景图 src 后升级为真 WebGL 液态玻璃滑块。',
     demos: [
       {
         title: 'CSS 玻璃滑块',
@@ -601,13 +601,13 @@
       },
       {
         title: 'WebGL 液态玻璃滑块（真折射）',
-        desc: '传入 src（与页面全屏背景图一致）即启用 SliderRenderer：静止为白色玻璃胶囊，按住 / 拖动时升起为透明透镜，折射下方轨道与天空。下方为真实运行的引擎。',
+        desc: '传入 src（与页面全屏背景图一致）即启用 SliderRenderer：静止为纯白圆钮，按住 / 拖动时弹起为透明玻璃透镜，放大并折射下方轨道与雪山湖面。下方为真实运行的引擎。',
         frame: 'plain',
         render: function () {
           return '<div class="glass-live-slot" data-glass-stage="full"></div>';
         },
         wxml: function () {
-          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />\n\n<c-slider\n  src="/assets/bg-sky.jpg"\n  value="{{brightness}}"\n  min="0"\n  max="100"\n  step="5"\n  theme="light"\n  bind:input="onInput"\n  bind:change="onChange"\n/>';
+          return '<!-- 页面：全屏背景图 + disableScroll: true -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-slider\n  src="/assets/bg-scene.jpg"\n  value="{{brightness}}"\n  min="0"\n  max="100"\n  step="5"\n  theme="dark"\n  bind:input="onInput"\n  bind:change="onChange"\n/>';
         },
         js: function () {
           return "Page({\n  data: { brightness: 60 },\n  onInput(e) {\n    this.setData({ brightness: e.detail.value });\n  },\n  onChange(e) {\n    this.setData({ brightness: e.detail.value });\n  },\n});";
@@ -622,7 +622,7 @@
         ['step', 'number', '1', '步长'],
         ['disabled', 'boolean', 'false', '禁用'],
         ['showValue', 'boolean', 'false', '右侧显示当前数值'],
-        ['activeColor', 'string', '—', '强调色（填充 / 滑块描边；WebGL 模式填着色）'],
+        ['activeColor', 'string', '—', '强调色（填充 / WebGL 填充着色；默认 iOS 蓝 #007AFF / #0A84FF）'],
         ['src', 'string', '—', '背景图地址：传入后启用 WebGL 液态玻璃滑块'],
         ['fallback', 'boolean', 'true', 'WebGL 失败时自动降级为 CSS 玻璃滑块'],
         ['theme', "'light' | 'dark'", 'light', 'WebGL 模式主题'],

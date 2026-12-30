@@ -20,7 +20,7 @@
   <tr>
     <td align="center"><img src="docs/images/preview-glass.png" width="200" alt="WebGL 液态玻璃"><br><sub>WebGL 液态玻璃 · 常态</sub></td>
     <td align="center"><img src="docs/images/preview-glass-press.png" width="200" alt="WebGL 液态玻璃按压"><br><sub>按住 Dock 选中项 → 升起液态透镜</sub></td>
-    <td align="center"><img src="docs/images/preview-glass-slider.png" width="200" alt="WebGL 液态玻璃滑块"><br><sub>按住滑块拖动 → 透镜折射轨道与天空</sub></td>
+    <td align="center"><img src="docs/images/preview-glass-slider.png" width="200" alt="WebGL 液态玻璃滑块"><br><sub>按住滑块拖动 → 透镜折射轨道与湖面</sub></td>
   </tr>
 </table>
 
@@ -72,7 +72,7 @@
 | [`c-select`](./docs/components/form.md#c-select-选择器) | 选择器：玻璃输入框触发器 + 底部选项面板，支持字符串 / 对象选项、禁用项、标题 |
 | [`c-segmented`](./docs/components/form.md#c-segmented-分段控件) | 分段控件：2–5 个互斥选项的玻璃胶囊，按住选中项左右拖动可切换（1:1 跟手、跨段即选中、松手弹性吸附） |
 | [`c-switch`](./docs/components/form.md#c-switch-开关) | 开关：默认 / 小尺寸、自定义颜色、禁用 |
-| [`c-slider`](./docs/components/form.md#c-slider-滑块) | **液态玻璃滑块**：玻璃轨道 + 白色胶囊滑块（按住膨胀为透镜）；传 `src` 切换到 WebGL 真折射透镜 |
+| [`c-slider`](./docs/components/form.md#c-slider-滑块) | **液态玻璃滑块**：6px 中性半透明轨道 + 实心强调色填充 + 26px 纯白圆钮（按住弹起为 32px 透明玻璃透镜）；传 `src` 切换到 WebGL 真折射透镜 |
 | [`c-checkbox` / `c-checkbox-group`](./docs/components/form.md#c-checkbox--c-checkbox-group-复选框) | 复选框 / 复选框组：独立或分组受控，方形 / 圆形 |
 | [`c-radio` / `c-radio-group`](./docs/components/form.md#c-radio--c-radio-group-单选框) | 单选框 / 单选框组：独立或分组受控 |
 
@@ -121,7 +121,7 @@
 `c-liquid-glass`、`c-tab-bar`、`c-slider`（WebGL 模式）的玻璃不是 CSS 毛玻璃近似，而是 WebGL 片元着色器逐像素计算（移植自微信小程序 `webgl-glass` 实验的着色器与弹簧物理；滑块 / 卡片 / 弹窗的交互形态参考 iOS 26 Liquid Glass 的公开复刻实现）：
 
 - **折射**：用圆角矩形的有向距离场（SDF）求边缘法线，在玻璃倒角带内按法线方向偏移采样背景纹理，R/G/B 三通道微错位产生色散；
-- **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；滑块按住时同样生长为 46×34 的透镜，轨道与填充在透镜内被弯折放大；
+- **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；旋钮按住时同样弹起为 32px 的透明玻璃透镜，轨道与填充在透镜内被弯折放大；
 - **弹性运动**：临界阻尼弹簧驱动位置 / 宽度 / 升起高度 / 速度拉伸（越快越被拉长压扁），松手吸附到最近标签并落回扁平胶囊；
 - **UI 纹理**：图标（SVG path 解析器绘制到离屏 2D 画布）与标签文字作为透明度蒙版上传为纹理，由着色器按选中态着色，因此能被透镜真实折射。
 
@@ -227,7 +227,7 @@ Cell/
 │   └── c-*/index.{wxml,wxss,js,json}   # 37 个组件
 ├── demo/                      # 示例小程序（通用组件展厅，微信开发者工具可直接导入）
 │   ├── cell/                  # miniprogram_dist 的同步副本（生成）
-│   ├── assets/bg-sky.jpg      # WebGL 演示用背景图
+│   ├── assets/bg-scene.jpg      # WebGL 演示场景图（1024×2048，scripts/build-scene.mjs 生成）
 │   ├── pages/{index,basic,form,data,feedback,navigation,glass}/
 │   └── utils/theme.js
 ├── site/                      # GitHub Pages 展示站（交互文档 + 实时 WebGL 演示）
@@ -238,6 +238,7 @@ Cell/
 │   ├── sync-demo.mjs          # 同步 miniprogram_dist → demo/cell
 │   ├── check.mjs              # 仓库自检（结构 / JSON / JS 语法 / WXML 配对 / WXSS 令牌…）
 │   ├── preview.mjs            # 生成文档截图（含在浏览器中运行真实 WebGL 引擎）
+│   ├── build-scene.mjs        # 原创矢量生成 WebGL 演示场景图（demo/assets/bg-scene.jpg）
 │   ├── build-site.mjs         # 构建展示站运行时资源（runtime.css / glass-engine.js）
 │   └── test-site.mjs          # 展示站无头浏览器冒烟测试
 ├── package.json

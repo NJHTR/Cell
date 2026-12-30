@@ -22,7 +22,7 @@
       <view class="cell-slider__track">
         <view class="cell-slider__fill" style="width: {{percent}}%; {{activeColor ? 'background:' + activeColor + ';' : ''}}"></view>
       </view>
-      <view class="cell-slider__thumb" style="left: {{percent}}%; {{activeColor ? 'border-color:' + activeColor + ';' : ''}}"></view>
+      <view class="cell-slider__thumb" style="left: calc(13px + (100% - 26px) * {{percent / 100}});"></view>
     </view>
   </block>
 

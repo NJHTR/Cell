@@ -1,5 +1,5 @@
 <view class="glass-page {{theme === 'dark' ? 'cell-theme-dark' : ''}}">
-  <image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+  <image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />
 
   <view class="glass-back" style="top: {{statusBarHeight + 6}}px" bindtap="onBack">
     <c-icon name="back" size="22" />
@@ -16,17 +16,21 @@
 
   <view class="glass-card">
     <c-liquid-glass
-      src="/assets/bg-sky.jpg"
+      src="/assets/bg-scene.jpg"
       height="210px"
-      radius="26px"
+      radius="{{26}}"
+      blur="{{3}}"
+      refraction="{{30}}"
+      tint-alpha="{{0.03}}"
       lens="{{true}}"
-      lens-size="92"
+      lens-size="{{86}}"
+      lens-zoom="{{1.14}}"
       bind:ready="onGlassReady"
       bind:error="onGlassError"
     >
       <view class="glass-card__inner">
         <view class="glass-card__title">Liquid Glass</view>
-        <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</view>
+        <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方的雪山、冷杉林与湖面波纹。</view>
       </view>
     </c-liquid-glass>
   </view>
@@ -37,20 +41,20 @@
       <text class="glass-slider__sub">WebGL 液态玻璃滑块 · 按住拖动</text>
     </view>
     <c-slider
-      src="/assets/bg-sky.jpg"
+      src="/assets/bg-scene.jpg"
       value="{{brightness}}"
       min="0"
       max="100"
       step="5"
-      theme="light"
+      theme="dark"
       bind:input="onBrightnessInput"
       bind:change="onBrightnessChange"
     />
   </view>
 
   <c-tab-bar
-    src="/assets/bg-sky.jpg"
-    theme="light"
+    src="/assets/bg-scene.jpg"
+    theme="dark"
     items="{{items}}"
     value="{{active}}"
     bind:change="onTabChange"

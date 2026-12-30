@@ -88,7 +88,7 @@
     var featureList = [
       ['sparkle', '真 WebGL 液态玻璃', 'Dock、玻璃面板、滑块三个独立引擎：圆角 SDF、边缘折射、RGB 色散、12 点模糊与弹簧物理，都是着色器实时算出来的。'],
       ['grid', '形态穷举 + 源码同步', '每个组件页都可以切换类型、尺寸、状态等选项，预览与 WXML / JS 源码同步更新——看到什么形态，就拿到什么代码。'],
-      ['eye', '令牌化深浅双主题', 'scripts/tokens.mjs 单一数据源生成 114 个 CSS 变量；根节点加 class="cell-theme-dark" 即可整站切换。'],
+      ['eye', '令牌化深浅双主题', 'scripts/tokens.mjs 单一数据源生成 119 个 CSS 变量；根节点加 class="cell-theme-dark" 即可整站切换。'],
       ['book', '37 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select / Segmented）、表格、卡片、弹窗、抽屉、提示、底部导航一应俱全。'],
       ['shield', '零运行时依赖', '纯原生 Component / WXML / WXSS（外加自研 WebGL 引擎），无第三方包；可直接复制 miniprogram_dist 到项目中使用。'],
       ['settings', '可组合 · 可定制', '原子组件不绑定业务；custom-class 外部样式类、插槽、relations 分组组件与令牌覆盖，方便二次封装。'],
@@ -382,26 +382,35 @@
     var max = Number(slider.dataset.max);
     var step = Number(slider.dataset.step) || 1;
     var dragging = false;
+    var grab = 0;
+    var curPercent = parseFloat(fill.style.width) || 0;
+    // 轨道左右各内缩 13px（旋钮半径）：圆心 = 13 + (W - 26) * ratio
     function update(clientX) {
       var r = wrap.getBoundingClientRect();
-      var ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      var span = Math.max(1, r.width - 26);
+      var ratio = Math.min(1, Math.max(0, (clientX - r.left - 13) / span));
       var val = min + ratio * (max - min);
       val = Math.round(val / step) * step;
       val = Math.min(max, Math.max(min, Number(val.toFixed(6))));
       var percent = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      curPercent = percent;
       fill.style.width = percent + '%';
-      thumb.style.left = percent + '%';
+      thumb.style.left = 'calc(13px + (100% - 26px) * ' + (percent / 100) + ')';
       if (valueEl) valueEl.textContent = String(val);
     }
     wrap.addEventListener('pointerdown', function (e) {
+      var r = wrap.getBoundingClientRect();
+      var span = Math.max(1, r.width - 26);
+      var tx = r.left + 13 + (curPercent / 100) * span;
+      grab = Math.abs(e.clientX - tx) <= 24 ? tx - e.clientX : 0;
       dragging = true;
       slider.classList.add('is-dragging');
       try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-      update(e.clientX);
+      update(e.clientX + grab);
       e.preventDefault();
     });
     wrap.addEventListener('pointermove', function (e) {
-      if (dragging) update(e.clientX);
+      if (dragging) update(e.clientX + grab);
     });
     function end() {
       if (!dragging) return;
@@ -667,7 +676,7 @@
     var el = document.createElement('div');
     el.className = 'glass-phone';
     el.innerHTML =
-      '<img class="glass-phone__bg" src="assets/bg-sky.jpg" alt="" draggable="false" />' +
+      '<img class="glass-phone__bg" src="assets/bg-scene.jpg" alt="" draggable="false" />' +
       '<div class="glass-phone__top">' +
         '<div class="glass-phone__tags">' +
           '<span class="cell-tag cell-tag--primary cell-tag--dark cell-tag--default"><span class="cell-tag__text">WebGL 液态玻璃</span></span>' +
@@ -680,7 +689,7 @@
         '<canvas class="glass-phone__surface"></canvas>' +
         '<div class="glass-phone__card-inner">' +
           '<div class="glass-phone__card-title">Liquid Glass</div>' +
-          '<div class="glass-phone__card-desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</div>' +
+          '<div class="glass-phone__card-desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方的雪山、冷杉林与湖面波纹。</div>' +
         '</div>' +
       '</div>' +
       '<div class="glass-phone__slider">' +
@@ -706,7 +715,7 @@
     var base = el.getBoundingClientRect();
     var scale = base.width / W || 1;
     var pr = Math.min(window.devicePixelRatio || 1, 2);
-    var bgSrc = 'assets/bg-sky.jpg';
+    var bgSrc = 'assets/bg-scene.jpg';
     var canvases = [phone.surface, phone.slider, phone.dock];
     canvases.forEach(function (c) {
       c.createImage = function () { return new Image(); };
@@ -733,10 +742,10 @@
       rect: surfaceRect,
       pad: 18,
       windowWidth: W, windowHeight: H, pixelRatio: pr,
-      src: bgSrc, radius: 26, blur: 6, refraction: 16, tintAlpha: 0.06,
-      lens: true, lensSize: 88, lensZoom: 1.18,
+      src: bgSrc, radius: 26, blur: 3, refraction: 30, tintAlpha: 0.03,
+      lens: true, lensSize: 86, lensZoom: 1.14,
       onReady: function () {
-        phone.hint.textContent = '液态玻璃已就绪 · 拖动玻璃上的凸透镜试试';
+        phone.hint.textContent = '液态玻璃已就绪 · 拖动玻璃上的凸透镜试试折射';
       },
       onError: function (m) { errors.push('surface: ' + m); },
     });
@@ -746,7 +755,7 @@
       canvas: phone.slider,
       rect: sliderRect,
       windowWidth: W, windowHeight: H, pixelRatio: pr,
-      src: bgSrc, min: 0, max: 100, step: 5, value: 60, accent: '', theme: 'light',
+      src: bgSrc, min: 0, max: 100, step: 5, value: 60, accent: '', theme: 'dark',
       onInput: function (v) { phone.bright.textContent = v; },
       onChange: function () {},
       onReady: function () {},
@@ -765,7 +774,7 @@
       canvas: phone.dock,
       rect: dockRect,
       windowWidth: W, windowHeight: H, pixelRatio: pr,
-      items: items, active: 0, src: bgSrc, theme: 'light',
+      items: items, active: 0, src: bgSrc, theme: 'dark',
       onChange: function (index, item) {
         phone.hint.textContent = '当前标签：' + item.label;
       },
@@ -774,12 +783,16 @@
     });
     cleanups.push(function () { if (dock.destroy) dock.destroy(); });
 
+    // 每次按需读取当前布局：页面滚动后手机位置会变化，不能用初始化时的缓存 rect
     function toPhone(e) {
-      return { x: (e.clientX - base.left) / scale, y: (e.clientY - base.top) / scale };
+      var r = el.getBoundingClientRect();
+      var sc = r.width / W || 1;
+      return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc };
     }
     function toCanvas(canvas, e) {
       var r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale };
+      var sc = r.width / W || 1;
+      return { x: (e.clientX - r.left) / sc, y: (e.clientY - r.top) / sc };
     }
     function bindPointer(canvas, down, move, up) {
       var active = false;
@@ -815,7 +828,7 @@
       function () { dock.touchEnd(); });
 
     // 初始透镜位置
-    surface.touchStart(236, 196);
+    surface.touchStart(234, 170);
 
     if (errors.length) {
       phone.hint.textContent = 'WebGL 初始化失败：' + errors[0];

@@ -4,7 +4,7 @@ Cell UI 的液态玻璃不是 CSS 毛玻璃近似，而是**微信小程序 WebG
 
 - [`c-liquid-glass`](#c-liquid-glass-液态玻璃容器)：任意圆角矩形玻璃面板（边缘折射 + 色散 + 高光边 + 投影），可选**可拖动凸透镜**；
 - [`c-tab-bar`](#c-tab-bar-底部标签栏)：底部标签栏形态的液态玻璃 Dock（磨砂底座 + 选中项液态透镜 + 按压 / 拖动 / 松手回弹）；
-- [`c-slider`](#c-slider-液态玻璃滑块)：液态玻璃滑块（细玻璃轨道 + 白色胶囊滑块，按住 / 拖动时升起为透明凸透镜，折射轨道与背景）。
+- [`c-slider`](#c-slider-液态玻璃滑块)：液态玻璃滑块（中性半透明轨道 + 实心强调色填充 + 静止纯白圆钮，按住 / 拖动时弹起为透明玻璃透镜，折射轨道与背景）。
 
 | 常态 | 按住 Dock 选中项（升起液态透镜） | 按住滑块拖动（透镜形态） |
 |---|---|---|
@@ -29,8 +29,8 @@ Cell UI 的液态玻璃不是 CSS 毛玻璃近似，而是**微信小程序 WebG
 
 WebGL 画布是独立图层，**无法读取下层 WXML 渲染出来的画面**。因此玻璃的折射 / 模糊都来自采样一张背景图纹理 `src`：
 
-- 页面用 `<image src="/assets/bg-sky.jpg" mode="scaleToFill">` 铺满屏幕作为背景；
-- 组件用 `src="/assets/bg-sky.jpg"` 把同一张图上传为纹理；
+- 页面用 `<image src="/assets/bg-scene.jpg" mode="scaleToFill">` 铺满屏幕作为背景；
+- 组件用 `src="/assets/bg-scene.jpg"` 把同一张图上传为纹理；
 - 着色器用 `pos / screen` 把屏幕坐标映射到纹理 uv（与 `scaleToFill` 的拉伸方式一致），玻璃区域就像真的覆盖在背景上一样折射它。
 
 要求与建议：
@@ -41,6 +41,8 @@ WebGL 画布是独立图层，**无法读取下层 WXML 渲染出来的画面**�
 | `mode="scaleToFill"` | 着色器按整屏拉伸采样 |
 | 背景图 `position: fixed` 铺满屏幕 | 玻璃通常固定悬浮在屏幕上 |
 | 页面 `"disableScroll": true` | 避免滚动后组件屏幕坐标变化导致采样偏移 |
+| 背景图带高频细节 | 纯色 / 柔和渐变上几乎看不出折射；示例场景（`demo/assets/bg-scene.jpg`，由 `scripts/build-scene.mjs` 生成：蓝调雪山湖泊、密集冷杉林线、湖面波纹与前景芦苇）专门为折射准备 |
+| 背景图尺寸取 2 的幂 | WebGL1 只有 2 的幂纹理才能生成 mipmap；示例为 1024×2048。非 2 的幂图片（如 750×1500）引擎会自动退回 `LINEAR` 过滤，不会黑屏但清晰度略低 |
 
 没有 `src` 或 WebGL 不可用时组件自动降级为 CSS 磨砂（见[降级策略](#降级策略)），不会白屏。
 
@@ -50,11 +52,11 @@ WebGL 画布是独立图层，**无法读取下层 WXML 渲染出来的画面**�
 
 ```
 miniprogram_dist/glass/
-├── core.js            # 着色器编译、纹理加载（mipmap）、弹簧积分 stepSpring、窗口信息
+├── core.js            # 着色器编译、纹理加载（2 的幂走 mipmap，非 2 的幂退回 LINEAR）、弹簧积分 stepSpring、窗口信息
 ├── icons.js           # Canvas 2D 图标：迷你 SVG path 解析器（M/L/H/V/C/S/Q/T/Z）+ 内置图标集
 ├── dock-engine.js     # DockRenderer：Dock 片元着色器 + v10 交互物理 + 离屏 UI 纹理
 ├── surface-engine.js  # SurfaceRenderer：玻璃面板 / 可拖动透镜片元着色器 + 透镜弹簧
-└── slider-engine.js   # SliderRenderer：玻璃轨道 + 渐变填充 + 透镜滑块（按压缩放 / 抓起拖动 / 弹簧滑行）
+└── slider-engine.js   # SliderRenderer：中性轨道 + 实心填充 + 纯白圆钮，按住弹起为透明玻璃透镜（抓起拖动 / 弹簧滑行）
 ```
 
 ### 1. SurfaceRenderer（`c-liquid-glass`）
@@ -62,11 +64,11 @@ miniprogram_dist/glass/
 片元着色器（`surface-engine.js` 的 `FRAG`）逐像素完成：
 
 1. **SDF 圆角矩形**：`sdRoundBox` 求像素到圆角矩形的有向距离，`gradBox` 求边缘法线；
-2. **边缘折射**：倒角带内（宽度 = 短边 × 0.55）按法线方向把采样点向中心推 `refraction` 像素，过渡用 smoothstep；
+2. **边缘折射**：倒角带收紧到 `min(短边 × 0.6, 24px)` 以内，按法线方向把采样点向中心推 `refraction` 像素——边缘几像素内就能看到明显弯折，中心保持清晰；
 3. **色散**：R / G / B 三个通道的偏移量相差 `±0.045 × s × refraction`，玻璃边缘出现轻微彩边；
-4. **背景模糊**：12 次多点采样（中心、十字、对角）模拟高斯模糊，半径 = `blur` 像素；
-5. **材质**：5% 提白 + `tintAlpha` 乳白染色 + 边缘 `rim` 高光（按左上光向加权）+ 顶部柔光 + 底部内阴影 + 边缘细暗线；
-6. **透镜**（`lens` 开启时）：以透镜中心为基准做 `lp / lensZoom` 缩放采样（放大），同样叠加边缘折射 / 色散 / 高光 / 底部暗边 / 投影；
+4. **背景模糊**：12 次多点采样（中心、十字、对角）模拟高斯模糊，半径 = `blur` 像素；采样结果做饱和 +24% / 对比 +5% 提升，玻璃后的场景更通透而不是糊成灰白；
+5. **材质**：2% 光学提亮 + `tintAlpha` 淡染色 + **发丝高光边**（1.5px，按左上光向加权：左上亮、右下压暗 28%）+ 底部内阴影——不再叠加顶部柔光与乳白糊面，保证「干净内部 + 一条亮线」；
+6. **透镜**（`lens` 开启时）：以透镜中心为基准做 `lp / lensZoom` 缩放采样（放大），倒角带 0.58 × 半径，叠加边缘折射 / 色散 / 外圈发丝高光 + 内圈柔光 / 底部内阴影 / 投影；
 7. **投影 + 预乘 alpha 合成**：面板与透镜各自向下偏移投影，画布清空为全透明，只输出玻璃区域像素。
 
 交互：`touchstart` 时透镜**立即跳到手指位置**，`touchmove` 以临界阻尼弹簧（`response 0.22 / damping 0.85`）跟随，松手后停留在落点。
@@ -104,20 +106,24 @@ miniprogram_dist/glass/
 
 ```xml
 <view class="glass-page">
-  <image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+  <image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />
   <view class="glass-card">
     <c-liquid-glass
-      src="/assets/bg-sky.jpg"
+      src="/assets/bg-scene.jpg"
       height="220px"
-      radius="26px"
+      radius="{{26}}"
+      blur="{{3}}"
+      refraction="{{30}}"
+      tint-alpha="{{0.03}}"
       lens="{{true}}"
-      lens-size="92"
+      lens-size="{{86}}"
+      lens-zoom="{{1.14}}"
       bind:ready="onGlassReady"
       bind:error="onGlassError"
     >
       <view class="glass-card__inner">
         <view class="glass-card__title">Liquid Glass</view>
-        <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</view>
+        <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方的雪山、冷杉林与湖面波纹。</view>
       </view>
     </c-liquid-glass>
   </view>
@@ -147,12 +153,12 @@ miniprogram_dist/glass/
 |---|---|---|---|
 | `src` | `String` | `''` | **背景图地址**（与页面全屏背景图一致）。为空时显示 CSS 磨砂降级 |
 | `radius` | `Number` | `24` | 玻璃圆角（px） |
-| `blur` | `Number` | `6` | 背景模糊采样半径（px） |
-| `refraction` | `Number` | `16` | 边缘折射强度（px），越大边缘弯曲越明显 |
-| `tintAlpha` | `Number` | `0.06` | 乳白染色强度（0-1） |
+| `blur` | `Number` | `4` | 背景模糊采样半径（px）；示例传 `3` 得到清透玻璃 |
+| `refraction` | `Number` | `24` | 边缘折射强度（px），越大边缘弯曲越明显；示例传 `30` |
+| `tintAlpha` | `Number` | `0.04` | 淡染色强度（0-1），越大玻璃越偏实 |
 | `lens` | `Boolean` | `false` | 开启可拖动凸透镜（按下即跳到手指处，松手停留） |
 | `lensSize` | `Number` | `96` | 透镜直径（px） |
-| `lensZoom` | `Number` | `1.18` | 透镜放大倍率 |
+| `lensZoom` | `Number` | `1.16` | 透镜放大倍率 |
 | `height` | `String` | `''` | 容器高度（如 `"220px"`）；不传则撑满父容器（父级需有明确高度） |
 
 ### 事件
@@ -178,9 +184,9 @@ miniprogram_dist/glass/
 
 `c-slider` 在传入 `src` 时切换到 WebGL 液态玻璃模式（未传 `src` 或 WebGL 不可用时为 CSS 玻璃滑块，见[表单组件 · c-slider](./components/form.md#c-slider-滑块)）：
 
-- **轨道**：8px 高的磨砂玻璃胶囊（背景采样提白 + 顶部高光边 + 底部暗边 + 投影），填充段为强调色渐变；
-- **滑块**：静止时是 28px 白色玻璃胶囊（渐变 + 顶部高光 + 柔和投影）；**按住 / 拖动时生长为 46×34 的透明透镜**——以自身中心放大背景（`zoom = 1 + 0.20 · lift`），边缘折射 + 色散，轨道与填充在透镜内被一起弯折放大；
-- **交互**：按在滑块 ±24px 内抓起并相对拖动（不跳变）；点轨道其他位置滑块弹簧滑过去；松手落回白色胶囊并触发 `change`。
+- **轨道**：6px 高中性半透明胶囊（背景向中性灰提 20% / 深色提白 24%，无描边无高光），填充段为实心强调色（默认 iOS 蓝 `#007AFF` / 深色 `#0A84FF`）；
+- **旋钮**：静止时是 26px 纯白圆 + 柔和投影；**按住 / 拖动时弹起为 32px 的透明玻璃透镜**——以自身中心放大背景（`zoom = 1 + 0.10 · lift`），边缘折射 + 色散 + 方向性高光 + 底部内阴影，轨道与填充在透镜内被一起弯折放大；
+- **交互**：按在滑块 ±24px 内抓起并相对拖动（不跳变）；点轨道其他位置滑块弹簧滑过去；松手落回纯白圆钮并触发 `change`。
 
 ```xml
 <view class="glass-slider">
@@ -189,12 +195,12 @@ miniprogram_dist/glass/
     <text class="glass-slider__sub">WebGL 液态玻璃滑块 · 按住拖动</text>
   </view>
   <c-slider
-    src="/assets/bg-sky.jpg"
+    src="/assets/bg-scene.jpg"
     value="{{brightness}}"
     min="0"
     max="100"
     step="5"
-    theme="light"
+    theme="dark"
     bind:input="onBrightnessInput"
     bind:change="onBrightnessChange"
   />
@@ -209,9 +215,9 @@ miniprogram_dist/glass/
 
 | 阶段 | 做法 |
 |---|---|
-| 轨道 | `railColor(pos)`：采样背景 → 与乳白 / 深蓝色混合 → 填充段按 `u_fill` 混入强调色渐变（`u_accent` 由 `active-color` 解析为 RGB，默认 `#1477EF` / 深色 `#3B9BFF`）→ 边缘法线做高光 / 暗边 / 内阴影 |
-| 透镜 | `sceneAt(pos)` = 背景 + 轨道（轨道内返回 `railColor`）；透镜内以 `zoomed = center + (frag - center) / zoom` 采样并沿边缘法线推 `-n · s · 10 · lift`，R/G/B 错位色散；静止与透镜态按 `u_lift` 混合，叠加边缘高光、底部暗边与投影 |
-| 形状动画 | 滑块宽高在 28→46、28→34 间随 `active` 弹簧插值（`response 0.22 / damping 0.9`）；位置为 `response 0.24 / damping 0.86` 的跟随弹簧 |
+| 轨道 | `railColor(pos)`：采样背景 → 向中性灰（浅色）/ 白色（深色）混合 20% / 24% → 填充段按 `u_fill` 换为实心 `u_accent`（`active-color` 解析为 RGB，默认 `#007AFF` / 深色 `#0A84FF`），无描边无高光 |
+| 透镜 | `sceneAt(pos)` = 背景 + 轨道（轨道内返回 `railColor`）；透镜内以 `zoomed = center + (frag - center) / zoom` 采样（2×2 柔焦 + 沿边缘法线推 `-n · s · 4 · lift`），R/G/B 错位色散；叠加冷白玻璃体提亮 20%、顶部弧形反光、方向性高光边 + 内圈柔光 + 底部内阴影；静止纯白圆与透镜态按 `u_lift` 混合 |
+| 形状动画 | 旋钮直径在 26→32 间随 `active` 弹簧插值（`response 0.32 / damping 0.68`，带轻微回弹）；位置为 `response 0.24 / damping 0.86` 的跟随弹簧 |
 | 触摸 | 组件把 canvas 相对坐标传入；按住点距滑块 ≤24px 时记录抓取偏移，之后的位移相对计算，避免跳变 |
 
 ---
@@ -220,10 +226,10 @@ miniprogram_dist/glass/
 
 ```xml
 <!-- 页面全屏背景图 -->
-<image class="glass-bg" src="/assets/bg-sky.jpg" mode="scaleToFill" />
+<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />
 
 <c-tab-bar
-  src="/assets/bg-sky.jpg"
+  src="/assets/bg-scene.jpg"
   items="{{[
     { key: 'home', label: '首页', icon: 'home' },
     { key: 'chat', label: '消息', icon: 'chat', badge: 3 },
@@ -306,7 +312,7 @@ CSS 磨砂玻璃（backdrop-filter + 渐变 + 高光边）
 
 - 触发降级时组件抛出 `error` 事件（`detail.message` 为原因），同时在组件内部切换为 CSS 外观，**不会白屏**。
 - `c-tab-bar` 的 CSS 版：58px 高磨砂胶囊 + 白色选中胶囊 + 红色角标，交互（点击切换）完整可用。
-- `c-slider` 的 CSS 版：玻璃轨道 + 蓝色渐变填充 + 白色玻璃胶囊滑块（按住时以 CSS 膨胀为透镜形态）。
+- `c-slider` 的 CSS 版：中性半透明轨道 + 实心强调色填充 + 纯白圆钮（按住时以 CSS 膨胀为玻璃透镜并加粗轨道）。
 - `c-liquid-glass` 的 CSS 版：26px 模糊磨砂面板，`radius` 生效，插槽内容正常显示。
 - `c-card` / `c-cell-group` / `c-button` 等常规组件的玻璃均为 CSS 材质（`--cell-glass-*`），不需要背景图，深浅主题与暗色自动跟随令牌。
 

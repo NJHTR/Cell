@@ -74,7 +74,7 @@ img { display: block; }
 .mock-status__icons { display: flex; align-items: center; gap: 6px; opacity: .92; }
 `;
 
-const BG_BASE64 = readFileSync(resolve(ROOT, 'demo/assets/bg-sky.jpg')).toString('base64');
+const BG_BASE64 = readFileSync(resolve(ROOT, 'demo/assets/bg-scene.jpg')).toString('base64');
 const BG_SRC = `data:image/jpeg;base64,${BG_BASE64}`;
 
 /* ---------------- HTML 片段（等价于组件 WXML 结构） ---------------- */
@@ -245,7 +245,7 @@ const sliderHtml = (percent, value, o = {}) => `
 <div class="cell-slider ${o.disabled ? 'is-disabled' : ''} ${o.dragging ? 'is-dragging' : ''}">
   <div class="cell-slider__wrap">
     <div class="cell-slider__track"><div class="cell-slider__fill" style="width:${percent}%;${o.color ? 'background:' + o.color + ';' : ''}"></div></div>
-    <div class="cell-slider__thumb" style="left:${percent}%;${o.color ? 'border-color:' + o.color + ';' : ''}"></div>
+    <div class="cell-slider__thumb" style="left:calc(13px + (100% - 26px) * ${percent / 100});"></div>
   </div>
   ${o.showValue ? `<span class="cell-slider__value">${value}</span>` : ''}
 </div>`;
@@ -540,12 +540,12 @@ function formPage() {
         ${sliderHtml(40, 40)}
         <div class="row row--between mt-8"><span class="muted">0-10 · 自定义颜色</span><span class="value">6</span></div>
         ${sliderHtml(60, 6, { color: '#34C759' })}
-        <div class="row row--between mt-8"><span class="muted">按住 / 拖动时（透镜形态）</span><span class="value">55</span></div>
+        <div class="row row--between mt-8"><span class="muted">按住 / 拖动时（玻璃透镜形态）</span><span class="value">55</span></div>
         ${sliderHtml(55, 55, { dragging: true })}
         <div class="row row--between mt-8"><span class="muted">禁用</span></div>
         ${sliderHtml(60, 60, { disabled: true, showValue: true })}
       </div>`,
-      '玻璃轨道 + 白色玻璃胶囊滑块；按住 / 拖动时滑块膨胀为透镜形态'
+      '6px 中性轨道 + 实心强调色填充 + 纯白圆钮；按住 / 拖动时圆钮弹起为透明玻璃透镜'
     )}
     ${group(
       'Checkbox 复选框 / Radio 单选框',
@@ -828,7 +828,7 @@ function glassHarnessHtml() {
       <canvas id="surfaceCanvas" style="position: absolute; left: -18px; top: -18px; width: 371px; height: 246px; background: transparent;"></canvas>
       <div class="glass-card__inner" style="position: relative; z-index: 1; height: 100%;">
         <div class="glass-card__title">Liquid Glass</div>
-        <div class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</div>
+        <div class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方的雪山、冷杉林与湖面波纹。</div>
       </div>
     </div>
 
@@ -867,8 +867,8 @@ window.__initGlass = function (bgSrc) {
     canvas: surfaceCanvas,
     rect: { left: sr.left, top: sr.top, width: sr.width, height: sr.height },
     pad: 18, windowWidth: 375, windowHeight: 812, pixelRatio: 2,
-    src: bgSrc, radius: 26, blur: 6, refraction: 16, tintAlpha: 0.06,
-    lens: true, lensSize: 92, lensZoom: 1.18,
+    src: bgSrc, radius: 26, blur: 3, refraction: 30, tintAlpha: 0.03,
+    lens: true, lensSize: 86, lensZoom: 1.14,
     onReady: function () { window.__surfaceReady = true; },
     onError: function (m) { window.__errors.push('surface: ' + m); }
   });
@@ -879,7 +879,7 @@ window.__initGlass = function (bgSrc) {
     canvas: sliderCanvas,
     rect: { left: slr.left, top: slr.top, width: slr.width, height: slr.height },
     windowWidth: 375, windowHeight: 812, pixelRatio: 2,
-    src: bgSrc, min: 0, max: 100, step: 5, value: 60, accent: '', theme: 'light',
+    src: bgSrc, min: 0, max: 100, step: 5, value: 60, accent: '', theme: 'dark',
     onInput: function (v) { var el = document.getElementById('brightVal'); if (el) el.textContent = v; },
     onChange: function () {},
     onReady: function () { window.__sliderReady = true; },
@@ -898,12 +898,12 @@ window.__initGlass = function (bgSrc) {
       { key: 'book', label: '资料', icon: 'book' },
       { key: 'user', label: '我', icon: 'user' }
     ],
-    active: 0, src: bgSrc, theme: 'light',
+    active: 0, src: bgSrc, theme: 'dark',
     onChange: function () {},
     onReady: function () { window.__dockReady = true; },
     onError: function (m) { window.__errors.push('dock: ' + m); }
   });
-  if (window.__surface) window.__surface.touchStart(246, 300);
+  if (window.__surface) window.__surface.touchStart(246, 284);
 };
 window.__pressDock = function () {
   var d = window.__dock;
@@ -914,8 +914,8 @@ window.__pressSlider = function () {
   var s = window.__slider;
   if (!s) return;
   var r = window.__sliderRect;
-  var x0 = 26;
-  var x1 = r.width - 26;
+  var x0 = 13;
+  var x1 = r.width - 13;
   var thumbX = x0 + 0.6 * (x1 - x0);
   s.touchStart({ x: thumbX, y: r.height / 2 });
   window.__sliderDragTo = function (ratio) {
@@ -986,7 +986,7 @@ async function shootGlass() {
   await page.waitForTimeout(420);
   await page.evaluate(() => {
     var el = document.getElementById('hint');
-    if (el) el.textContent = '按住滑块拖动：升起为透明透镜，折射下方的轨道与天空';
+    if (el) el.textContent = '按住滑块拖动：升起为透明透镜，折射下方的轨道与湖面';
   });
   await page.locator('.phone').screenshot({ path: resolve(OUT, 'preview-glass-slider.png') });
   console.log('✓ ./docs/images/preview-glass-slider.png');

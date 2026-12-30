@@ -88,14 +88,14 @@ page,
 | `--cell-seg-lens-border` | `rgba(0, 0, 0, .05)` | `rgba(255, 255, 255, .22)` |
 | `--cell-seg-lens-shadow` | `0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9)` | `0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28)` |
 | `--cell-seg-lens-shadow-held` | `0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95)` | `0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36)` |
-| `--cell-slider-track` | `rgba(255, 255, 255, .52)` | `rgba(255, 255, 255, .18)` |
-| `--cell-slider-rail-line` | `rgba(255, 255, 255, .82)` | `rgba(255, 255, 255, .30)` |
-| `--cell-slider-fill-a` | `#4BA3FF` | `#5BB4FF` |
-| `--cell-slider-fill-b` | `#1477EF` | `#2B86F0` |
-| `--cell-slider-thumb-a` | `#ffffff` | `#F7FAFF` |
-| `--cell-slider-thumb-b` | `#E9F0FA` | `#D9E6F8` |
-| `--cell-slider-lens-a` | `rgba(255, 255, 255, .72)` | `rgba(180, 215, 255, .42)` |
-| `--cell-slider-lens-b` | `rgba(255, 255, 255, .38)` | `rgba(90, 140, 210, .26)` |
+| `--cell-slider-track` | `rgba(120, 120, 128, .20)` | `rgba(255, 255, 255, .20)` |
+| `--cell-slider-rail-line` | `rgba(255, 255, 255, .40)` | `rgba(255, 255, 255, .28)` |
+| `--cell-slider-fill-a` | `#2E9BFF` | `#3FA0FF` |
+| `--cell-slider-fill-b` | `#007AFF` | `#0A84FF` |
+| `--cell-slider-thumb-a` | `#ffffff` | `#FFFFFF` |
+| `--cell-slider-thumb-b` | `#ffffff` | `#FFFFFF` |
+| `--cell-slider-lens-a` | `rgba(255, 255, 255, .36)` | `rgba(255, 255, 255, .24)` |
+| `--cell-slider-lens-b` | `rgba(255, 255, 255, .16)` | `rgba(255, 255, 255, .10)` |
 | `--cell-btn-glass-a` | `rgba(255, 255, 255, .72)` | `rgba(74, 110, 166, .58)` |
 | `--cell-btn-glass-b` | `rgba(255, 255, 255, .44)` | `rgba(34, 62, 106, .46)` |
 | `--cell-btn-fill-a` | `#4BA3FF` | `#3B9BFF` |
@@ -170,7 +170,7 @@ page,
 | `--cell-switch-w-sm` | `44px` |
 | `--cell-switch-h-sm` | `26px` |
 | `--cell-slider-h` | `44px` |
-| `--cell-slider-thumb` | `28px` |
+| `--cell-slider-thumb` | `26px` |
 | `--cell-dialog-radius` | `28px` |
 | `--cell-popup-radius` | `28px` |
 | `--cell-tabbar-h` | `116rpx` |
@@ -198,7 +198,7 @@ page,
 - **默认材质是玻璃**：`c-card`（regular）、`c-cell-group`、`c-button`（default / ghost）、`c-input`、`c-nav-bar`、`c-dialog` / `c-popup` / `c-action-sheet` / `c-toast` / `c-tabs pill` 都使用同一组玻璃令牌（`--cell-glass-*` 与 `--cell-btn-glass-*`、`--cell-glass-control-*`），叠在一起时是同一块玻璃的厚度。
 - **clear 玻璃**只用一档更透明的 `--cell-glass-clear-*`，适合压在照片 / 视频上（白色文字）。
 - **按钮按 iOS 26 规范**：全部为胶囊，高度 52 / 44 / 36；`primary` 使用 `--cell-btn-fill-a/b` 渐变 + 顶部内高光。
-- **滑块**：轨道 `--cell-slider-track` / `--cell-slider-fill-*`，白色玻璃胶囊滑块 `--cell-slider-thumb-*`，按住时透镜形态 `--cell-slider-lens-*`。
+- **滑块**：中性半透明轨道 `--cell-slider-track`、实心填充 `--cell-slider-fill-b`（`--cell-slider-fill-a` 预留给自定义渐变）、纯白圆钮 `--cell-slider-thumb-a`、按住时的玻璃透镜 `--cell-slider-lens-a/b`。
 - **开关**：开启色用 iOS 绿 `--cell-switch-on`，可被 `active-color` 覆盖。
 - **字号层级**：正文 15–17px（iOS body / headline），辅助 12–13px。
 
@@ -238,7 +238,7 @@ page,
 }
 ```
 
-> WebGL 组件的着色在着色器里（`glass/dock-engine.js` 的 `THEMES`；`c-slider` 的 WebGL 模式可用 `active-color` 传十六进制色，不传时使用蓝 / 深蓝默认值）。
+> WebGL 组件的着色在着色器里（`glass/dock-engine.js` 的 `THEMES`；`c-slider` 的 WebGL 模式可用 `active-color` 传十六进制色，不传时使用 iOS 蓝 `#007AFF` / 深色 `#0A84FF`）。
 
 ### 2. 调玻璃厚度
 
