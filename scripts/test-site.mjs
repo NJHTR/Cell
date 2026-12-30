@@ -102,6 +102,10 @@ const hint = await page.locator('.glass-phone__hint').textContent();
 ok(/就绪|失败/.test(hint), '玻璃引擎初始化结果：' + hint);
 ok(await page.locator('#sidebar .cell-menu__item').count() >= 35, '侧边栏组件链接（c-menu）' + (await page.locator('#sidebar .cell-menu__item').count()) + ' 个');
 ok(await page.locator('#topbar .cell-tabs--pill').count() === 1 && await page.locator('#topbar .cell-search').count() === 1 && await page.locator('#topbar .cell-btn').count() >= 2, '顶栏由 Tabs / SearchBar / Button / Tag 组件搭建');
+const cardPad = await page.evaluate(() => { const el = document.querySelector('.feature-card .cell-card__body'); return el ? parseFloat(getComputedStyle(el).paddingLeft) : 0; });
+ok(cardPad >= 12, '特性卡片保留内边距：' + cardPad + 'px');
+const homeOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
+ok(homeOverflow === 0, '首页无横向溢出');
 await shot('home');
 
 /* 2. 遍历所有组件页：无报错、有标题/演示/API */
@@ -302,6 +306,8 @@ await page.locator('.demo-card .cell-code-block__copy').first().click();
 await page.waitForTimeout(200);
 const copyText = await page.locator('.demo-card .cell-code-block__copy-text').first().textContent();
 ok(copyText === '已复制' || copyText === '复制失败', '复制按钮有反馈：' + copyText);
+const codeWS = await page.locator('.demo-card .demo-code .cell-code-block__code').first().evaluate((el) => getComputedStyle(el).whiteSpace);
+ok(codeWS === 'pre-wrap', '演示源码长行自动换行不裁剪：' + codeWS);
 
 /* 13. v0.7：展示站由组件搭建 + 新增组件 */
 console.log('v0.7 组件搭建展示站 / 新组件');
