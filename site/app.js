@@ -50,6 +50,7 @@
     try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
     applyTheme(next);
   }
+  window.__cellToggleTheme = toggleTheme;
 
   /* ---------------- 路由数据 ---------------- */
   var FLAT = [];
@@ -1052,10 +1053,12 @@
 
   function render() {
     destroyAllStages();
+    if (window.CellLanding) window.CellLanding.destroy();
     closeSidebar();
     var main = document.getElementById('main');
     var route = currentRoute();
     if (route.page === 'comp') {
+      document.body.classList.remove('is-landing');
       var comp = CELL.components[route.id];
       if (comp) {
         renderComp(main, comp);
@@ -1067,7 +1070,13 @@
       }
       window.scrollTo(0, 0);
     } else {
-      renderHome(main);
+      if (window.CellLanding) {
+        window.CellLanding.render(main);
+        document.body.classList.add('is-landing');
+        window.CellLanding.mount(main);
+      } else {
+        renderHome(main);
+      }
       var homeDetail = { home: true, wrap: main };
       window.__cellLastPage = { detail: homeDetail };
       document.dispatchEvent(new CustomEvent('cell:page', { detail: homeDetail }));

@@ -7,53 +7,53 @@
  * ============================================================ */
 
 :root {
-  --site-bg: #f5f5f7;
-  --site-bg-soft: #ececef;
+  --site-bg: #f4f5f7;
+  --site-bg-soft: #efeff2;
   --site-panel: rgba(255, 255, 255, .82);
   --site-panel-solid: #ffffff;
-  --site-text: #1d1d1f;
-  --site-text-2: #6e6e73;
-  --site-muted: #86868b;
-  --site-border: rgba(0, 0, 0, .08);
-  --site-border-strong: rgba(0, 0, 0, .14);
-  --site-accent: #0071e3;
-  --site-accent-soft: rgba(0, 113, 227, .10);
-  --site-code-bg: #1d1d1f;
-  --site-code-fg: #f5f5f7;
+  --site-text: #111318;
+  --site-text-2: #525866;
+  --site-muted: #7e8594;
+  --site-border: #e2e5ec;
+  --site-border-strong: #c8cdd8;
+  --site-accent: #2563eb;
+  --site-accent-soft: #eff6ff;
+  --site-code-bg: #14161a;
+  --site-code-fg: #f2f4f8;
   --site-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
-  --site-preview-bg: #f5f5f7;
+  --site-preview-bg: #f8f9fb;
   --site-scroll-thumb: rgba(0, 0, 0, .20);
   --site-scroll-thumb-hover: rgba(0, 0, 0, .34);
-  --site-topbar-bg: rgba(255, 255, 255, .72);
-  --site-ink: #1d1d1f;
+  --site-topbar-bg: rgba(255, 255, 255, .78);
+  --site-ink: #14161a;
   --site-ink-fg: #ffffff;
   --site-topbar-h: 56px;
   --site-max: 1080px;
-  --site-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --site-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --site-font: Manrope, "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --site-mono: "Cell ASCII Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 html.cell-theme-dark {
-  --site-bg: #000000;
-  --site-bg-soft: #1c1c1e;
-  --site-panel: rgba(28, 28, 30, .78);
-  --site-panel-solid: #1c1c1e;
-  --site-text: #f5f5f7;
-  --site-text-2: #a1a1a6;
-  --site-muted: #86868b;
-  --site-border: rgba(255, 255, 255, .10);
-  --site-border-strong: rgba(255, 255, 255, .18);
-  --site-accent: #2997ff;
-  --site-accent-soft: rgba(10, 132, 255, .18);
-  --site-code-bg: #0b0b0c;
-  --site-code-fg: #f5f5f7;
+  --site-bg: #111215;
+  --site-bg-soft: #1f222a;
+  --site-panel: rgba(30, 33, 40, .82);
+  --site-panel-solid: #181a20;
+  --site-text: #f2f4f8;
+  --site-text-2: #a3aab8;
+  --site-muted: #767e8e;
+  --site-border: #2a2e38;
+  --site-border-strong: #3c4250;
+  --site-accent: #60a5fa;
+  --site-accent-soft: #13223a;
+  --site-code-bg: #0c0d10;
+  --site-code-fg: #f2f4f8;
   --site-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 30px rgba(0, 0, 0, .45);
   --site-preview-bg: #0e0e10;
   --site-scroll-thumb: rgba(255, 255, 255, .22);
   --site-scroll-thumb-hover: rgba(255, 255, 255, .38);
-  --site-topbar-bg: rgba(22, 22, 23, .72);
-  --site-ink: #f5f5f7;
-  --site-ink-fg: #1d1d1f;
+  --site-topbar-bg: rgba(24, 26, 32, .78);
+  --site-ink: #f2f4f8;
+  --site-ink-fg: #111215;
 }
 
 * { box-sizing: border-box; }

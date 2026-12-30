@@ -1,0 +1,44 @@
+<svg width="1600" height="812" viewBox="0 0 1600 812" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1018"/>
+      <stop offset=".55" stop-color="#121422"/>
+      <stop offset="1" stop-color="#0f0e1a"/>
+    </linearGradient>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2c3f86"/>
+      <stop offset="1" stop-color="#43399b"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e2c60"/>
+      <stop offset="1" stop-color="#3b2f78"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="812" fill="url(#base)"/>
+  <g filter="url(#soft)" opacity=".8">
+    <path d="M-120 720 L420 -80 L640 -80 L100 720Z" fill="url(#g2)"/>
+    <path d="M180 820 L760 -60 L930 -60 L350 820Z" fill="url(#g1)"/>
+    <path d="M620 840 L1120 -80 L1240 -80 L740 840Z" fill="#2f3a8f" opacity=".7"/>
+    <path d="M1020 840 L1460 -40 L1600 -40 L1160 840Z" fill="url(#g2)"/>
+  </g>
+  <g filter="url(#soft2)" opacity=".35">
+    <path d="M-40 640 L470 -40 L520 -40 L10 640Z" fill="#6f8cff"/>
+    <path d="M760 800 L1190 -40 L1235 -40 L805 800Z" fill="#4a55b8"/>
+  </g>
+  <g opacity=".2" fill="#9db0ff" font-family="monospace" font-size="10">
+    <text x="70" y="120">#X08S0##S0SXX80X#S0X80#S08X</text>
+    <text x="40" y="146">0XS8XX80S08X#S08X0SXX80#S0S</text>
+    <text x="95" y="172">+X08S#S0X0SX88X08#SX08S0XX</text>
+    <text x="1120" y="420">X#S08X80S08XX#S08X0SXX80#S</text>
+    <text x="1080" y="446">0XX8S0S#S08X0SXX80#S0SX80S</text>
+    <text x="1140" y="472">+X08SX08S0XX#S08X80S08XX#S0</text>
+    <text x="150" y="690">XX#S08X0SXX80#S0SX08S#S0X08</text>
+    <text x="620" y="736">S08X0SXX80#S0SX08S#S0X08S0XX</text>
+  </g>
+</svg>

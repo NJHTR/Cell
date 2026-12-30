@@ -92,20 +92,39 @@ async function shot(name) {
   if (WANT_SHOTS) await page.screenshot({ path: resolve(SHOTS, name + '.png'), fullPage: false });
 }
 
-/* 1. 首页 */
+/* 1. 首页（GoodCrew 风格 landing） */
 await page.goto(BASE, { waitUntil: 'load' });
-await page.waitForTimeout(2200);
+await page.waitForTimeout(2000);
 console.log('首页');
-ok(await page.locator('.hero__title').textContent() === 'Cell UI', 'hero 标题渲染');
-ok(await page.locator('.glass-phone canvas').count() === 3, 'WebGL 手机舞台包含 3 个 canvas');
-const hint = await page.locator('.glass-phone__hint').textContent();
-ok(/就绪|失败/.test(hint), '玻璃引擎初始化结果：' + hint);
-ok(await page.locator('#sidebar .cell-menu__item').count() >= 35, '侧边栏组件链接（c-menu）' + (await page.locator('#sidebar .cell-menu__item').count()) + ' 个');
-ok(await page.locator('#topbar .cell-tabs--pill').count() === 1 && await page.locator('#topbar .cell-search').count() === 1 && await page.locator('#topbar .cell-btn').count() >= 2, '顶栏由 Tabs / SearchBar / Button / Tag 组件搭建');
-const cardPad = await page.evaluate(() => { const el = document.querySelector('.cat-card .cell-card__body'); return el ? parseFloat(getComputedStyle(el).paddingLeft) : 0; });
-ok(cardPad >= 12, '分类卡片保留内边距：' + cardPad + 'px');
+ok(await page.locator('.gc-page').count() === 1 && await page.locator('body.is-landing').count() === 1, '首页由 GoodCrew 风格 landing 接管');
+ok(await page.locator('.gc-header .gc-brand__name').textContent() === 'Cell UI', '顶栏品牌锁形渲染');
+ok((await page.locator('.gc-hero h1').textContent()).includes('Cell UI'), 'Hero 标题渲染');
+const asciiSizes = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-page canvas')).map((c) => [c.width, c.height]));
+ok(asciiSizes.length === 2 && asciiSizes.every((s) => s[0] > 100 && s[1] > 100), 'ASCII 流体 / 涟漪画布已渲染：' + JSON.stringify(asciiSizes));
+ok(await page.locator('.gc-life-tab').count() === 4 && await page.locator('.gc-life-slide').count() === 4, '生命周期切换 4 项');
+await page.locator('.gc-life-tab').nth(2).click();
+await page.waitForTimeout(150);
+ok(await page.locator('.gc-life-tab').nth(2).getAttribute('aria-selected') === 'true' && await page.locator('.gc-life-slide').nth(2).evaluate((el) => el.classList.contains('is-active')), '生命周期 Tab 点击切换');
+ok(await page.locator('.gc-productivity-card').count() === 4 && await page.locator('.gc-productivity-card__media-image svg').count() === 4, 'Bento 卡片 4 张 + 线稿插画');
+ok(await page.locator('.gc-boundary-tab').count() === 3 && await page.locator('.gc-boundary__foreground-wrap').count() === 3, '业务结果舞台 3 个切换');
+await page.locator('.gc-boundary-tab').nth(1).click();
+await page.waitForTimeout(120);
+ok(await page.locator('.gc-boundary-tab').nth(1).getAttribute('aria-selected') === 'true' && await page.locator('.gc-boundary__foreground-wrap').nth(1).evaluate((el) => el.classList.contains('is-active')), '业务结果 Tab 点击切换');
+await page.evaluate(() => window.scrollTo(0, 420));
+await page.waitForTimeout(250);
+ok(await page.locator('.gc-header').getAttribute('data-scrolled') === 'true', '导航滚动后吸附变形为胶囊');
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.waitForTimeout(150);
+await page.locator('.gc-theme-toggle').click();
+await page.waitForTimeout(200);
+ok(await page.evaluate(() => document.documentElement.classList.contains('cell-theme-dark')), 'Landing 主题切换为深色');
+await page.locator('.gc-theme-toggle').click();
+await page.waitForTimeout(200);
+ok(await page.evaluate(() => !document.documentElement.classList.contains('cell-theme-dark')), 'Landing 主题切换回浅色');
 const homeOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - window.innerWidth));
 ok(homeOverflow === 0, '首页无横向溢出');
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.waitForTimeout(200);
 await shot('home');
 
 /* 2. 遍历所有组件页：无报错、有标题/演示/API */
@@ -129,6 +148,9 @@ for (const id of ids) {
 console.log('Button 交互');
 await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
 await page.waitForTimeout(200);
+ok(await page.locator('#topbar .cell-tabs--pill').count() === 1 && await page.locator('#topbar .cell-search').count() === 1 && await page.locator('#topbar .cell-btn').count() >= 2, '组件页顶栏由 Tabs / SearchBar / Button / Tag 组件搭建');
+ok(await page.locator('#sidebar .cell-menu__item').count() >= 35, '侧边栏组件链接（c-menu）' + (await page.locator('#sidebar .cell-menu__item').count()) + ' 个');
+ok(await page.evaluate(() => !document.body.classList.contains('is-landing')), '进入组件页后退回文档布局');
 await page.locator('.demo-card').first().locator('.demo-controls .cell-segmented[data-ctrl="type"] .cell-segmented__item', { hasText: '危险' }).click();
 await page.locator('.demo-card').first().locator('.demo-controls .cell-segmented[data-ctrl="plain"] .cell-segmented__item', { hasText: '是' }).click().catch(() => {});
 const btnHtml = await page.locator('.demo-card').first().locator('.preview-frame').innerHTML();

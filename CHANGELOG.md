@@ -4,6 +4,28 @@
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+### 首页源码级复刻 goodcrew.ai4c.cn：GoodCrew 设计系统 + ASCII 流体首屏
+
+下载并逐文件拆解了 goodcrew.ai4c.cn 的发布产物（HTML、PortalPage JS/CSS chunk、字体与图片资源，保存在 `scripts/.site-preview/goodcrew-src/`，不入库），按源码复刻其设计系统与交互，文案、品牌与 SVG 线稿插画为 Cell UI 原创：
+
+- **设计令牌**：`site/landing.css` 完整复刻 `.site-page` 的浅 / 深两套语义令牌（`--background-base`、`--surface-*`、`--border-*`、`--foreground-*`、`--accent-*`、`--media-scrim` 等 50+ 变量）：浅色 `#f4f5f7` 画布 / `#14161a` 反色 / `#2563eb` 强调色，深色 `#111215` / `#181a20` / `#60a5fa`；组件文档页的 `--site-*` 令牌同步对齐。
+- **字体排版**：自托管开源字体 Manrope（400/500/600）与 Geist Mono（用于 ASCII 画布），沿用 GoodCrew 的 Variable 字重 470 / 520 / 560、紧字距（标题 -0.045em ~ -0.055em）、`text-wrap: balance`、18px/28px 正文说明与 `clamp()` 响应式字号。
+- **吸附变形导航**：`position: sticky` 高 68px 透明导航，滚动超过 8px 后以 `cubic-bezier(.22,1,.36,1)` 收缩为 1024px 宽的悬浮胶囊（高 52px、圆角 9999px、`backdrop-filter: blur(64px)`、94% surface 背景 + 1px 透明描边），品牌 | 组件文档 | 主题切换 | 黑色胶囊 CTA。
+- **首屏 ASCII 流体画布**：按 GoodCrew 算法重写 `site/landing.js`：
+  - 14 级字形阶梯 `@#S08Xx+=-;:.' `，5 行强调色字形图集（`--accent-subtle` → `--accent-foreground`），10×11 网格 + 抖动；
+  - 三层 3D value-noise 流体底纹 + 网格边缘渐隐 + 呼吸透明度；
+  - 采样 Cell UI 品牌星标（`assets/hero-mark.svg`）生成 body / outline 双层遮罩，按 rest → reveal → hold → conceal 状态机做径向波扫描显隐；
+  - 指针移动沿轨迹每 12px 采样、650ms 高斯衰减涟漪；支持 DPR≤2、ResizeObserver、IntersectionObserver 暂停、`prefers-reduced-motion` 静态帧与主题切换重取色。
+- **生命周期交互区**：左侧 4 个可切换 Tab（令牌 / 组件 / 形态 / 引擎）带图标、`grid-template-rows 0fr→1fr` 展开描述、箭头与键盘导航、5s 自动轮播（悬停 / 聚焦暂停），右侧 40rem×30rem 圆角媒体卡（浅 / 深两套演示截图随主题切换，进入动画 0.32s）。
+- **Bento 生产力卡片**：36% / 64% 交错两行（窄-宽 / 宽-窄）、24rem 高、1px 边框、1.5rem 圆角；4 幅原创线稿 SVG 插画（组件栈 / 预览↔源码 / 玻璃层 / 令牌管线），复刻「清晰图 + 10px 模糊光晕 + 径向蒙版 + surface 边缘晕染」三层叠加技法。
+- **业务结果大舞台**：128/65 圆角舞台（自绘浅 / 深渐变 + ASCII 暗纹背景 SVG）+ 三个切换 Tab（选中态白卡内描边），前景截图随主题切换并带 0.36s 位移淡入与径向蒙版。
+- **底部 CTA ASCII 涟漪**：按 GoodCrew 涟漪算法重写：环形分布随机字形点阵、双波峰（间隔 0.48）径向扩散、每帧外推 3.8px、边缘渐隐，叠加 `backdrop-filter: blur(3px)` 环形描边。
+- **首页骨架**：首页由 `.gc-page` 接管整屏（隐藏文档顶栏 / 侧栏 / 页脚），进入组件文档页自动退回文档布局；主题切换复用站点 `cell-site-theme`；首页无横向溢出，390 / 768 / 1440 宽度均验证。
+- 新增首页截图资源 `site/assets/landing/*.jpg`（本站页面浅 / 深截图共 14 张）与字体 `site/assets/fonts/*.woff2`，自绘 `assets/hero-mark.svg` 与两套舞台背景 SVG。
+- 回归测试更新为 113 项（首页 landing 接管、ASCII 画布尺寸、生命周期 / 业务结果切换、导航吸附变形、主题切换、文档页组件骨架等），全部通过。
+
 ## [0.8.1] - 2026-12-30
 
 ### 修复：搜索框 Ctrl/⌘K 溢出、进度条与滚动条重做；展示站继续组件化
