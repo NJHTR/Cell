@@ -18,7 +18,7 @@
   border-radius: var(--cell-card-radius, 16px);
   overflow: hidden;
   background:
-    radial-gradient(90% 80% at 10% 20%, #cfe4ff 0%, transparent 62%),
-    radial-gradient(80% 90% at 92% 88%, #ffd9c7 0%, transparent 62%),
-    linear-gradient(135deg, #e8f1ff 0%, #f5f0ff 55%, #fff1e8 100%);
+    radial-gradient(90% 80% at 10% 20%, #dce8f7 0%, transparent 62%),
+    radial-gradient(80% 90% at 92% 88%, #e6e9f0 0%, transparent 62%),
+    linear-gradient(135deg, #eef3fa 0%, #f7f8fb 55%, #eceff5 100%);
 }

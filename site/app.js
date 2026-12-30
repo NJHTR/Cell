@@ -183,7 +183,7 @@
           '<h1 class="hero__title">Cell UI</h1>' +
           '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>40 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码。</p>' +
           '<div class="hero__actions">' +
-            H.btn('浏览组件 →', { type: 'primary', size: 'large', round: true, href: '#/c/button' }) +
+            H.btn('浏览组件 →', { type: 'primary', size: 'large', round: true, href: '#/c/button', cls: 'btn-ink' }) +
             H.btn('GitHub 源码 ↗', { size: 'large', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'btn-ghost' }) +
           '</div>' +
           '<div class="hero__stats">' + stats.map(function (st) {

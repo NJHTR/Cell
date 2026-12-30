@@ -100,8 +100,8 @@ npm i @njhtr/cell
 
 ```css
 page,
-.cell-theme-light { /* 浅色 · 蓝图日光 */ }
-.cell-theme-dark  { /* 深色 · 暮色 */ }
+.cell-theme-light { /* 浅色 · Apple 中性灰 + 系统色 */ }
+.cell-theme-dark  { /* 深色 · Apple 深色 */ }
 ```
 
 **在页面根节点（或任意祖先节点）加 `cell-theme-dark` 类即可整体切换**——CSS 变量沿 DOM 树继承，组件内部无需任何改动：
@@ -131,7 +131,7 @@ Page({
   syncSystemBar(theme) {
     wx.setNavigationBarColor({
       frontColor: theme === 'dark' ? '#ffffff' : '#000000',
-      backgroundColor: theme === 'dark' ? '#0B1E3E' : '#EEF5FE',
+      backgroundColor: theme === 'dark' ? '#000000' : '#F5F5F7',
       animation: { duration: 0, timingFunc: 'linear' },
     });
   },
@@ -142,8 +142,8 @@ Page({
 /* 页面背景跟随令牌 */
 .page {
   min-height: 100vh;
-  background: var(--cell-bg-page, #EEF5FE);
-  color: var(--cell-ink-0, #10151C);
+  background: var(--cell-bg-page, #F5F5F7);
+  color: var(--cell-ink-0, #1D1D1F);
 }
 ```
 

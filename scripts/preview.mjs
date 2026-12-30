@@ -66,10 +66,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"
 input { border: 0; outline: 0; background: transparent; padding: 0; font-family: inherit; }
 input::placeholder { color: var(--cell-ink-2, #93a1b2); }
 img { display: block; }
-.phone { position: relative; width: 375px; height: 812px; overflow: hidden; background: #E8EFFA; transform: translateZ(0); }
+.phone { position: relative; width: 375px; height: 812px; overflow: hidden; background: #F5F5F7; transform: translateZ(0); }
 .phone--tall { height: auto; min-height: 812px; }
 .phone .page { min-height: 812px; }
-.mock-status { position: absolute; top: 0; left: 0; right: 0; height: 44px; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 10px 28px 0; color: #10151C; pointer-events: none; }
+.mock-status { position: absolute; top: 0; left: 0; right: 0; height: 44px; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 10px 28px 0; color: #1D1D1F; pointer-events: none; }
 .mock-status__time { font-size: 15px; font-weight: 600; letter-spacing: .3px; }
 .mock-status__icons { display: flex; align-items: center; gap: 6px; opacity: .92; }
 `;

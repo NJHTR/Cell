@@ -3,34 +3,31 @@
 @import "./cell/base.wxss";
 
 page {
-  background: #E8EFFA;
-  color: #10151C;
+  background: #F5F5F7;
+  color: #1D1D1F;
   font-family: var(--cell-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 
-/* 页面壁纸：柔和的彩色光晕渐变，让玻璃材质有层次可折射 */
+/* 页面壁纸：Apple 中性灰底 + 极淡冷灰光晕，保留玻璃层次同时保持克制 */
 .page {
   min-height: 100vh;
   box-sizing: border-box;
-  color: var(--cell-ink-0, #10151C);
-  background-color: #E8EFFA;
+  color: var(--cell-ink-0, #1D1D1F);
+  background-color: #F5F5F7;
   background-image:
-    radial-gradient(58% 40% at 84% 2%, rgba(122, 184, 255, .62) 0%, rgba(122, 184, 255, 0) 70%),
-    radial-gradient(52% 38% at 4% 22%, rgba(190, 160, 255, .46) 0%, rgba(190, 160, 255, 0) 70%),
-    radial-gradient(66% 42% at 92% 74%, rgba(255, 186, 150, .50) 0%, rgba(255, 186, 150, 0) 70%),
-    radial-gradient(56% 40% at 8% 98%, rgba(124, 222, 255, .42) 0%, rgba(124, 222, 255, 0) 70%),
-    linear-gradient(180deg, #F3F8FF 0%, #E8F0FB 52%, #EDF2FC 100%);
+    radial-gradient(60% 44% at 84% 0%, rgba(206, 214, 226, .50) 0%, rgba(206, 214, 226, 0) 70%),
+    radial-gradient(52% 40% at 0% 24%, rgba(226, 229, 235, .58) 0%, rgba(226, 229, 235, 0) 70%),
+    linear-gradient(180deg, #F8F8FA 0%, #F2F2F5 100%);
   background-attachment: fixed;
 }
 
 .page.cell-theme-dark {
-  background-color: #0A1830;
+  background-color: #000000;
   background-image:
-    radial-gradient(60% 42% at 84% 0%, rgba(40, 110, 220, .42) 0%, rgba(40, 110, 220, 0) 70%),
-    radial-gradient(52% 40% at 0% 30%, rgba(120, 80, 220, .34) 0%, rgba(120, 80, 220, 0) 70%),
-    radial-gradient(66% 44% at 92% 82%, rgba(220, 120, 80, .26) 0%, rgba(220, 120, 80, 0) 70%),
-    linear-gradient(180deg, #0B1B36 0%, #0A1428 100%);
+    radial-gradient(60% 44% at 84% 0%, rgba(44, 44, 46, .70) 0%, rgba(44, 44, 46, 0) 70%),
+    radial-gradient(52% 40% at 0% 28%, rgba(36, 36, 38, .60) 0%, rgba(36, 36, 38, 0) 70%),
+    linear-gradient(180deg, #0A0A0B 0%, #000000 100%);
 }
 
 .page-body {

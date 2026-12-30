@@ -257,17 +257,17 @@ const THEMES = {
   light: {
     uiIdle: [0.38, 0.45, 0.55],
     uiActive: [0.075, 0.43, 0.92],
-    frostTint: [0.955, 0.976, 1.0],
+    frostTint: [0.97, 0.975, 0.985],
     milk: 0.03,
-    flatTint: [0.94, 0.97, 1.0],
+    flatTint: [0.95, 0.955, 0.965],
     flatMix: 0.20,
   },
   dark: {
     uiIdle: [0.62, 0.72, 0.86],
     uiActive: [0.66, 0.82, 1.0],
-    frostTint: [0.955, 0.976, 1.0],
+    frostTint: [0.97, 0.975, 0.985],
     milk: 0.03,
-    flatTint: [0.94, 0.97, 1.0],
+    flatTint: [0.95, 0.955, 0.965],
     flatMix: 0.16,
   },
 };

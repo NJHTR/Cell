@@ -14,7 +14,7 @@
   overflow: hidden;
   background: var(--cell-slider-track, rgba(255, 255, 255, .52));
   border: 1px solid var(--cell-slider-rail-line, rgba(255, 255, 255, .82));
-  box-shadow: inset 0 1px 2px rgba(16, 40, 80, .10);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
   backdrop-filter: blur(10px) saturate(135%) contrast(106%);
   -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
 }
@@ -22,21 +22,21 @@
 .cell-progress__inner {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(180deg, var(--cell-slider-fill-a, #4BA3FF) 0%, var(--cell-slider-fill-b, #1477EF) 100%);
+  background: linear-gradient(180deg, var(--cell-slider-fill-a, #339DFF) 0%, var(--cell-slider-fill-b, #0071E3) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
   transition: width .35s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-progress__inner--success {
-  background: linear-gradient(180deg, #4BD98A 0%, #1FA45D 100%);
+  background: linear-gradient(180deg, #34C759 0%, #248A3D 100%);
 }
 
 .cell-progress__inner--warning {
-  background: linear-gradient(180deg, #FFB84D 0%, #E08A00 100%);
+  background: linear-gradient(180deg, #FFB340 0%, #FF9500 100%);
 }
 
 .cell-progress__inner--exception {
-  background: linear-gradient(180deg, #FF6B62 0%, #E23A35 100%);
+  background: linear-gradient(180deg, #FF6259 0%, #FF3B30 100%);
 }
 
 .cell-progress__text {

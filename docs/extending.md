@@ -118,7 +118,7 @@ Component({
   line-height: 1.5;
 }
 
-.cell-alert--primary { background: var(--cell-brand-soft, rgba(31, 122, 236, .12)); color: var(--cell-brand, #1F7AEC); }
+.cell-alert--primary { background: var(--cell-brand-soft, rgba(0, 113, 227, .10)); color: var(--cell-brand, #0071E3); }
 .cell-alert--success { background: var(--cell-tone-green-soft, rgba(30, 158, 114, .14)); color: var(--cell-tone-green, #1E9E72); }
 .cell-alert--warning { background: var(--cell-tone-amber-soft, rgba(217, 134, 0, .14)); color: var(--cell-tone-amber, #D98600); }
 .cell-alert--danger { background: var(--cell-danger-soft, rgba(255, 77, 79, .12)); color: var(--cell-danger, #FF4D4F); }

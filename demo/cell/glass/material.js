@@ -13,7 +13,7 @@
  */
 const MATERIAL = {
   grade: { saturation: 1.30, contrast: 1.06 },
-  body: { lift: 0.015, tint: [0.955, 0.976, 1.0] },
+  body: { lift: 0.015, tint: [0.97, 0.975, 0.985] },
   panel: { rimWidth: 1.35, rimHi: 0.60, rimLo: 0.32, innerRing: 0.15, innerRingDecay: 3.2 },
   lens: {
     rimWidth: 1.5,
