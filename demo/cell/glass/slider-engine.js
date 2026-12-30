@@ -74,24 +74,25 @@ void main() {
   // ---------- 旋钮（静止：纯白圆；按住：透明玻璃透镜） ----------
   vec2 bc = u_thumb.xy + u_thumb.zw * 0.5;
   vec2 bh = u_thumb.zw * 0.5;
+  float br = min(bh.x, bh.y);
   vec2 bp = frag - bc;
-  float dB = sdRoundBox(bp, bh, bh.y);
+  float dB = sdRoundBox(bp, bh, br);
   float aB = 1.0 - smoothstep(-0.7, 0.7, dB);
 
-  float dSB = sdRoundBox(frag - (bc + vec2(0.0, 2.6 + 3.2 * u_active)), bh + 0.4, bh.y + 0.4);
+  float dSB = sdRoundBox(frag - (bc + vec2(0.0, 2.6 + 3.2 * u_active)), bh + 0.4, br + 0.4);
   float shB = (0.22 + 0.10 * u_active) * exp(-max(dSB, 0.0) / (2.2 + 1.8 * u_active)) * (1.0 - smoothstep(0.0, 8.0 + 7.0 * u_active, dSB));
 
   vec3 col = vec3(0.0);
   if (aB > 0.002) {
     float inset = -dB;
-    vec2 n = gradBox(bp, bh, bh.y);
+    vec2 n = gradBox(bp, bh, br);
     // 静止：纯白圆（暗色场景略微偏冷）
     vec3 restCol = mix(vec3(1.0), vec3(0.985, 0.992, 1.0), u_dark);
     float lensOn = clamp(u_lift, 0.0, 1.0);
     vec3 lensCol = restCol;
     if (lensOn > 0.002) {
       // 按住：透明玻璃透镜 —— 放大 + 边缘折射 + 轻微 RGB 色散，看到下方的轨道与湖面
-      float bezel = max(1.0, bh.y * 0.58);
+      float bezel = max(1.0, br * 0.58);
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
       float s = t * t * (3.0 - 2.0 * t);
       float zoom = 1.0 + 0.08 * lensOn;
@@ -103,22 +104,19 @@ void main() {
       vec3 G = (sceneAt(zoomed + off + vec2(2.0, -2.0)) + sceneAt(zoomed + off - vec2(2.0, -2.0))) * 0.5;
       vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-2.0, 2.0)) + sceneAt(zoomed + off - n * disp - vec2(-2.0, 2.0))) * 0.5;
       vec3 glass = vec3(R.r, G.g, B.b);
-      // 玻璃体：冷白提亮 + 顶部弧形反光，暗场景下也像一颗通透的玻璃珠
-      glass = mix(glass, vec3(0.90, 0.95, 1.0), 0.28 * lensOn);
-      vec2 q = bp / bh.y;
+      // 玻璃体：轻微冷白 + 顶部柔和反光，像一颗通透的液滴
+      glass = mix(glass, vec3(0.92, 0.96, 1.0), 0.16 * lensOn);
+      vec2 q = bp / br;
       float dome = smoothstep(0.1, 0.95, -q.y) * (1.0 - smoothstep(0.0, 0.75, length(q - vec2(-0.22, -0.38))));
-      glass += vec3(1.0) * dome * 0.16;
-      // 方向性高光边（左上亮、右下弱）
-      float rim = 1.0 - smoothstep(0.0, 2.0, inset);
-      float inner = exp(-max(inset - 2.0, 0.0) / 3.2) * smoothstep(1.0, 3.0, inset);
-      float light = clamp(dot(n, normalize(vec2(-0.35, -0.94))), 0.0, 1.0);
-      float lightK = pow(light, 1.5);
-      glass += rim * (0.12 + 0.86 * lightK) * vec3(1.0);
-      glass += inner * (0.04 + 0.10 * lightK) * vec3(1.0);
-      glass *= 1.0 - rim * (1.0 - lightK) * 0.30;
-      // 底部内阴影与暗边
-      float bot = smoothstep(0.15, 0.95, n.y) * (rim * 0.45 + exp(-max(inset, 0.0) / 5.0) * 0.14);
-      glass = mix(glass, glass * vec3(0.62, 0.72, 0.86), clamp(bot, 0.0, 1.0) * 0.65);
+      glass += vec3(1.0) * dome * 0.10;
+      // 发丝高光边（左上亮、右下暗），不要硬描边
+      float rim = 1.0 - smoothstep(0.0, 2.2, inset);
+      float lit = clamp(dot(n, normalize(vec2(-0.35, -0.94))) * 0.5 + 0.5, 0.0, 1.0);
+      float litK = smoothstep(0.14, 0.88, lit);
+      glass = mix(glass, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.26, 0.64, litK));
+      // 底部柔和内阴影
+      float bot = smoothstep(0.15, 0.95, n.y) * exp(-max(inset, 0.0) / 5.5);
+      glass = mix(glass, glass * vec3(0.66, 0.76, 0.90), clamp(bot, 0.0, 1.0) * 0.5);
       lensCol = mix(restCol, glass, smoothstep(0.0, 1.0, lensOn));
     }
     col = lensCol;
@@ -189,6 +187,7 @@ function SliderRenderer(opts) {
   const x0 = this._xOf(this._normalize(this.value));
   this.thumb = { x: core.makeSpring(x0), goal: x0 };
   this.active = core.makeSpring(0);
+  this.stretch = 0;
   this._init();
 }
 
@@ -383,8 +382,13 @@ SliderRenderer.prototype._tick = function () {
   const rise = { response: 0.32, damping: 0.68 };
   const m1 = core.stepSpring(this.thumb.x, this.thumb.goal, follow, 1 / 60, 1, 0.08);
   const m2 = core.stepSpring(this.active, this.dragging ? 1 : 0, rise, 1 / 60, 1, 0.002);
+  // 拖动速度拉伸：液滴沿水平方向被拉长、垂直方向压扁
+  const target = this.dragging ? Math.min(0.24, Math.abs(this.thumb.x.v) * 0.00034) : 0;
+  this.stretch += (target - this.stretch) * 0.35;
+  const m3 = target > 0.002 || this.stretch > 0.004;
+  if (!m3) this.stretch = 0;
   this._draw();
-  if (m1 || m2) this._kick();
+  if (m1 || m2 || m3) this._kick();
 };
 
 SliderRenderer.prototype._draw = function () {
@@ -393,6 +397,9 @@ SliderRenderer.prototype._draw = function () {
   const c = this.rect;
   const active = core.clamp(this.active.x, 0, 1);
   const size = THUMB_REST + (THUMB_ACTIVE - THUMB_REST) * active;
+  const st = this.stretch * active;
+  const w = size * (1 + st);
+  const h = size * (1 - 0.5 * st);
   const cx = this.thumb.x.x;
   const ratio = this._ratioOf(this.value);
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -403,7 +410,7 @@ SliderRenderer.prototype._draw = function () {
   gl.uniform4f(this.u.canvas, c.left, c.top, c.width, c.height);
   gl.uniform4f(this.u.track, this.trackX0, this.cy - TRACK_H / 2, this.trackX1 - this.trackX0, TRACK_H);
   gl.uniform1f(this.u.fill, ratio);
-  gl.uniform4f(this.u.thumb, cx - size / 2, this.cy - size / 2, size, size);
+  gl.uniform4f(this.u.thumb, cx - w / 2, this.cy - h / 2, w, h);
   gl.uniform1f(this.u.active, active);
   gl.uniform1f(this.u.lift, active);
   gl.uniform3fv(this.u.accent, this.accentRgb);

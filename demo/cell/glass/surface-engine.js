@@ -2,13 +2,14 @@
  * Cell UI · glass/surface-engine.js
  * 通用 WebGL 液态玻璃表面渲染器（供 c-liquid-glass 使用）。
  *
- * 能力：
- *  - 任意圆角矩形玻璃面板：12 点背景模糊 + 倒角带边缘折射（强色散）+ 淡染色
- *    + 「液态厚边」体积：发丝外高光 / 圆润倒角唇（受光侧光泽渐变、背光侧暗唇 + 底边反光）
- *    + 底部内阴影 + 投影
- *  - 可选交互透镜：手指拖动玻璃凸透镜，放大 / 折射下方背景，弹簧跟随；
- *    按下时透镜弹性胀大（液体按压感），面板光源方向跟随手指，透镜周围有液膜柔光
- *  - 背景纹理来自页面全屏背景图（与 <image mode="scaleToFill"> 保持一致）
+ * 设计原则（对照 liquid-glass-react 的材质注释：「光是被弯折的，不是画上去的」）：
+ *  - 玻璃体保持干净：只有极轻提亮 + 可选淡染色 + 一圈很淡的内折射阴影，
+ *    不做大面积的倒角渐变 / 乳白糊面——那会把玻璃变成硬邦邦的 2008  glossy 按钮；
+ *  - 边缘折射：倒角带内按法线向中心弯折采样（s = t²，越贴边越强），R/G/B 强色散；
+ *    按下时折射加深（按压透镜感），松手弹簧回落；
+ *  - 一条游走的发丝高光边：受光弧白色、背面暗色（对应 conic 渐变 rim），由光源方向驱动；
+ *  - 液体交互：光源方向跟随手指并平滑过渡；手指 / 透镜处有柔和径向辉光；
+ *    凸透镜按下胀大、拖动时沿速度方向拉伸变形（水滴拖尾）、松手弹性回弹。
  *
  * 依赖：glass/core.js
  */
@@ -31,6 +32,8 @@ uniform float u_lensZoom;
 uniform float u_lensRefract;
 uniform vec2 u_light;
 uniform vec3 u_glow;
+uniform float u_press;
+uniform vec3 u_lensStretch;
 
 float sdRoundBox(vec2 p, vec2 b, float r) {
   vec2 q = abs(p) - b + r;
@@ -59,17 +62,17 @@ vec3 blurBg(vec2 pos, float rad) {
         + bgAt(pos + vec2(d.x, -d.y)) + bgAt(pos + vec2(-d.x, d.y))) * 0.07;
   return acc;
 }
-// 玻璃后的场景色彩：饱和 +28% / 对比 +7%，通透有层次，不糊成灰白
+// 玻璃后的场景色彩：饱和 +30% / 对比 +6%，像透过液体看到的颜色，通透不发灰
 vec3 glassTone(vec3 c) {
   float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(lum), c, 1.28);
-  c = (c - 0.5) * 1.07 + 0.5;
+  c = mix(vec3(lum), c, 1.30);
+  c = (c - 0.5) * 1.06 + 0.5;
   return max(c, vec3(0.0));
 }
-// 边缘折射采样：倒角带内沿法线把采样点向中心推（s 为折射权重），R/G/B 强色散（±8.5%）
+// 边缘折射采样：倒角带内沿法线把采样点向中心推（s 为折射权重），R/G/B 色散（±9%）
 vec3 refractSample(vec2 pos, vec2 n, float s, float refractPx, float blurRad) {
   vec2 off = -n * s * refractPx;
-  float disp = 0.085 * s * refractPx;
+  float disp = 0.09 * s * refractPx;
   vec3 R = blurBg(pos + off + n * disp, blurRad);
   vec3 G = blurBg(pos + off, blurRad);
   vec3 B = blurBg(pos + off - n * disp, blurRad);
@@ -79,6 +82,7 @@ vec3 refractSample(vec2 pos, vec2 n, float s, float refractPx, float blurRad) {
 void main() {
   vec2 inner = vec2(v_uv.x, 1.0 - v_uv.y);
   vec2 frag = u_canvas.xy + inner * u_canvas.zw;
+  vec2 L = normalize(u_light);
 
   // ---------- 玻璃面板 ----------
   vec2 sc = u_rect.xy + u_rect.zw * 0.5;
@@ -90,100 +94,81 @@ void main() {
   float insetS = -dS;
   vec2 nS = gradBox(sp, shs, sr);
 
-  // 折射倒角带：宽 max 26px，权重 s = t²（越贴边弯折越强）——边缘几像素内就有明显弯折与彩边
-  float bezelS = max(1.0, min(min(shs.x, shs.y) * 0.6, 26.0));
+  // 边缘折射：倒角带宽 max 28px，权重 s = t²（越贴边弯折越强）；u_refract 已含按下加深
+  float bezelS = max(1.0, min(min(shs.x, shs.y) * 0.62, 28.0));
   float tS = clamp(1.0 - insetS / bezelS, 0.0, 1.0);
   float sS = tS * tS;
   vec3 col = refractSample(frag, nS, sS, u_refract, u_blur);
-  // 干净的玻璃体：极轻光学提亮 + 可选染色
+  // 干净的玻璃体：极轻提亮 + 淡染色
   col = mix(col, vec3(1.0), 0.015);
-  col = mix(col, vec3(0.955, 0.976, 1.0), u_tintAlpha);
+  col = mix(col, vec3(0.955, 0.976, 1.0), u_tintAlpha + 0.015 * u_press);
+  // 极淡的内折射阴影（inset 0 0 14px -11px rgba(0,0,0,.3) 的等效）：只压出一点厚度，不是硬描边
+  col *= 1.0 - 0.15 * exp(-insetS / 3.2);
 
-  // 液膜柔光：手指 / 透镜附近的一团湿润高光
+  // 指针 / 透镜辉光：柔和的光池（从中心向外 2.3 次幂衰减）
   if (u_glow.z > 0.001) {
     vec2 gp = frag - u_glow.xy;
-    float gl = exp(-dot(gp, gp) / max(shs.y * shs.y * 1.7, 1.0));
-    col += vec3(0.82, 0.92, 1.0) * gl * 0.15 * u_glow.z;
+    float gt = clamp(length(gp) / max(length(shs), 1.0), 0.0, 1.0);
+    float gl = pow(1.0 - gt, 2.3);
+    col += vec3(1.0) * gl * 0.12 * u_glow.z;
   }
 
-  // ---------- 液态厚边：像一块有厚度的圆角玻璃 ----------
-  vec2 L = normalize(u_light);
-  float lightS = clamp(dot(nS, L), 0.0, 1.0);
-  float lightK = pow(lightS, 1.35);
+  // 一条游走的发丝高光边（conic 渐变 rim）：受光弧白色、背面暗色，随光源方向滑动
+  float rimS = 1.0 - smoothstep(0.0, 1.35, insetS);
+  float lit = clamp(dot(nS, L) * 0.5 + 0.5, 0.0, 1.0);
+  float litK = smoothstep(0.14, 0.88, lit);
+  col = mix(col, mix(vec3(0.0), vec3(1.0), litK), rimS * mix(0.32, 0.60, litK));
 
-  // 1) 贴边 1.3px 发丝线：受光侧亮白，背光侧压暗成暗线
-  float rimS = 1.0 - smoothstep(0.0, 1.3, insetS);
-  col += rimS * (0.05 + 0.74 * lightK) * vec3(1.0);
-  col *= 1.0 - rimS * (1.0 - lightK) * 0.42;
+  // ---------- 液滴透镜（可拉伸变形） ----------
+  vec2 lc = u_lens.xy + u_lens.zw * 0.5;
+  vec2 lhs = u_lens.zw * 0.5;
+  float lr = min(lhs.x, lhs.y);
+  vec2 lp = frag - lc;
 
-  // 2) 6.5px 圆润倒角唇：受光侧向内渐变的高光（果冻感），背光侧是内阴影
-  float lipT = clamp(1.0 - insetS / 6.5, 0.0, 1.0);
-  float lip = lipT * lipT * (3.0 - 2.0 * lipT);
-  float lipGloss = pow(lipT, 1.6);
-  col += vec3(0.86, 0.93, 1.0) * lipGloss * (0.05 + 0.38 * lightK);
-  col *= 1.0 - lip * (1.0 - lightK) * 0.52;
-
-  // 3) 背光侧唇内反射：玻璃底边托住液滴的一圈微光
-  float bounce = exp(-pow((insetS - 2.4) / 1.25, 2.0)) * (1.0 - lightK);
-  col += vec3(0.62, 0.76, 0.94) * bounce * 0.24;
-
-  // 4) 受光侧倒角内的第二道柔光（厚玻璃的二次反射）
-  float innerRim = exp(-pow((insetS - 3.8) / 1.7, 2.0)) * lightK;
-  col += vec3(0.9, 0.96, 1.0) * innerRim * 0.10;
-
-  // 5) 底部内阴影（托出体积）
-  float botS = smoothstep(0.10, 0.95, nS.y) * exp(-max(insetS, 0.0) / (8.0 + 0.2 * min(shs.x, shs.y)));
-  col = mix(col, col * vec3(0.74, 0.81, 0.93), clamp(botS, 0.0, 1.0) * 0.34);
-
-  // ---------- 交互透镜（液滴） ----------
-  float aL = 0.0;
+  // 形变坐标系：沿速度方向拉长 (1+s)、垂直方向压扁 (1-0.45s)，静止时退化为正圆
+  vec2 sd = u_lensStretch.xy;
+  vec2 lq = lp;
+  if (u_lensStretch.z > 0.0001) {
+    float along = dot(lp, sd);
+    float across = dot(lp, vec2(-sd.y, sd.x));
+    along /= (1.0 + u_lensStretch.z);
+    across /= (1.0 - 0.45 * u_lensStretch.z);
+    lq = sd * along + vec2(-sd.y, sd.x) * across;
+  }
+  float dL = sdRoundBox(lq, lhs, lr);
+  float aL = (1.0 - smoothstep(-0.7, 0.7, dL)) * (u_lensOn > 0.002 && u_lens.z > 1.0 ? 1.0 : 0.0);
   vec3 lensCol = vec3(0.0);
-  float pressK = clamp(u_glow.z, 0.0, 1.0);
-  if (u_lensOn > 0.002 && u_lens.z > 1.0) {
-    vec2 lc = u_lens.xy + u_lens.zw * 0.5;
-    vec2 lhs = u_lens.zw * 0.5;
-    float lr = min(lhs.x, lhs.y);
-    vec2 lp = frag - lc;
-    float dL = sdRoundBox(lp, lhs, lr);
-    aL = (1.0 - smoothstep(-0.7, 0.7, dL)) * u_lensOn;
-    if (aL > 0.002) {
-      float insetL = -dL;
-      vec2 nL = gradBox(lp, lhs, lr);
-      float bezelL = max(1.0, lr * 0.52);
-      float tL = clamp(1.0 - insetL / bezelL, 0.0, 1.0);
-      float sL = tL * tL;
-      // 放大：以透镜中心为基准采样更小的区域
-      vec2 zoomed = lc + lp / u_lensZoom;
-      lensCol = refractSample(zoomed, nL, sL, u_lensRefract, 0.5);
-      lensCol = mix(lensCol, vec3(0.93, 0.965, 1.0), 0.025);
-
-      float lightL = clamp(dot(nL, L), 0.0, 1.0);
-      float lightKL = pow(lightL, 1.35);
-
-      // 边缘高光 + 5.5px 倒角厚唇
-      float rimL = 1.0 - smoothstep(0.0, 1.7, insetL);
-      float lipLT = clamp(1.0 - insetL / 5.5, 0.0, 1.0);
-      float lipL = lipLT * lipLT * (3.0 - 2.0 * lipLT);
-      float lipLGloss = pow(lipLT, 1.7);
-      lensCol += rimL * (0.10 + 0.80 * lightKL) * vec3(1.0);
-      lensCol *= 1.0 - rimL * (1.0 - lightKL) * 0.34;
-      lensCol += vec3(0.86, 0.94, 1.0) * lipLGloss * (0.06 + 0.34 * lightKL);
-      lensCol *= 1.0 - lipL * (1.0 - lightKL) * 0.45;
-
-      // 背光侧唇内反射
-      float bL = exp(-pow((insetL - 2.2) / 1.15, 2.0)) * (1.0 - lightKL);
-      lensCol += vec3(0.62, 0.76, 0.94) * bL * 0.28;
-
-      // 顶部液滴高光点（按压时更亮）
-      vec2 qL = lp / lr;
-      float specDot = exp(-pow(length(qL - vec2(-0.36, -0.44)) / 0.30, 2.0));
-      lensCol += vec3(1.0) * specDot * (0.16 + 0.12 * pressK);
-
-      // 底部内阴影
-      float botL = smoothstep(0.15, 0.95, nL.y) * exp(-max(insetL, 0.0) / (5.0 + 0.12 * lr));
-      lensCol = mix(lensCol, lensCol * vec3(0.66, 0.76, 0.92), clamp(botL, 0.0, 1.0) * 0.5);
-    }
+  if (aL > 0.002) {
+    float insetL = -dL;
+    vec2 nL = gradBox(lq, lhs, lr);
+    float bezelL = max(1.0, lr * 0.55);
+    float tL = clamp(1.0 - insetL / bezelL, 0.0, 1.0);
+    float sL = tL * tL;
+    // 放大：以透镜中心为基准采样更小的区域
+    vec2 zoomed = lc + lp / u_lensZoom;
+    lensCol = refractSample(zoomed, nL, sL, u_lensRefract, 0.5);
+    lensCol = mix(lensCol, vec3(0.94, 0.97, 1.0), 0.02);
+    // 内圈柔影
+    lensCol *= 1.0 - 0.14 * exp(-insetL / 3.0);
+    // 发丝高光边（受光弧亮、背面暗）
+    float rimL = 1.0 - smoothstep(0.0, 1.5, insetL);
+    float litL = clamp(dot(nL, L) * 0.5 + 0.5, 0.0, 1.0);
+    float litKL = smoothstep(0.14, 0.88, litL);
+    lensCol = mix(lensCol, mix(vec3(0.0), vec3(1.0), litKL), rimL * mix(0.30, 0.66, litKL));
+    // 顶部柔和液滴高光（宽而软，像水珠反光；按压时略亮）
+    vec2 qL = lp / max(lr, 1.0);
+    float specDot = exp(-pow(length(qL - vec2(-0.34, -0.40)) / 0.34, 2.0));
+    lensCol += vec3(1.0) * specDot * (0.06 + 0.08 * u_press);
   }
+
+  // 透镜的柔和投影（液滴浮在玻璃上）：面板内部压暗 + 面板外部投影共用同一轮廓
+  float lensHalo = 0.0;
+  if (u_lensOn > 0.002 && u_lens.z > 1.0) {
+    vec2 hq = lq - vec2(0.0, 3.0 + 4.0 * u_press);
+    float dH = sdRoundBox(hq, lhs, lr) - 1.0;
+    lensHalo = exp(-max(dH, 0.0) / (4.5 + 3.0 * u_press)) * (1.0 - smoothstep(2.0, 13.0 + 8.0 * u_press, dH));
+  }
+  col *= 1.0 - clamp(lensHalo, 0.0, 1.0) * (0.22 + 0.06 * u_press);
 
   // ---------- 合成（预乘 alpha） ----------
   vec3 premul = col * aS;
@@ -193,20 +178,13 @@ void main() {
     outA = outA + aL * (1.0 - outA);
   }
 
-  // 投影：面板 + 透镜（透镜按下时抬得更高）
-  vec2 shP = frag - (sc + vec2(0.0, 6.0));
+  // 柔和投影：面板大而散（接近 CSS 0 12px 36px rgba(0,0,0,.10)），透镜按下抬得更高
+  vec2 shP = frag - (sc + vec2(0.0, 7.0));
   float dSh = sdRoundBox(shP, shs, sr);
-  float shadowA = 0.15 * exp(-max(dSh, 0.0) / 6.0) * (1.0 - smoothstep(16.0, 34.0, dSh));
-  if (u_lensOn > 0.002 && u_lens.z > 1.0) {
-    vec2 lc = u_lens.xy + u_lens.zw * 0.5;
-    vec2 lhs = u_lens.zw * 0.5;
-    float lOff = 6.0 + 4.0 * pressK;
-    float dLsh = sdRoundBox(frag - (lc + vec2(0.0, lOff)), lhs, min(lhs.x, lhs.y));
-    float lSh = (0.22 + 0.10 * pressK) * exp(-max(dLsh, 0.0) / (4.5 + 1.5 * pressK)) * (1.0 - smoothstep(11.0, 26.0 + 6.0 * pressK, dLsh)) * u_lensOn;
-    shadowA = max(shadowA, lSh);
-  }
+  float shadowA = 0.16 * exp(-max(dSh, 0.0) / 7.0) * (1.0 - smoothstep(3.0, 22.0, dSh));
+  shadowA = max(shadowA, clamp(lensHalo, 0.0, 1.0) * (0.24 + 0.10 * u_press));
   float shadowOut = shadowA * (1.0 - outA);
-  premul += vec3(0.20, 0.28, 0.40) * shadowOut;
+  premul += vec3(0.10, 0.15, 0.24) * shadowOut;
   outA += shadowOut;
   gl_FragColor = vec4(premul, outA);
 }
@@ -255,13 +233,17 @@ function SurfaceRenderer(opts) {
     ty: cy,
     on: this.lensEnabled ? 1 : 0,
   };
-  // 按压弹簧（透镜胀大）、液膜高光弹簧、面板光源方向
+  // 按压弹簧（透镜胀大 + 折射加深 + 投影抬高）、液膜高光弹簧、光源方向
   this.pressed = false;
   this.press = core.makeSpring(0);
   this.glow = core.makeSpring(0);
   this.light = { x: DEFAULT_LIGHT[0], y: DEFAULT_LIGHT[1] };
   this.lightTx = DEFAULT_LIGHT[0];
   this.lightTy = DEFAULT_LIGHT[1];
+  // 速度拉伸（水滴拖尾）：s 为拉伸量，dir 为方向
+  this.stretch = 0;
+  this.stretchX = 1;
+  this.stretchY = 0;
   this._init();
 }
 
@@ -304,6 +286,8 @@ SurfaceRenderer.prototype._init = function () {
       lensRefract: loc('u_lensRefract'),
       light: loc('u_light'),
       glow: loc('u_glow'),
+      press: loc('u_press'),
+      lensStretch: loc('u_lensStretch'),
     };
   } catch (e) {
     this.onError(e && e.message ? e.message : String(e));
@@ -379,7 +363,7 @@ SurfaceRenderer.prototype.placeLens = function (clientX, clientY) {
   this._kick();
 };
 
-/** 手指按下：透镜立即跳到手指位置并弹性胀大，光源转向手指 */
+/** 手指按下：透镜立即跳到手指位置并弹性胀大，光源转向手指，折射加深 */
 SurfaceRenderer.prototype.touchStart = function (clientX, clientY) {
   if (!this.lensEnabled || !this.ready) return;
   const p = this._clampTarget(clientX, clientY);
@@ -404,7 +388,7 @@ SurfaceRenderer.prototype.touchMove = function (clientX, clientY) {
   this._kick();
 };
 
-/** 手指抬起：透镜回弹到原尺寸，光源回到左上默认方向 */
+/** 手指抬起：透镜回弹到原尺寸，折射回落，光源回到左上默认方向 */
 SurfaceRenderer.prototype.touchEnd = function () {
   if (!this.lensEnabled || !this.ready) return;
   this.pressed = false;
@@ -424,14 +408,32 @@ SurfaceRenderer.prototype._kick = function () {
 
 SurfaceRenderer.prototype._tick = function () {
   if (!this.ready || this.destroyed) return;
-  const follow = { response: 0.22, damping: 0.85 };
-  const pressSpec = { response: 0.34, damping: 0.62 };
+  // 跟随略带回弹（液体惯性），按压胀大更弹
+  const follow = { response: 0.26, damping: 0.74 };
+  const pressSpec = { response: 0.36, damping: 0.58 };
   const glowSpec = { response: 0.26, damping: 0.88 };
   let moving = 0;
   moving |= core.stepSpring(this.lens.x, this.lens.tx, follow, 1 / 60, 1, 0.2);
   moving |= core.stepSpring(this.lens.y, this.lens.ty, follow, 1 / 60, 1, 0.2);
   moving |= core.stepSpring(this.press, this.pressed ? 1 : 0, pressSpec, 1 / 60, 1, 0.004);
   moving |= core.stepSpring(this.glow, this.lens.on ? 1 : 0, glowSpec, 1 / 60, 1, 0.004);
+  // 速度拉伸：快速拖动时液滴沿运动方向拉长，停下后收回
+  const vx = this.lens.x.v;
+  const vy = this.lens.y.v;
+  const speed = Math.sqrt(vx * vx + vy * vy);
+  const target = Math.min(0.22, speed * 0.00032);
+  if (speed > 6) {
+    const nx = vx / speed;
+    const ny = vy / speed;
+    this.stretchX += (nx - this.stretchX) * 0.3;
+    this.stretchY += (ny - this.stretchY) * 0.3;
+    const ln = Math.sqrt(this.stretchX * this.stretchX + this.stretchY * this.stretchY) || 1;
+    this.stretchX /= ln;
+    this.stretchY /= ln;
+  }
+  this.stretch += (target - this.stretch) * 0.35;
+  if (target > 0.002 || this.stretch > 0.004) moving = 1;
+  else this.stretch = 0;
   const ldx = this.lightTx - this.light.x;
   const ldy = this.lightTy - this.light.y;
   if (Math.abs(ldx) > 0.004 || Math.abs(ldy) > 0.004) {
@@ -452,10 +454,11 @@ SurfaceRenderer.prototype._draw = function () {
   const g = this.glassRect;
   const c = this.rect;
   const press = core.clamp(this.press.x, 0, 1.25);
-  const lsize = this.lensSize * (this.lens.on ? 1 + 0.09 * press : 0);
+  const pressK = core.clamp(this.press.x, 0, 1);
+  const lsize = this.lensSize * (this.lens.on ? 1 + 0.08 * press : 0);
   const lx = this.lens.x.x - lsize / 2;
   const ly = this.lens.y.x - lsize / 2;
-  const glowK = this.lens.on ? (0.2 + 0.8 * core.clamp(this.glow.x, 0, 1)) * (0.55 + 0.45 * core.clamp(press, 0, 1)) : 0;
+  const glowK = this.lens.on ? core.clamp(this.glow.x, 0, 1) * (0.35 + 0.65 * core.clamp(press, 0, 1)) : 0;
   // 光源方向单位化
   const llen = Math.sqrt(this.light.x * this.light.x + this.light.y * this.light.y) || 1;
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -467,14 +470,17 @@ SurfaceRenderer.prototype._draw = function () {
   gl.uniform4f(this.u.rect, g.left, g.top, g.width, g.height);
   gl.uniform1f(this.u.radius, this.radius);
   gl.uniform1f(this.u.blur, this.blur);
-  gl.uniform1f(this.u.refract, this.refraction);
+  // 按压时折射加深（liquid-glass-react 的 press-time lensing）
+  gl.uniform1f(this.u.refract, this.refraction * (1 + 0.55 * pressK));
   gl.uniform1f(this.u.tintAlpha, this.tintAlpha);
   gl.uniform4f(this.u.lens, lx, ly, lsize, lsize);
   gl.uniform1f(this.u.lensOn, this.lensEnabled && this.lens.on ? 1 : 0);
   gl.uniform1f(this.u.lensZoom, this.lensZoom);
-  gl.uniform1f(this.u.lensRefract, this.lensRefract);
+  gl.uniform1f(this.u.lensRefract, this.lensRefract * (1 + 0.5 * pressK));
   gl.uniform2f(this.u.light, this.light.x / llen, this.light.y / llen);
   gl.uniform3f(this.u.glow, this.lens.x.x, this.lens.y.x, glowK);
+  gl.uniform1f(this.u.press, pressK);
+  gl.uniform3f(this.u.lensStretch, this.stretchX, this.stretchY, this.stretch);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 };
 
