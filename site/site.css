@@ -239,8 +239,9 @@ img { max-width: 100%; }
   gap: 10px 20px;
 }
 .footer__brand { display: inline-flex; align-items: center; gap: 6px; }
-.footer__ic { width: 14px; height: 14px; color: var(--site-accent); }
-.footer__links { display: flex; flex-wrap: wrap; gap: 8px; }
+.footer__links { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.footer__links a { color: var(--site-muted); text-decoration: none; transition: color .15s ease; }
+.footer__links a:hover { color: var(--site-accent); }
 
 /* ---------------- 首页 ---------------- */
 .hero {
@@ -250,9 +251,8 @@ img { max-width: 100%; }
   padding: 26px 0 10px;
 }
 .hero__copy { flex: 1; min-width: 0; }
-.hero__copy .cell-tag.eyebrow { padding: 6px 12px; font-size: 12px; }
 .hero__title {
-  margin: 16px 0 0;
+  margin: 0;
   font-size: clamp(40px, 6vw, 64px);
   font-weight: 800;
   letter-spacing: -.04em;
@@ -535,7 +535,9 @@ img { max-width: 100%; }
 .start-card__code .cell-code-block { border-radius: 12px; }
 .start-card__code .cell-code-block__code { font-size: 11.5px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .start-card__code .cell-code-block__pre { overflow-x: visible; }
-.start-note { margin-top: 16px; }
+.start-links { margin: 14px 2px 0; font-size: 13px; line-height: 1.7; color: var(--site-text-2); }
+.start-links a { color: var(--site-accent); text-decoration: none; }
+.start-links a:hover { text-decoration: underline; }
 
 /* ---------------- 组件文档页 ---------------- */
 .comp-layout { display: block; }
@@ -588,8 +590,6 @@ img { max-width: 100%; }
 /* 演示卡片（c-card + c-segmented + c-code-block） */
 .demo-card {
   margin-bottom: 18px;
-  border-radius: 22px !important;
-  box-shadow: var(--site-shadow) !important;
   overflow: hidden;
 }
 .demo-head { padding: 16px 18px 0; }
@@ -969,7 +969,6 @@ html.cell-theme-dark .preview-frame.is-phone {
   align-items: center;
   gap: 8px 18px;
 }
-.demo-settings__hint { margin-left: auto; font-size: 12px; color: var(--site-muted); }
 
 /* ---------- 命令面板（c-search-bar + c-menu + c-tag） ---------- */
 .palette {
@@ -1141,5 +1140,4 @@ html.cell-theme-dark .preview-frame.is-phone.cell-theme-light[data-surface="medi
   .glass-phone { transform: scale(.92); transform-origin: top center; }
   .pager { flex-direction: column; }
   .pager__link { max-width: 100%; }
-  .demo-settings__hint { margin-left: 0; }
 }

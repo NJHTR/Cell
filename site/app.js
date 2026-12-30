@@ -153,12 +153,12 @@
     var el = document.getElementById('footer');
     if (!el) return;
     el.innerHTML = '<div class="footer__inner">' +
-      '<div class="footer__brand">' + H.ic('sparkle', 'footer__ic') + '<span>Cell UI · MIT License · 为微信小程序打造的 Liquid Glass 组件库</span></div>' +
-      '<div class="footer__links">' +
-        H.btn('GitHub', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"' }) +
-        H.btn('快速开始', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md', attrs: 'target="_blank" rel="noopener"' }) +
-        H.btn('更新日志', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/CHANGELOG.md', attrs: 'target="_blank" rel="noopener"' }) +
-      '</div></div>';
+      '<span class="footer__brand">Cell UI · MIT License · 为微信小程序打造的 Liquid Glass 组件库</span>' +
+      '<nav class="footer__links">' +
+        '<a href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub</a>' +
+        '<a href="https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md" target="_blank" rel="noopener">快速开始</a>' +
+        '<a href="https://github.com/NJHTR/Cell/blob/dev/CHANGELOG.md" target="_blank" rel="noopener">更新日志</a>' +
+      '</nav></div>';
   }
 
   /* ---------------- 首页（全部由 Cell UI 组件搭建） ---------------- */
@@ -170,7 +170,7 @@
       ['eye', '令牌化深浅双主题', 'scripts/tokens.mjs 单一数据源生成 119 个 CSS 变量；根节点加 class="cell-theme-dark" 即可整站切换。'],
       ['book', '40 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select / Segmented）、菜单、面包屑、代码块、表格、卡片、弹窗、抽屉、底部导航一应俱全。'],
       ['shield', '零运行时依赖', '纯原生 Component / WXML / WXSS（外加自研 WebGL 引擎），无第三方包；可直接复制 miniprogram_dist 到项目中使用。'],
-      ['settings', '吃自己的狗粮', '这个展示站本身就是用 Cell UI 组件搭建的：顶栏 Tabs、侧边栏 Menu、演示卡片 Card、选项 Segmented、源码 CodeBlock、搜索 SearchBar、提示 Alert。'],
+      ['settings', '吃自己的狗粮', '这个展示站就是用 Cell UI 自己搭建的：顶栏、侧边栏、演示卡片、源码块、搜索与命令面板都是组件。'],
     ];
     var startSteps = [
       { step: 'STEP 1', title: '获取组件', desc: '克隆仓库，把 <code>miniprogram_dist</code> 复制为项目里的 <code>components/cell</code>。', file: '终端', lang: 'Bash', code: 'git clone https://github.com/NJHTR/Cell.git\ncp -r Cell/miniprogram_dist 你的项目/components/cell' },
@@ -180,9 +180,8 @@
     var html = '<div class="main-inner">' +
       '<section class="hero">' +
         '<div class="hero__copy">' +
-          H.tag('WeChat Mini Program · Liquid Glass', { type: 'primary', effect: 'light', round: true, cls: 'eyebrow' }) +
           '<h1 class="hero__title">Cell UI</h1>' +
-          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>40 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码；连这个展示站本身也是用这些组件搭建的。</p>' +
+          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>40 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码。</p>' +
           '<div class="hero__actions">' +
             H.btn('浏览组件 →', { type: 'primary', size: 'large', round: true, href: '#/c/button' }) +
             H.btn('GitHub 源码 ↗', { size: 'large', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'btn-ghost' }) +
@@ -199,7 +198,7 @@
 
       '<section class="landing-section">' +
         '<div class="landing-section__head"><h2 class="landing-section__title">为什么是 Cell UI</h2>' +
-        '<p class="landing-section__desc">从令牌、组件到 WebGL 引擎全部自研；展示站的顶栏、侧边栏、演示卡片、命令面板与代码块也全部由 Cell UI 组件搭建。</p></div>' +
+        '<p class="landing-section__desc">从令牌、组件到 WebGL 引擎全部自研。</p></div>' +
         '<div class="feature-grid">' + featureList.map(function (f) {
           return '<div class="feature-card">' +
             '<div class="feature-card__icon">' + H.iconEl({ name: f[0], size: 20 }) + '</div>' +
@@ -232,10 +231,7 @@
             '<div class="start-card__desc">' + st.desc + '</div>' +
             '<div class="start-card__code">' + H.codeBlockEl({ title: st.file, lang: st.lang, code: st.code, copyable: false }) + '</div>');
         }).join('') + '</div>' +
-        '<div class="start-note">' + H.alertEl({
-          type: 'info',
-          inner: '<span>完整文档见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md" target="_blank" rel="noopener">docs/getting-started.md</a>，令牌清单见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/tokens.md" target="_blank" rel="noopener">docs/tokens.md</a>，液态玻璃引擎说明见 <a href="#/c/glass-guide">引擎指南</a>。展示站本身由 Cell UI 组件搭建：顶栏 Tabs、侧边栏 Menu、演示卡片 Card、选项 Segmented、源码 CodeBlock、搜索 SearchBar、提示 Alert。</span>',
-        }) + '</div>' +
+        '<p class="start-links">完整文档：<a href="https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md" target="_blank" rel="noopener">docs/getting-started.md</a> · 令牌清单：<a href="https://github.com/NJHTR/Cell/blob/dev/docs/tokens.md" target="_blank" rel="noopener">docs/tokens.md</a> · 引擎说明：<a href="#/c/glass-guide">液态玻璃引擎指南</a></p>' +
       '</section>' +
       '</div>';
     main.innerHTML = html;
@@ -452,7 +448,6 @@
             '<p class="comp-head__summary">' + esc(comp.summary || '') + '</p>' +
           '</div>' +
           '<div class="comp-head__meta">' +
-            H.tag(cat.name, { type: 'primary', effect: 'light', round: true }) +
             (comp.doc ? H.btn('完整文档 ↗', { size: 'small', round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/' + comp.doc, attrs: 'target="_blank" rel="noopener"' }) : '') +
           '</div>' +
         '</div>' +

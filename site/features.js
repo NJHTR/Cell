@@ -53,7 +53,6 @@
         '<div class="ctrl-group"><span class="ctrl-label">演示背景</span>' +
           H.segmentedEl({ options: [['plain', '纯色'], ['media', '图片']], value: settings.surface, size: 'small', attrs: 'data-demo-surface' }) +
         '</div>' +
-        '<div class="demo-settings__hint">切换外观与背景，检验玻璃在深浅主题与图片上的表现</div>' +
       '</div></div>';
     var bar = holder.firstElementChild;
     bar.addEventListener('click', function (e) {
