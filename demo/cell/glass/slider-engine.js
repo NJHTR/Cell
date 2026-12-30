@@ -94,17 +94,17 @@ void main() {
       float bezel = max(1.0, bh.y * 0.58);
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
       float s = t * t * (3.0 - 2.0 * t);
-      float zoom = 1.0 + 0.10 * lensOn;
+      float zoom = 1.0 + 0.08 * lensOn;
       vec2 zoomed = bc + bp / zoom;
-      vec2 off = -n * s * (4.0 * lensOn);
-      float disp = 0.05 * s * 4.0 * lensOn;
-      // 2×2 柔焦采样（半径 1.5px），让透镜里的轨道边界与湖面柔和过渡
-      vec3 R = (sceneAt(zoomed + off + n * disp + vec2(1.5, 1.5)) + sceneAt(zoomed + off + n * disp - vec2(1.5, 1.5))) * 0.5;
-      vec3 G = (sceneAt(zoomed + off + vec2(1.5, -1.5)) + sceneAt(zoomed + off - vec2(1.5, -1.5))) * 0.5;
-      vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-1.5, 1.5)) + sceneAt(zoomed + off - n * disp - vec2(-1.5, 1.5))) * 0.5;
+      vec2 off = -n * s * (3.5 * lensOn);
+      float disp = 0.05 * s * 3.5 * lensOn;
+      // 2×2 柔焦采样（半径 2px），让透镜里的轨道边界与湖面柔和过渡
+      vec3 R = (sceneAt(zoomed + off + n * disp + vec2(2.0, 2.0)) + sceneAt(zoomed + off + n * disp - vec2(2.0, 2.0))) * 0.5;
+      vec3 G = (sceneAt(zoomed + off + vec2(2.0, -2.0)) + sceneAt(zoomed + off - vec2(2.0, -2.0))) * 0.5;
+      vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-2.0, 2.0)) + sceneAt(zoomed + off - n * disp - vec2(-2.0, 2.0))) * 0.5;
       vec3 glass = vec3(R.r, G.g, B.b);
-      // 玻璃体：轻微冷白提亮 + 顶部弧形反光，暗场景下也像一颗通透的玻璃珠
-      glass = mix(glass, vec3(0.90, 0.95, 1.0), 0.20 * lensOn);
+      // 玻璃体：冷白提亮 + 顶部弧形反光，暗场景下也像一颗通透的玻璃珠
+      glass = mix(glass, vec3(0.90, 0.95, 1.0), 0.28 * lensOn);
       vec2 q = bp / bh.y;
       float dome = smoothstep(0.1, 0.95, -q.y) * (1.0 - smoothstep(0.0, 0.75, length(q - vec2(-0.22, -0.38))));
       glass += vec3(1.0) * dome * 0.16;

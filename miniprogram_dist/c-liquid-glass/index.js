@@ -132,6 +132,8 @@ Component({
       const p = this._point(e);
       if (p) this.renderer.touchMove(p.x, p.y);
     },
-    onTouchEnd() {},
+    onTouchEnd() {
+      if (this.renderer) this.renderer.touchEnd();
+    },
   },
 });

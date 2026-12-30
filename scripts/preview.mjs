@@ -867,7 +867,7 @@ window.__initGlass = function (bgSrc) {
     canvas: surfaceCanvas,
     rect: { left: sr.left, top: sr.top, width: sr.width, height: sr.height },
     pad: 18, windowWidth: 375, windowHeight: 812, pixelRatio: 2,
-    src: bgSrc, radius: 26, blur: 3, refraction: 30, tintAlpha: 0.03,
+    src: bgSrc, radius: 26, blur: 5, refraction: 34, tintAlpha: 0.03,
     lens: true, lensSize: 86, lensZoom: 1.14,
     onReady: function () { window.__surfaceReady = true; },
     onError: function (m) { window.__errors.push('surface: ' + m); }
@@ -903,7 +903,7 @@ window.__initGlass = function (bgSrc) {
     onReady: function () { window.__dockReady = true; },
     onError: function (m) { window.__errors.push('dock: ' + m); }
   });
-  if (window.__surface) window.__surface.touchStart(246, 284);
+  if (window.__surface) window.__surface.placeLens(246, 284);
 };
 window.__pressDock = function () {
   var d = window.__dock;

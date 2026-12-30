@@ -5,7 +5,7 @@
 
   define({
     id: 'liquid-glass', name: 'LiquidGlass', cn: '液态玻璃容器', cat: 'glass', doc: 'docs/glass.md',
-    summary: 'WebGL 液态玻璃面板：圆角矩形边缘真实折射与 RGB 色散、12 点背景模糊、淡染色、发丝高光边与投影；可开启可拖动的液态凸透镜（放大 + 折射下方内容）。',
+    summary: 'WebGL 液态玻璃面板：圆角矩形边缘真实折射与 RGB 色散、12 点背景模糊、淡染色、液态厚边（发丝高光 + 圆润倒角唇 + 背光侧反光）与投影；可开启可拖动的液滴透镜（按压胀大、光源跟随手指，放大并折射下方内容）。',
     demos: [
       {
         title: '实时 WebGL 液态玻璃（可拖动透镜）',
@@ -15,7 +15,7 @@
           return '<div class="glass-live-slot" data-glass-stage="full"></div>';
         },
         wxml: function () {
-          return '<!-- glass 页：全屏场景图（蓝调雪山湖泊）+ 组件 src 与背景图一致 -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-liquid-glass\n  src="/assets/bg-scene.jpg"\n  height="210px"\n  radius="{{26}}"\n  refraction="{{28}}"\n  tint-alpha="{{0.04}}"\n  lens="{{true}}"\n  lens-size="{{92}}"\n  bind:ready="onGlassReady"\n  bind:error="onGlassError"\n>\n  <view class="glass-card__inner">\n    <view class="glass-card__title">Liquid Glass</view>\n    <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方雪山、冷杉林与湖面波纹。</view>\n  </view>\n</c-liquid-glass>';
+          return '<!-- glass 页：全屏场景图（蓝调雪山湖泊）+ 组件 src 与背景图一致 -->\n<image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n\n<c-liquid-glass\n  src="/assets/bg-scene.jpg"\n  height="210px"\n  radius="{{26}}"\n  blur="{{5}}"\n  refraction="{{34}}"\n  tint-alpha="{{0.03}}"\n  lens="{{true}}"\n  lens-size="{{86}}"\n  lens-zoom="{{1.14}}"\n  bind:ready="onGlassReady"\n  bind:error="onGlassError"\n>\n  <view class="glass-card__inner">\n    <view class="glass-card__title">Liquid Glass</view>\n    <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方雪山、冷杉林与湖面波纹。</view>\n  </view>\n</c-liquid-glass>';
         },
         js: function () {
           return "Page({\n  onGlassReady() {\n    // WebGL 引擎就绪\n  },\n  onGlassError(e) {\n    // 初始化失败：组件已自动降级为 CSS 磨砂形态\n    console.warn(e.detail.message);\n  },\n});";
@@ -36,7 +36,7 @@
             '</div></div>';
         },
         wxml: function (s) {
-          return '<c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="' + s.radius + '" refraction="{{28}}" lens="{{true}}">\n  <view class="glass-card__inner">…</view>\n</c-liquid-glass>\n<!-- WebGL 不可用时自动渲染为 CSS 磨砂降级形态 -->';
+          return '<c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="' + s.radius + '" blur="{{5}}" refraction="{{34}}" tint-alpha="{{0.03}}" lens="{{true}}" lens-size="{{86}}" lens-zoom="{{1.14}}">\n  <view class="glass-card__inner">…</view>\n</c-liquid-glass>\n<!-- WebGL 不可用时自动渲染为 CSS 磨砂降级形态 -->';
         },
       },
     ],
@@ -85,7 +85,7 @@
     + '<h3>pages/glass/index.json</h3>'
     + '<pre><code>{ "navigationStyle": "custom", "disableScroll": true }</code></pre>'
     + '<h3>pages/glass/index.wxml</h3>'
-    + '<pre><code>&lt;view class="glass-page"&gt;\n  &lt;image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" /&gt;\n\n  &lt;c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="{{26}}" refraction="{{28}}" tint-alpha="{{0.04}}" lens="{{true}}" lens-size="{{92}}"&gt;\n    &lt;view class="glass-card__inner"&gt;…&lt;/view&gt;\n  &lt;/c-liquid-glass&gt;\n\n  &lt;c-slider\n    src="/assets/bg-scene.jpg"\n    value="{{brightness}}"\n    min="0" max="100" step="5"\n    bind:input="onInput"\n    bind:change="onChange"\n  /&gt;\n\n  &lt;c-tab-bar\n    src="/assets/bg-scene.jpg"\n    items="{{items}}"\n    value="{{active}}"\n    bind:change="onTabChange"\n  /&gt;\n&lt;/view&gt;</code></pre>'
+    + '<pre><code>&lt;view class="glass-page"&gt;\n  &lt;image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" /&gt;\n\n  &lt;c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="{{26}}" blur="{{5}}" refraction="{{34}}" tint-alpha="{{0.03}}" lens="{{true}}" lens-size="{{86}}" lens-zoom="{{1.14}}"&gt;\n    &lt;view class="glass-card__inner"&gt;…&lt;/view&gt;\n  &lt;/c-liquid-glass&gt;\n\n  &lt;c-slider\n    src="/assets/bg-scene.jpg"\n    value="{{brightness}}"\n    min="0" max="100" step="5"\n    bind:input="onInput"\n    bind:change="onChange"\n  /&gt;\n\n  &lt;c-tab-bar\n    src="/assets/bg-scene.jpg"\n    items="{{items}}"\n    value="{{active}}"\n    bind:change="onTabChange"\n  /&gt;\n&lt;/view&gt;</code></pre>'
     + '<h3>pages/glass/index.wxss</h3>'
     + '<pre><code>.glass-bg {\n  position: fixed;\n  left: 0;\n  top: 0;\n  width: 100vw;\n  height: 100vh;\n  z-index: 0;\n}</code></pre>'
     + '<h2>性能与兼容</h2>'

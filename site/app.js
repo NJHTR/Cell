@@ -742,7 +742,7 @@
       rect: surfaceRect,
       pad: 18,
       windowWidth: W, windowHeight: H, pixelRatio: pr,
-      src: bgSrc, radius: 26, blur: 3, refraction: 30, tintAlpha: 0.03,
+      src: bgSrc, radius: 26, blur: 5, refraction: 34, tintAlpha: 0.03,
       lens: true, lensSize: 86, lensZoom: 1.14,
       onReady: function () {
         phone.hint.textContent = '液态玻璃已就绪 · 拖动玻璃上的凸透镜试试折射';
@@ -817,7 +817,7 @@
     bindPointer(phone.surface,
       function (e) { var p = toPhone(e); surface.touchStart(p.x, p.y); },
       function (e) { var p = toPhone(e); surface.touchMove(p.x, p.y); },
-      null);
+      function () { surface.touchEnd(); });
     bindPointer(phone.slider,
       function (e) { slider.touchStart(toCanvas(phone.slider, e)); },
       function (e) { slider.touchMove(toCanvas(phone.slider, e)); },
@@ -828,7 +828,7 @@
       function () { dock.touchEnd(); });
 
     // 初始透镜位置
-    surface.touchStart(234, 170);
+    surface.placeLens(238, 182);
 
     if (errors.length) {
       phone.hint.textContent = 'WebGL 初始化失败：' + errors[0];

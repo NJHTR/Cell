@@ -102,10 +102,10 @@ function snowCap(px, py, spread, drop, shade) {
     const jag = (i % 2 === 0 ? -1 : 1) * drop * 0.14;
     pts.push([x, py + drop * Math.pow(t, 0.75) + jag]);
   }
-  let s = poly(pts, '#eef5fc', 0.94);
+  let s = poly(pts, '#f8fbff', 0.98);
   if (shade) {
     const sh = [[px, py], [px - spread * 0.72, py + drop], [px - spread * 0.30, py + drop * 0.7], [px - spread * 0.12, py + drop * 0.35]];
-    s += poly(sh, '#8ea9c6', 0.55);
+    s += poly(sh, '#6f8fb4', 0.62);
   }
   return s;
 }
@@ -128,6 +128,19 @@ for (let i = 0; i < 16; i++) {
   parts.push(`<circle cx="${n(rr(10, W - 10))}" cy="${n(rr(16, 380))}" r="${n(rr(1.3, 2.1))}" fill="#ffffff" opacity="${n(rr(0.7, 0.96))}"/>`);
 }
 
+/* 2.5 月亮（卡片上部偏左内侧：玻璃后的清晰高光目标，避开边缘折射带） */
+parts.push(ellipse(352, 430, 120, 120, 'url(#gMoon)', 1));
+parts.push(`<circle cx="352" cy="430" r="21" fill="#f7faff" opacity="0.97"/>`);
+parts.push(ellipse(345, 423, 6.5, 4.5, '#cfdcec', 0.55));
+parts.push(ellipse(360, 437, 4.2, 3.0, '#d3dfee', 0.5));
+parts.push(ellipse(347, 439, 3.2, 2.4, '#d3dfee', 0.45));
+
+/* 2.6 几条确定性的高对比云带（压过卡片上缘两角与月亮附近） */
+parts.push(ellipse(140, 312, 150, 11, '#a9c2de', 0.34, ' filter="url(#fBlur4)"'));
+parts.push(ellipse(146, 321, 96, 4, '#e9c3a6', 0.34, ' filter="url(#fBlur4)"'));
+parts.push(ellipse(664, 368, 96, 9, '#c9b5bd', 0.28, ' filter="url(#fBlur4)"'));
+parts.push(ellipse(80, 288, 80, 6, '#bcd0e6', 0.26, ' filter="url(#fBlur4)"'));
+
 /* 3. 云层：高空冷色薄云 → 近地平线暖色霞光 */
 const clouds = [];
 for (let i = 0; i < 22; i++) {
@@ -148,13 +161,13 @@ parts.push(ellipse(520, 618, 105, 56, '#fff3dd', 0.85, ' filter="url(#fBlur10)"'
 parts.push(ellipse(520, 616, 38, 22, '#fffdf6', 0.95, ' filter="url(#fBlur4)"'));
 
 /* 5. 远山（淡紫蓝 + 雪帽） */
-const FAR = [[-20, 566], [70, 508], [150, 452], [235, 512], [320, 470], [395, 528], [470, 440], [555, 498], [640, 420], [700, 470], [760, 455]];
+const FAR = [[-20, 560], [60, 460], [140, 505], [228, 512], [320, 466], [395, 528], [468, 436], [555, 496], [640, 424], [706, 462], [760, 448]];
 parts.push(`<path d="${ridgePath(FAR, 660)}" fill="url(#gFar)"/>`);
-parts.push(snowCap(150, 452, 78, 42, true));
-parts.push(snowCap(320, 470, 62, 34, true));
-parts.push(snowCap(470, 440, 88, 46, true));
-parts.push(snowCap(640, 420, 86, 44, true));
-parts.push(snowCap(70, 508, 46, 24, false));
+parts.push(snowCap(60, 460, 72, 40, true));
+parts.push(snowCap(320, 466, 62, 34, true));
+parts.push(snowCap(468, 436, 88, 46, true));
+parts.push(snowCap(640, 424, 86, 44, true));
+parts.push(snowCap(706, 462, 44, 24, false));
 
 /* 6. 中景雪山（石板蓝 + 受光面 + 雪线） */
 const MID = [[-20, 604], [60, 562], [130, 500], [205, 550], [280, 522], [360, 568], [432, 530], [520, 562], [600, 492], [680, 542], [760, 512]];
@@ -182,9 +195,9 @@ parts.push(`<path d="${ridgePath(NEAR, 705)}" fill="url(#gNear)"/>`);
 
 /* 8. 山腰雾带 */
 const mist = [];
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 14; i++) {
   const warm = rnd() > 0.35;
-  mist.push(ellipse(rr(-80, W + 80), rr(610, 670), rr(110, 260), rr(8, 18), warm ? '#ffe6cf' : '#cfe0ee', rr(0.14, 0.3), ' filter="url(#fBlur10)"'));
+  mist.push(ellipse(rr(-80, W + 80), rr(608, 676), rr(120, 280), rr(9, 20), warm ? '#ffe6cf' : '#d3e4f2', rr(0.18, 0.36), ' filter="url(#fBlur10)"'));
 }
 parts.push(`<g>${mist.join('')}</g>`);
 
@@ -323,15 +336,21 @@ const defs = `
     <stop offset="0.62" stop-color="#f2a982" stop-opacity="0.22"/>
     <stop offset="1" stop-color="#f2a982" stop-opacity="0"/>
   </radialGradient>
+  <radialGradient id="gMoon" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#eaf3ff" stop-opacity="0.62"/>
+    <stop offset="0.32" stop-color="#bcd4ef" stop-opacity="0.30"/>
+    <stop offset="0.7" stop-color="#8fb0d6" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#8fb0d6" stop-opacity="0"/>
+  </radialGradient>
   <linearGradient id="gFar" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#6b88ab"/>
-    <stop offset="0.55" stop-color="#8aa1be"/>
-    <stop offset="1" stop-color="#b8b4c0"/>
+    <stop offset="0" stop-color="#5f7da3"/>
+    <stop offset="0.55" stop-color="#7f98b8"/>
+    <stop offset="1" stop-color="#b0aebd"/>
   </linearGradient>
   <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#2a4a70"/>
-    <stop offset="0.6" stop-color="#3b6087"/>
-    <stop offset="1" stop-color="#537594"/>
+    <stop offset="0" stop-color="#234268"/>
+    <stop offset="0.6" stop-color="#335a82"/>
+    <stop offset="1" stop-color="#4c7091"/>
   </linearGradient>
   <linearGradient id="gNear" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#1c3a52"/>
