@@ -144,6 +144,8 @@ Page({
 
 ## c-input 输入框
 
+玻璃输入框：半透明玻璃底 + 18px 模糊 + 顶部高光 + 内阴影，聚焦时品牌色描边 + 3px 柔光环；默认高 46px / 圆角 14px，`large` 为 54px / 圆角 16px。
+
 ### 基础用法
 
 ```xml
@@ -191,10 +193,12 @@ Page({
 
 ## c-switch 开关
 
+iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS 绿（`--cell-switch-on`）；滑块为白色玻璃胶囊，按压时横向拉长。
+
 ```xml
 <c-switch checked="{{notify}}" bind:change="onNotifyChange" />
 <c-switch checked="{{true}}" size="small" />
-<c-switch checked="{{true}}" active-color="#1E9E72" />
+<c-switch checked="{{true}}" active-color="#0A84FF" />
 <c-switch checked="{{true}}" disabled />
 ```
 
@@ -202,8 +206,8 @@ Page({
 |---|---|---|---|
 | `checked` | `Boolean` | `false` | 是否开启（受控） |
 | `disabled` | `Boolean` | `false` | 禁用 |
-| `size` | `String` | `'default'` | `default`（48×28）\| `small`（40×24） |
-| `activeColor` | `String` | `''` | 开启态自定义底色 |
+| `size` | `String` | `'default'` | `default`（56×32）\| `small`（44×26） |
+| `activeColor` | `String` | `''` | 开启态自定义底色（默认 `--cell-switch-on`，iOS 绿 `#34C759`） |
 
 | 事件名 | 回调参数 | 说明 |
 |---|---|---|
@@ -213,11 +217,25 @@ Page({
 
 ## c-slider 滑块
 
+液态玻璃滑块（参考 iOS 26 Liquid Glass Slider）：细玻璃轨道 + 蓝色渐变填充 + 白色玻璃胶囊滑块；**按住 / 拖动时滑块膨胀为透明透镜形态**。
+
+- **CSS 玻璃模式（默认）**：不需要背景图，开箱即用（玻璃底 + `backdrop-filter` 近似）。
+- **WebGL 液态玻璃模式**：传入与页面全屏背景一致的 `src` 后，轨道真实折射背景，滑块按住时升起为凸透镜，放大并弯折射下方的轨道与天空（详见[液态玻璃 · c-slider](../glass.md#c-slider-液态玻璃滑块)）。
+
+### 基础用法
+
 ```xml
+<!-- CSS 玻璃滑块 -->
 <c-slider value="{{radius}}" min="0" max="100" step="5" bind:input="onInput" bind:change="onChange" />
-<c-slider value="{{score}}" min="0" max="10" step="1" active-color="#1E9E72" />
+<c-slider value="{{score}}" min="0" max="10" step="1" active-color="#34C759" />
+<c-slider value="{{volume}}" show-value bind:change="onVolumeChange" />
 <c-slider value="60" disabled show-value />
+
+<!-- WebGL 液态玻璃滑块（页面需要有全屏背景图，且 disableScroll） -->
+<c-slider src="/assets/bg-sky.jpg" value="{{brightness}}" min="0" max="100" step="5" bind:change="onBrightnessChange" />
 ```
+
+![WebGL 液态玻璃滑块](../images/preview-glass-slider.png)
 
 ### 属性
 
@@ -229,7 +247,10 @@ Page({
 | `step` | `Number` | `1` | 步长（按步长吸附） |
 | `disabled` | `Boolean` | `false` | 禁用 |
 | `showValue` | `Boolean` | `false` | 右侧显示当前数值 |
-| `activeColor` | `String` | `''` | 自定义激活色（填充条 + 圆点描边） |
+| `activeColor` | `String` | `''` | 自定义强调色（填充 / 描边；WebGL 模式传十六进制如 `#34C759`） |
+| `src` | `String` | `''` | 背景图地址：传入后切换为 **WebGL 液态玻璃滑块**（与页面全屏背景图一致） |
+| `fallback` | `Boolean` | `false` | 强制使用 CSS 玻璃滑块 |
+| `theme` | `String` | `'light'` | WebGL 着色主题：`light` \| `dark` |
 
 ### 事件
 
@@ -237,8 +258,20 @@ Page({
 |---|---|---|
 | `input` | `{ value }` | 拖动 / 点击过程中值变化 |
 | `change` | `{ value }` | 松手时触发 |
+| `ready` | — | WebGL 首帧绘制完成（仅 WebGL 模式） |
+| `error` | `{ message }` | WebGL 失败（已自动降级为 CSS 玻璃滑块） |
 
-支持点击轨道直接跳转，拖动时按 `step` 吸附并限制在 `[min, max]`。
+### 交互
+
+- 按在滑块附近（±24px）抓起：相对手指拖动，不跳变。
+- 点轨道任意位置：滑块直接定位到点击处。
+- 拖动时按 `step` 吸附并限制在 `[min, max]`；禁用时不可交互（降低透明度）。
+- WebGL 模式下点轨道同样会弹簧滑向目标值，按下滑块时生长为 46×34 的透镜胶囊。
+
+### 样式要点
+
+- 轨道 8px 胶囊：半透明白（`--cell-slider-track`）+ 1px 高光边 + 内阴影 + 10px 模糊；填充为 `--cell-slider-fill-a/b` 渐变。
+- 滑块 28px：`--cell-slider-thumb-a/b` 白渐变 + 顶部内高光 + 柔和投影；按住时 46×34、透明玻璃渐变（`--cell-slider-lens-a/b`）+ 强高光 + 8px 模糊。
 
 ---
 

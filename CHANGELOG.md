@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-30
+
+视觉升级为 iOS 26 Liquid Glass 语言（参考 Apple HIG 与开源复刻项目的滑块 / 卡片 / 弹窗 / 按钮形态）。
+
+### 新增 / 重做
+
+- **`c-slider` 重做为液态玻璃滑块**：
+  - CSS 玻璃版（默认）：8px 玻璃轨道 + 蓝色渐变填充 + 28px 白色玻璃胶囊滑块，按住 / 拖动时膨胀为 46×34 透明透镜形态；按在滑块 ±24px 内抓起相对拖动（不跳变），点轨道直接定位。
+  - **WebGL 版**（传 `src`）：新增 `glass/slider-engine.js`（`SliderRenderer`），轨道真实折射背景，滑块按住时升起为凸透镜放大并弯折轨道与背景，松手落回白色胶囊；新增 `src` / `fallback` / `theme` 属性与 `ready` / `error` 事件。
+- **`c-card` 重做为 Apple 风格玻璃卡片**：默认 `glass="regular"` 磨砂玻璃；新增 `clear`（清透，压在图片上）/ `control`（较厚玻璃，小面板）/ `none`（扁平）；圆角 24px、标题 17px。
+- **`c-button` 重做**：全部胶囊化，高度 52 / 44 / 36；`default` / `ghost` 为玻璃材质，`primary` / `danger` 为渐变实心；新增 `circle` 圆形图标按钮；按压轻微缩小。
+- **`c-dialog` 重做为 iOS 26 玻璃 Alert**：玻璃面板 + 发丝分隔线的文字按钮（确定加粗）。
+- **`c-switch`** 调整为 iOS 比例（56×32 / 44×26），开启色 iOS 绿 `--cell-switch-on`，按压时滑块横向拉长。
+- **`c-input`** 玻璃输入框（46px、圆角 14、聚焦品牌柔光环）；**`c-tabs` pill** 玻璃分段控件；**`c-popup`** 玻璃 Sheet + 抓取条；**`c-action-sheet`** 玻璃卡片 + 独立取消胶囊；**`c-toast`** 玻璃 HUD；**`c-cell-group`** 玻璃分组卡片；**`c-nav-bar`** 玻璃导航 + 40px 圆形玻璃按钮；**`c-tag`** 默认胶囊；**`c-avatar`** 默认蓝渐变玻璃球；**`c-progress`** 默认线宽 8 + 玻璃轨道。
+
+### 设计令牌
+
+- 新增玻璃材质令牌 `--cell-glass-*`（regular / clear / control）、`--cell-btn-glass-*`、`--cell-btn-fill-*`、`--cell-slider-*`、`--cell-switch-on`、`--cell-input-border` 等。
+- 尺寸调整：`--cell-card-radius` / `--cell-sheet-radius` 24px、`--cell-btn-h*-` 36 / 44 / 52px、`--cell-input-h` 46px、`--cell-switch-w/h` 56×32、`--cell-dialog-radius` / `--cell-popup-radius` 28px。
+
+### 示例与文档
+
+- 示例小程序改为 Apple 风格彩色光晕壁纸；数据展示页新增项目进度 / 清透 / 工具条 / 扁平四种卡片示例与丰富内容；液态玻璃页新增 WebGL 玻璃滑块演示。
+- 截图全部重生成并新增 `preview-glass-slider.png`；`scripts/preview.mjs` 同步运行 `SliderRenderer` 验证并截图。
+- 文档同步更新：`docs/tokens.md`、各分类组件文档、`docs/glass.md`（新增 c-slider WebGL 章节）。
+
 ## [0.2.0] - 2026-12-30
 
 按组件库方式重构：拆分为 28 个原子组件 + WebGL 真实液态玻璃引擎。

@@ -40,17 +40,24 @@
           <c-button type="primary" size="small">小按钮</c-button>
         </view>
         <view class="row">
-          <c-button type="primary" round icon="check">胶囊圆角</c-button>
+          <c-button type="primary" icon="check">带图标</c-button>
           <c-button type="primary" plain>朴素主要</c-button>
           <c-button plain>朴素次要</c-button>
           <c-button type="danger" plain>朴素危险</c-button>
+        </view>
+        <view class="row">
+          <c-button type="primary" circle icon="plus" aria-label="新增" bind:click="onBtnTap" />
+          <c-button circle icon="search" aria-label="搜索" bind:click="onBtnTap" />
+          <c-button circle icon="bell" aria-label="通知" bind:click="onBtnTap" />
+          <c-button type="danger" circle icon="trash" aria-label="删除" bind:click="onBtnTap" />
+          <c-button type="ghost" circle icon="share" aria-label="分享" bind:click="onBtnTap" />
         </view>
         <view class="row">
           <c-button disabled>禁用</c-button>
           <c-button type="primary" loading>加载中</c-button>
           <c-button type="primary" loading="{{loadingBtn}}" data-name="异步提交" bind:click="onLoadingTap">{{loadingBtn ? '提交中…' : '点我加载'}}</c-button>
         </view>
-        <c-button type="primary" block round icon="plus">占满整行</c-button>
+        <c-button type="primary" block icon="plus">占满整行</c-button>
       </view>
     </view>
 

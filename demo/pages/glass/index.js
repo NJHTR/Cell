@@ -6,6 +6,7 @@ Page({
     statusBarHeight: 20,
     topPad: 110,
     active: 'home',
+    brightness: 60,
     hint: '正在初始化 WebGL…',
     items: [
       { key: 'home', label: '首页', icon: 'home' },
@@ -58,6 +59,15 @@ Page({
       active: e.detail.key,
       hint: '当前标签：' + (item.label || e.detail.key) + ' · 按住 Dock 再拖一次试试',
     });
+  },
+
+  onBrightnessInput(e) {
+    this.setData({ brightness: e.detail.value });
+    this.setData({ hint: '按住滑块拖动：它会升起为透明透镜，折射下方的轨道与天空' });
+  },
+
+  onBrightnessChange(e) {
+    this.setData({ brightness: e.detail.value });
   },
 
   onBack() {

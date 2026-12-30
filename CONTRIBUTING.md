@@ -22,7 +22,8 @@ docs(glass): 补充透镜参数说明
 ## 原则
 
 - 保持原子化：组件只做一件事，业务组合放在 demo 或业务项目中。
-- 默认扁平、克制用色；真正的液态玻璃只由 `glass/` 引擎渲染（`c-liquid-glass` / `c-tab-bar`），其余 CSS 玻璃只是近似材质。
+- 视觉语言遵循 iOS 26 Liquid Glass：默认材质为玻璃（`--cell-glass-*` 令牌）、胶囊按钮、大圆角同心（卡片 24 / 弹窗 28）、克制的投影与高光；参考 Apple HIG 与公开的 Liquid Glass 复刻项目（滑块按压升起透镜、卡片 regular/clear/control、弹窗发丝线文字按钮等）。
+- 真正的折射玻璃只由 `glass/` 引擎渲染（`c-liquid-glass` / `c-tab-bar` / `c-slider` 的 `src` 模式），其余组件的玻璃是 CSS 材质 + `backdrop-filter`。
 - 所有颜色 / 尺寸走 `--cell-*` 令牌，并写浅色兜底值。
 - 不引入第三方运行时依赖，保证拷贝 `miniprogram_dist` 即可使用。
 - 不提交 `demo/project.private.config.json`、`node_modules/` 等本地文件。

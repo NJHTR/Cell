@@ -9,10 +9,11 @@
 | 数据展示 | [data.md](./data.md) | `c-card` `c-tag` `c-badge` `c-avatar` `c-progress` |
 | 反馈组件 | [feedback.md](./feedback.md) | `c-dialog` `c-popup` `c-action-sheet` `c-toast` `c-loading` |
 | 导航组件 | [navigation.md](./navigation.md) | `c-nav-bar` `c-tabs` `c-tab-bar` |
-| 液态玻璃（WebGL） | [../glass.md](../glass.md) | `c-liquid-glass` + `glass/*.js` 引擎 |
+| 液态玻璃（WebGL） | [../glass.md](../glass.md) | `c-liquid-glass` · `c-tab-bar`（WebGL 模式）· `c-slider`（`src` 模式）· `glass/*.js` 引擎 |
 
 通用约定：
 
+- 视觉语言为 iOS 26 Liquid Glass：默认材质是玻璃（`--cell-glass-*`），按钮为胶囊，卡片圆角 24px、弹窗圆角 28px。
 - 所有组件支持 `custom-class` 外部类，用于从外部覆盖根节点样式。
 - 组件不写外部 `margin`（自带定位的 `c-nav-bar` / `c-dialog` / `c-popup` / `c-action-sheet` / `c-toast` / `c-tab-bar` 除外）。
 - 所有颜色 / 尺寸来自 `--cell-*` 令牌，可在 `app.wxss` 覆盖，详见[设计令牌](../tokens.md)。

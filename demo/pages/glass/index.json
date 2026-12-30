@@ -4,6 +4,7 @@
   "usingComponents": {
     "c-tab-bar": "../../cell/c-tab-bar/index",
     "c-liquid-glass": "../../cell/c-liquid-glass/index",
+    "c-slider": "../../cell/c-slider/index",
     "c-icon": "../../cell/c-icon/index",
     "c-tag": "../../cell/c-tag/index"
   }

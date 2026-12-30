@@ -1,10 +1,12 @@
 <view wx:if="{{show}}" class="cell-dialog custom-class" style="z-index:{{zIndex}}" catchtouchmove="noop">
   <view class="cell-dialog__mask" bindtap="onMaskTap"></view>
   <view class="cell-dialog__panel" aria-role="dialog" aria-label="{{title}}">
-    <view wx:if="{{title}}" class="cell-dialog__title">{{title}}</view>
-    <view class="cell-dialog__body">
-      <slot></slot>
-      <text wx:if="{{content}}" class="cell-dialog__text">{{content}}</text>
+    <view class="cell-dialog__content">
+      <view wx:if="{{title}}" class="cell-dialog__title">{{title}}</view>
+      <view class="cell-dialog__body">
+        <slot></slot>
+        <text wx:if="{{content}}" class="cell-dialog__text">{{content}}</text>
+      </view>
     </view>
     <view class="cell-dialog__footer">
       <view wx:if="{{showCancel}}" class="cell-dialog__btn cell-dialog__btn--cancel" hover-class="cell-pressed" aria-role="button" bindtap="onCancel">{{cancelText}}</view>

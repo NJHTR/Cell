@@ -1,4 +1,4 @@
-/* c-tag · 标签
+/* c-tag · 标签（胶囊）
    light：软底 + 语义色文字；dark：语义色实底 + 白字；plain：透明底 + 1px 语义色边框。 */
 
 @import "../base.wxss";
@@ -14,11 +14,11 @@
   gap: 4px;
   box-sizing: border-box;
   height: 24px;
-  padding: 0 8px;
-  border-radius: var(--cell-radius-sm, 8px);
+  padding: 0 10px;
+  border-radius: 999px;
   border: 1px solid transparent;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
@@ -26,14 +26,12 @@
 
 .cell-tag--small {
   height: 20px;
-  padding: 0 6px;
-  border-radius: 6px;
+  padding: 0 8px;
   font-size: 11px;
 }
 
 .cell-tag.is-round {
   border-radius: 999px;
-  padding: 0 10px;
 }
 
 .cell-tag__text {

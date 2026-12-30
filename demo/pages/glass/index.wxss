@@ -86,3 +86,28 @@
   line-height: 1.6;
   color: rgba(15, 30, 51, .74);
 }
+
+.glass-slider {
+  position: relative;
+  z-index: 2;
+  margin: 16px 20px 0;
+}
+
+.glass-slider__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding: 0 2px;
+}
+
+.glass-slider__label {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0F1E33;
+}
+
+.glass-slider__sub {
+  font-size: 11.5px;
+  color: rgba(15, 30, 51, .64);
+}

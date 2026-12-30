@@ -178,11 +178,13 @@ npm run build && npm run check
 ### 1. 调整现有组件参数
 
 - `c-liquid-glass`：`blur`（模糊）、`refraction`（折射强度）、`tintAlpha`（乳白）、`lensSize`、`lensZoom` 由组件直接映射为 uniform，无需改代码。
+- `c-slider`（WebGL 模式）：`active-color` 会解析为十六进制 RGB 传入 `u_accent`；尺寸常量在 `glass/slider-engine.js` 顶部（`PAD_X` / `TRACK_H` / `THUMB_REST` / `THUMB_ACTIVE_W` / `THUMB_ACTIVE_H`），透镜放大 / 折射系数在 `FRAG` 的 `zoom`、`off` 两行。
 - `c-tab-bar`：
   - 折射强度：`glass/dock-engine.js` 的 `_draw()` 中 `this.u.strength` 的 `4.8` 系数；
   - 主题着色：`dock-engine.js` 的 `THEMES.light` / `THEMES.dark`（`uiIdle` / `uiActive` / `frostTint` / `milk` / `flatTint` / `flatMix`）；
   - 运动曲线：`MOTION`（`settle` / `follow` / `size` / `lift` / `hang` / `near` 等）与 `_weigh()` 中按尺寸取值的 `hold` / `release` 弹簧；
   - 图标放大倍率：Shader 中 `zoom = 1.0 + 0.22 * u_lift`、`u_strength` 里的 `1 + 0.10 * lift`。
+- 常规组件的玻璃外观（卡片 / 按钮 / 输入框 / 弹窗 / 导航等）不走着色器，改 `--cell-glass-*`、`--cell-btn-*`、`--cell-slider-*` 等令牌即可统一调整厚度与颜色。
 
 ### 2. 给 Dock 增加内置图标
 

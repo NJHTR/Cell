@@ -8,7 +8,7 @@ Component({
     /** 百分比 0-100 */
     percentage: { type: Number, value: 0 },
     /** 线宽（px） */
-    strokeWidth: { type: Number, value: 6 },
+    strokeWidth: { type: Number, value: 8 },
     /** 自定义颜色（覆盖 status 颜色） */
     color: { type: String, value: '' },
     /** 右侧显示百分比文字 */

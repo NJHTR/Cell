@@ -38,7 +38,7 @@ for (const c of compDirs) {
     if (!existsSync(join(DIST, c, f))) fail(`缺少文件：${c}/${f}`);
   }
 }
-for (const f of ['tokens.wxss', 'base.wxss', 'glass/core.js', 'glass/icons.js', 'glass/dock-engine.js', 'glass/surface-engine.js']) {
+for (const f of ['tokens.wxss', 'base.wxss', 'glass/core.js', 'glass/icons.js', 'glass/dock-engine.js', 'glass/surface-engine.js', 'glass/slider-engine.js']) {
   if (!existsSync(join(DIST, f))) fail(`缺少文件：miniprogram_dist/${f}`);
 }
 

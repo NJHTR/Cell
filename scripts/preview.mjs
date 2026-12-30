@@ -4,12 +4,12 @@
  * 1) 常规组件页：抽取 miniprogram_dist 里真实的 WXSS，配一份等价 HTML 结构，
  *    用 Playwright 以 375 宽 @2x 截图 → docs/images/preview-*.png
  * 2) 液态玻璃页：在浏览器里直接运行 miniprogram_dist/glass/*.js 的 WebGL 引擎
- *    （注入 wx.createOffscreenCanvas 等最小适配层），真实渲染 Dock 与液态玻璃容器并截图。
+ *    （注入 wx.createOffscreenCanvas 等最小适配层），真实渲染 Dock / 液态玻璃容器 / 玻璃滑块并截图。
  *
- * 用法：node scripts/preview.mjs
+ * 用法：node scripts/preview.mjs [all|pages|glass]
  * 依赖：playwright（或设置环境变量 PLAYWRIGHT_PATH 指向 playwright/index.mjs；本机有 Chrome/Edge 亦可）
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -56,7 +56,7 @@ css += '\n/* demo app */\n' + stripImports(readFileSync(resolve(ROOT, 'demo/app.
 for (const p of ['index', 'basic', 'form', 'data', 'feedback', 'navigation']) {
   css += `\n/* demo ${p} */\n` + readFileSync(resolve(ROOT, 'demo/pages', p, 'index.wxss'), 'utf8');
 }
-// 浏览器不识别 rpx：按 375 设计稿 1rpx = 0.5px 换算，保证预览与小程序一致
+// 浏览器不识别 rpx：按 375 设计稿 1rpx = 0.5px 换算
 css = css.replace(/([\d.]+)rpx/g, (m, n) => parseFloat(n) / 2 + 'px');
 
 const previewCss = `
@@ -66,7 +66,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC"
 input { border: 0; outline: 0; background: transparent; padding: 0; font-family: inherit; }
 input::placeholder { color: var(--cell-ink-2, #93a1b2); }
 img { display: block; }
-.phone { position: relative; width: 375px; height: 812px; overflow: hidden; background: #EEF5FE; transform: translateZ(0); }
+.phone { position: relative; width: 375px; height: 812px; overflow: hidden; background: #E8EFFA; transform: translateZ(0); }
 .phone--tall { height: auto; min-height: 812px; }
 .phone .page { min-height: 812px; }
 .mock-status { position: absolute; top: 0; left: 0; right: 0; height: 44px; z-index: 60; display: flex; align-items: center; justify-content: space-between; padding: 10px 28px 0; color: #10151C; pointer-events: none; }
@@ -110,13 +110,13 @@ const iconHtml = (name, size = 20, color = '') =>
   `<div class="cell-ic cell-ic--${name}" style="width:${size}px;height:${size}px;${color ? 'color:' + color + ';' : ''}"></div>`;
 
 const btn = (text, o = {}) => {
-  const cls = `cell-btn cell-btn--${o.type || 'default'} cell-btn--${o.size || 'default'} ${o.round ? 'is-round' : ''} ${o.plain ? 'is-plain' : ''} ${o.block ? 'is-block' : ''} ${o.disabled ? 'is-disabled' : ''}`;
+  const cls = `cell-btn cell-btn--${o.type || 'default'} cell-btn--${o.size || 'default'} ${o.plain ? 'is-plain' : ''} ${o.block ? 'is-block' : ''} ${o.circle ? 'is-circle' : ''} ${o.disabled ? 'is-disabled' : ''}`;
   const lead = o.loading
     ? '<div class="cell-btn__spinner"></div>'
     : o.icon
       ? `<div class="cell-ic cell-ic--${o.icon} cell-btn__icon"></div>`
       : '';
-  return `<div class="${cls}">${lead}<div class="cell-btn__text">${esc(text)}</div></div>`;
+  return `<div class="${cls}">${lead}${o.circle ? '' : `<div class="cell-btn__text">${esc(text)}</div>`}</div>`;
 };
 
 const cell = (o) => {
@@ -143,7 +143,7 @@ const cellGroup = (title, inner) => `
   <div class="cell-cell-group__body">${inner}</div>
 </div>`;
 
-const group = (title, inner) => `<div class="section"><div class="section__title">${esc(title)}</div>${inner}</div>`;
+const group = (title, inner, desc) => `<div class="section"><div class="section__title">${esc(title)}</div>${desc ? `<div class="section__desc">${esc(desc)}</div>` : ''}${inner}</div>`;
 
 const tag = (type, effect, text, o = {}) =>
   `<div class="cell-tag cell-tag--${type} cell-tag--${effect} cell-tag--${o.size || 'default'} ${o.round ? 'is-round' : ''}"><span class="cell-tag__text">${esc(text)}</span>${o.closable ? '<div class="cell-ic cell-ic--close cell-tag__close"></div>' : ''}</div>`;
@@ -159,10 +159,10 @@ const switchHtml = (o = {}) =>
   `<div class="cell-switch ${o.size === 'small' ? 'cell-switch--small' : ''} ${o.on ? 'is-on' : ''} ${o.disabled ? 'is-disabled' : ''}" style="${o.on && o.color ? 'background:' + o.color + ';' : ''}"><div class="cell-switch__knob"></div></div>`;
 
 const sliderHtml = (percent, value, o = {}) => `
-<div class="cell-slider ${o.disabled ? 'is-disabled' : ''}">
+<div class="cell-slider ${o.disabled ? 'is-disabled' : ''} ${o.dragging ? 'is-dragging' : ''}">
   <div class="cell-slider__wrap">
-    <div class="cell-slider__track"><div class="cell-slider__fill" style="width:${percent}%;${o.color ? 'background:' + o.color : ''}"></div></div>
-    <div class="cell-slider__thumb" style="left:${percent}%;${o.color ? 'border-color:' + o.color : ''}"></div>
+    <div class="cell-slider__track"><div class="cell-slider__fill" style="width:${percent}%;${o.color ? 'background:' + o.color + ';' : ''}"></div></div>
+    <div class="cell-slider__thumb" style="left:${percent}%;${o.color ? 'border-color:' + o.color + ';' : ''}"></div>
   </div>
   ${o.showValue ? `<span class="cell-slider__value">${value}</span>` : ''}
 </div>`;
@@ -173,11 +173,17 @@ const checkboxHtml = (label, checked, disabled) =>
 const radioHtml = (label, checked, disabled) =>
   `<div class="cell-radio ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}"><div class="cell-radio__box">${checked ? '<div class="cell-radio__dot"></div>' : ''}</div><div class="cell-radio__label">${esc(label)}</div></div>`;
 
+const cardHtml = (o, inner) => `
+<div class="cell-card cell-card--${o.glass || 'regular'}" ${o.radius ? `style="border-radius:${o.radius}px"` : ''}>
+  ${o.title || o.extra ? `<div class="cell-card__header"><span class="cell-card__title">${esc(o.title || '')}</span><div class="cell-card__extra"><span>${esc(o.extra || '')}</span></div></div>` : ''}
+  <div class="cell-card__body">${inner}</div>
+</div>`;
+
 const tabsHtml = (type, list, activeIndex, scrollable) => `
 <div class="cell-tabs cell-tabs--${type} ${scrollable ? 'is-scrollable' : ''}">
   <div class="cell-tabs__scroll">
     <div class="cell-tabs__inner">
-      <div class="cell-tabs__indicator" style=""></div>
+      <div class="cell-tabs__indicator"></div>
       ${list
         .map(
           (t, i) =>
@@ -207,41 +213,73 @@ const cssTabBar = (items, activeIndex) => `
 </div>`;
 
 /* ---------------- 各页面 HTML ---------------- */
+function pageShell(nav, body, tall) {
+  return `<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8" /><style>${previewCss}\n${css}</style></head>
+<body>
+<div class="phone ${tall ? 'phone--tall' : ''}">
+  ${statusBar()}
+  <div class="page">
+    ${nav}
+    ${body}
+  </div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('.cell-tabs').forEach(function (tabs) {
+    var inner = tabs.querySelector('.cell-tabs__inner');
+    var active = tabs.querySelector('.cell-tabs__item.is-active');
+    var ind = tabs.querySelector('.cell-tabs__indicator');
+    if (!inner || !active || !ind) return;
+    var ir = inner.getBoundingClientRect();
+    var ar = active.getBoundingClientRect();
+    var x = ar.left - ir.left;
+    if (tabs.classList.contains('cell-tabs--pill')) {
+      ind.style.width = ar.width + 'px';
+      ind.style.height = '32px';
+      ind.style.transform = 'translateX(' + x + 'px)';
+      ind.style.opacity = '1';
+    } else {
+      var w = Math.max(16, Math.min(28, ar.width * 0.42));
+      ind.style.width = w + 'px';
+      ind.style.transform = 'translateX(' + (x + (ar.width - w) / 2) + 'px)';
+      ind.style.opacity = '1';
+    }
+  });
+})();
+</script>
+</body></html>`;
+}
+
 function homePage() {
   const groups = [
-    ['基础组件', [['Icon 图标', 'star', '45 个单线内置图标 + 图片图标'], ['Button 按钮', 'check-circle', '4 种类型 · 3 种尺寸 · 加载态'], ['Cell 单元格', 'grid', '单元格 / 单元格组 / 分割线']]],
-    ['表单组件', [['Form 表单', 'doc', '校验规则 · 错误提示 · 统一提交'], ['Input 输入框 · Switch 开关', 'edit', '受控输入 / 清空 / 密码 / 开关'], ['Slider 滑块 · Checkbox · Radio', 'settings', '拖动滑块 / 复选 / 单选']]],
-    ['数据展示', [['Card 卡片', 'book', '标题 / 附加操作 / 三种阴影 / 玻璃材质'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '头像 / 四种状态进度']]],
+    ['基础组件', [['Icon 图标', 'star', '45 个单线内置图标 + 图片图标'], ['Button 按钮', 'check-circle', '玻璃按钮 · 4 种类型 · 3 种尺寸 · 圆形图标'], ['Cell 单元格', 'grid', '单元格 / 单元格组 / 分割线']]],
+    ['表单组件', [['Form 表单', 'doc', '校验规则 · 错误提示 · 统一提交'], ['Input 输入框 · Switch 开关', 'edit', '玻璃输入框 / iOS 开关'], ['Slider 滑块 · Checkbox · Radio', 'settings', '液态玻璃滑块 / 复选 / 单选']]],
+    ['数据展示', [['Card 卡片', 'book', '磨砂 / 清透 / control / 扁平四种玻璃材质'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '渐变头像 / 玻璃轨道进度']]],
   ];
   const body = `
   <div class="page-body">
     <div class="hero">
       <div class="hero__title">Cell UI</div>
-      <div class="hero__sub">微信小程序 · 液态玻璃 × 磨砂玻璃组件库</div>
+      <div class="hero__sub">微信小程序 · 液态玻璃组件库</div>
       <div class="hero__tags">${tag('primary', 'light', '28 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
     </div>
     <div class="demo-box row row--between mt-16">
       <div><div class="switch-title">深色主题</div><div class="muted mt-4">所有组件通过令牌自动切换</div></div>
       ${switchHtml({ on: false })}
     </div>
-    <div class="mt-16">${btn('体验 WebGL 液态玻璃', { type: 'primary', round: true, block: true, icon: 'sparkle' })}</div>
+    <div class="mt-16">${btn('体验 WebGL 液态玻璃', { type: 'primary', block: true, icon: 'sparkle' })}</div>
     ${groups
       .map(
         ([title, items]) =>
           cellGroup(
             title,
-            items
-              .map((it, i) => cell({ title: it[0], label: it[2], icon: it[1], arrow: true, border: i !== items.length - 1 }))
-              .join('')
+            items.map((it, i) => cell({ title: it[0], label: it[2], icon: it[1], arrow: true, border: i !== items.length - 1 })).join('')
           )
       )
       .join('')}
   </div>`;
-  return pageShell(null, homeNav(), body, true);
-}
-
-function homeNav() {
-  return `
+  const nav = `
 <div class="cell-nav-bar is-fixed has-border" style="z-index:100;padding-top:44px">
   <div class="cell-nav-bar__inner" style="height:44px">
     <div class="cell-nav-bar__left"></div>
@@ -251,10 +289,11 @@ function homeNav() {
   <div class="cell-nav-bar__border"></div>
 </div>
 <div style="height:88px"></div>`;
+  return pageShell(nav, body, true);
 }
 
 function basicPage() {
-  const icons = ['home', 'chat', 'doc', 'book', 'user', 'bell', 'star', 'heart', 'grid', 'search', 'settings', 'check', 'plus', 'minus', 'mail', 'cal', 'clock', 'shield', 'alert', 'cam', 'location', 'phone', 'image', 'download', 'upload', 'share', 'edit', 'trash', 'lock', 'more', 'filter', 'coin', 'eye', 'eye-off', 'info', 'check-circle', 'close', 'menu', 'back', 'chev', 'caret', 'arrow-right', 'arrow-up', 'arrow-down', 'sparkle'].filter((n) => n !== 'coin');
+  const icons = ['home', 'chat', 'doc', 'book', 'user', 'bell', 'star', 'heart', 'grid', 'search', 'settings', 'check', 'plus', 'minus', 'mail', 'cal', 'clock', 'shield', 'alert', 'cam', 'location', 'phone', 'image', 'download', 'upload', 'share', 'edit', 'trash', 'lock', 'more', 'filter', 'refresh', 'eye', 'eye-off', 'info', 'check-circle', 'close', 'menu', 'back', 'chev', 'caret', 'arrow-right', 'arrow-up', 'arrow-down', 'sparkle'];
   const body = `
   <div class="page-body">
     ${group(
@@ -262,17 +301,20 @@ function basicPage() {
       `<div class="demo-box">
         <div class="icon-grid">${icons.map((n) => `<div class="icon-cell"><div class="cell-ic cell-ic--${n}" style="width:22px;height:22px"></div></div>`).join('')}</div>
         <div class="row mt-12">${iconHtml('heart', 20, '#FF6B5E')}${iconHtml('star', 26, '#D98600')}${iconHtml('sparkle', 30, '#1F7AEC')}${iconHtml('search', 22, '#1E9E72')}${iconHtml('bell', 24, '#8FC6FF')}${iconHtml('refresh', 24)}</div>
-      </div>`
+      </div>`,
+      '45 个内置单线图标（name），支持 size / color / spin / 图片 src'
     )}
     ${group(
       'Button 按钮',
       `<div class="demo-box col">
         <div class="row">${btn('主要按钮', { type: 'primary' })}${btn('次要按钮')}${btn('文字按钮', { type: 'ghost' })}${btn('危险按钮', { type: 'danger' })}</div>
         <div class="row">${btn('大按钮', { type: 'primary', size: 'large' })}${btn('默认', { type: 'primary' })}${btn('小按钮', { type: 'primary', size: 'small' })}</div>
-        <div class="row">${btn('胶囊圆角', { type: 'primary', round: true, icon: 'check' })}${btn('朴素主要', { type: 'primary', plain: true })}${btn('朴素次要', { plain: true })}${btn('朴素危险', { type: 'danger', plain: true })}</div>
+        <div class="row">${btn('带图标', { type: 'primary', icon: 'check' })}${btn('朴素主要', { type: 'primary', plain: true })}${btn('朴素次要', { plain: true })}${btn('朴素危险', { type: 'danger', plain: true })}</div>
+        <div class="row">${btn('', { type: 'primary', circle: true, icon: 'plus' })}${btn('', { circle: true, icon: 'search' })}${btn('', { circle: true, icon: 'bell' })}${btn('', { type: 'danger', circle: true, icon: 'trash' })}${btn('', { type: 'ghost', circle: true, icon: 'share' })}</div>
         <div class="row">${btn('禁用', { disabled: true })}${btn('加载中', { type: 'primary', loading: true })}</div>
-        ${btn('占满整行', { type: 'primary', round: true, block: true, icon: 'plus' })}
-      </div>`
+        ${btn('占满整行', { type: 'primary', block: true, icon: 'plus' })}
+      </div>`,
+      'type: primary / default / ghost / danger · size: large / default / small · circle 圆形图标按钮'
     )}
     ${group(
       'Divider 分割线',
@@ -300,7 +342,7 @@ function basicPage() {
         )}</div>`
     )}
   </div>`;
-  return pageShell('基础组件', navBar('基础组件'), body, true);
+  return pageShell(navBar('基础组件'), body, true);
 }
 
 function formPage() {
@@ -322,8 +364,9 @@ function formPage() {
         </div>
         ${formItem('邮箱', false, inputHtml({ placeholder: '选填', clearable: true }))}
         ${formItem('密码', true, inputHtml({ type: 'password', placeholder: '至少 6 位' }))}
-        <div class="row mt-12">${btn('提交校验', { type: 'primary', round: true })}${btn('清除校验', { round: true })}</div>
-      </div>`
+        <div class="row mt-12">${btn('提交校验', { type: 'primary' })}${btn('清除校验')}</div>
+      </div>`,
+      'model + rules 统一校验；错误提示显示在字段下方'
     )}
     ${group(
       'Input 输入框',
@@ -340,7 +383,7 @@ function formPage() {
       `<div class="demo-box col">
         <div class="row row--between"><span class="muted">消息通知</span>${switchHtml({ on: true })}</div>
         <div class="row row--between"><span class="muted">小尺寸</span>${switchHtml({ on: true, size: 'small' })}</div>
-        <div class="row row--between"><span class="muted">自定义颜色</span>${switchHtml({ on: true, color: '#1E9E72' })}</div>
+        <div class="row row--between"><span class="muted">自定义颜色</span>${switchHtml({ on: true, color: '#0A84FF' })}</div>
         <div class="row row--between"><span class="muted">禁用</span>${switchHtml({ on: true, disabled: true })}</div>
       </div>`
     )}
@@ -350,10 +393,13 @@ function formPage() {
         <div class="row row--between"><span class="muted">步长 5（拖动后松手触发 change）</span><span class="value">40</span></div>
         ${sliderHtml(40, 40)}
         <div class="row row--between mt-8"><span class="muted">0-10 · 自定义颜色</span><span class="value">6</span></div>
-        ${sliderHtml(60, 6, { color: '#1E9E72' })}
+        ${sliderHtml(60, 6, { color: '#34C759' })}
+        <div class="row row--between mt-8"><span class="muted">按住 / 拖动时（透镜形态）</span><span class="value">55</span></div>
+        ${sliderHtml(55, 55, { dragging: true })}
         <div class="row row--between mt-8"><span class="muted">禁用</span></div>
         ${sliderHtml(60, 60, { disabled: true, showValue: true })}
-      </div>`
+      </div>`,
+      '玻璃轨道 + 白色玻璃胶囊滑块；按住 / 拖动时滑块膨胀为透镜形态'
     )}
     ${group(
       'Checkbox 复选框 / Radio 单选框',
@@ -364,15 +410,10 @@ function formPage() {
       </div>`
     )}
   </div>`;
-  return pageShell('表单组件', navBar('表单组件'), body, true);
+  return pageShell(navBar('表单组件'), body, true);
 }
 
 function dataPage() {
-  const card = (title, extra, text, cls = '') => `
-  <div class="cell-card ${cls}">
-    <div class="cell-card__header"><span class="cell-card__title">${esc(title)}</span><div class="cell-card__extra"><span>${esc(extra || '')}</span></div></div>
-    <div class="cell-card__body"><div class="card-text">${esc(text)}</div></div>
-  </div>`;
   const badge = (val, iconName, dot, color) => `
   <div class="cell-badge">
     <div class="badge-box"><div class="cell-ic cell-ic--${iconName}" style="width:24px;height:24px"></div></div>
@@ -380,22 +421,48 @@ function dataPage() {
   </div>`;
   const progress = (p, status, color, noText, stroke) => `
   <div class="cell-progress">
-    <div class="cell-progress__track" style="height:${stroke || 6}px;border-radius:${stroke || 6}px"><div class="cell-progress__inner cell-progress__inner--${status || 'normal'}" style="width:${p}%;${color ? 'background:' + color + ';' : ''}"></div></div>
+    <div class="cell-progress__track" style="height:${stroke || 8}px;border-radius:${stroke || 8}px"><div class="cell-progress__inner cell-progress__inner--${status || 'normal'}" style="width:${p}%;${color ? 'background:' + color + ';' : ''}"></div></div>
     ${noText ? '' : `<span class="cell-progress__text">${p}%</span>`}
   </div>`;
-  const avatar = (inner, size, style) => `<div class="cell-avatar" style="width:${size}px;height:${size}px;border-radius:50%;${style || ''}">${inner}</div>`;
+  const avatar = (inner, size, style) => `<div class="cell-avatar" style="width:${size}px;height:${size}px;border-radius:${style && style.includes('square') ? '10px' : '50%'};${style && !style.includes('square') ? style : ''}">${inner}</div>`;
+
+  const statCard = cardHtml(
+    { glass: 'regular', title: '项目进度', extra: '查看全部' },
+    `<div class="stat-row">
+      <div class="stat-icon"><div class="cell-ic cell-ic--home" style="width:24px;height:24px;color:#fff"></div></div>
+      <div class="stat-main">
+        <div class="stat-name">滨江壹号院</div>
+        <div class="stat-sub">主体结构 · 第 86 天</div>
+      </div>
+      <div class="stat-val">78<span class="stat-unit">%</span></div>
+    </div>
+    <div class="mt-12">${progress(78, 'normal', '', true)}</div>
+    <div class="stat-metrics">
+      <div class="stat-metric"><span class="stat-metric__num">2</span><span class="stat-metric__label">待验收</span></div>
+      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--amber">1</span><span class="stat-metric__label">待整改</span></div>
+      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--green">12</span><span class="stat-metric__label">已完成</span></div>
+    </div>`
+  );
+  const photoCard = `<div class="photo-wrap" style="background-image:url('${BG_SRC}')">${cardHtml(
+    { glass: 'clear', radius: 24, title: 'Liquid Glass', extra: '现在播放' },
+    `<div class="photo-desc">清透玻璃（clear）几乎不改动背景画面，适合压在照片上的少量白色文字。</div>
+     <div class="photo-tags">${tag('primary', 'dark', 'WebGL 真折射', { size: 'small' })}${tag('info', 'dark', 'iOS 26 风格', { size: 'small' })}</div>`
+  )}</div>`;
+  const toolCard = cardHtml(
+    { glass: 'control', title: '工具条', extra: 'control' },
+    `<div class="toolbar">${['search', 'bell', 'share', 'star', 'more'].map((n) => `<div class="tool-btn"><div class="cell-ic cell-ic--${n}" style="width:20px;height:20px"></div></div>`).join('')}</div>`
+  );
+  const flatCard = cardHtml(
+    { glass: 'none', title: '扁平卡片', extra: 'glass=none' },
+    '<div class="card-text">白底 + 1px 细线，无模糊无投影，适合信息密度高的列表场景。</div>'
+  );
+
   const body = `
   <div class="page-body">
     ${group(
       'Card 卡片',
-      `<div class="col">
-        ${card('默认卡片', '查看全部', '圆角 16px、白底、1px 细线、默认带柔和阴影（shadow="always"）。', 'cell-card--always has-border')}
-        ${card('无阴影卡片', '', 'shadow="never" · 只有 1px 细线，适合嵌套在其它卡片内。', 'has-border')}
-        <div class="glass-bg">
-          ${card('磨砂玻璃卡片', '', 'glass="frost" · CSS 近似磨砂（WebGL 真折射请用 c-liquid-glass）。', 'cell-card--frost')}
-          <div class="mt-12">${card('液态玻璃卡片', '', 'glass="liquid" · 渐变 + 内高光 + 双层描边。', 'cell-card--liquid')}</div>
-        </div>
-      </div>`
+      `<div class="col">${statCard}${photoCard}${toolCard}${flatCard}</div>`,
+      '默认 regular 磨砂玻璃卡片；clear 压在图片上；control 小面板；none 扁平卡片'
     )}
     ${group(
       'Tag 标签',
@@ -403,21 +470,21 @@ function dataPage() {
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'light', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'dark', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'plain', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
-        <div class="row">${tag('primary', 'light', '胶囊圆角', { round: true })}${tag('success', 'light', '小尺寸', { size: 'small' })}${tag('primary', 'light', '待验收', { closable: true })}${tag('success', 'light', '已归档', { closable: true })}${tag('warning', 'light', '整改中', { closable: true })}</div>
+        <div class="row">${tag('success', 'light', '小尺寸', { size: 'small' })}${tag('primary', 'light', '待验收', { closable: true })}${tag('success', 'light', '已归档', { closable: true })}${tag('warning', 'light', '整改中', { closable: true })}</div>
       </div>`
     )}
     ${group(
       'Badge 徽标',
-      `<div class="demo-box row badge-row">${badge('3', 'bell')}${badge('99+', 'chat')}${badge('8', 'mail')}${badge('', 'star', true)}${badge('0', 'heart')}${badge('VIP', 'shield', false, '#1E9E72')}</div>`
+      `<div class="demo-box row badge-row">${badge('3', 'bell')}${badge('99+', 'chat')}${badge('8', 'mail')}${badge('', 'star', true)}${badge('0', 'heart')}${badge('VIP', 'shield', false, '#34C759')}</div>`
     )}
     ${group(
       'Avatar 头像',
       `<div class="demo-box row">
-        ${avatar('<span class="cell-avatar__text" style="font-size:13px">周</span>', 32)}
-        ${avatar('<span class="cell-avatar__text" style="font-size:18px">周建国</span>', 44, 'background:#1F7AEC;color:#fff')}
-        ${avatar('<div class="cell-ic cell-ic--user cell-avatar__icon" style="width:24px;height:24px"></div>', 48)}
-        ${avatar('<span class="cell-avatar__text" style="font-size:17px">A</span>', 40, 'border-radius:10px !important')}
-        ${avatar('<div class="cell-ic cell-ic--user cell-avatar__icon" style="width:20px;height:20px"></div>', 40, 'background:#1E9E72;color:#fff;border-radius:10px !important')}
+        ${avatar('<span class="cell-avatar__text" style="font-size:15px">周</span>', 36)}
+        ${avatar('<span class="cell-avatar__text" style="font-size:20px">周</span>', 48)}
+        ${avatar('<div class="cell-ic cell-ic--user cell-avatar__icon" style="width:22px;height:22px"></div>', 44)}
+        ${avatar('<span class="cell-avatar__text" style="font-size:17px">A</span>', 40, 'square')}
+        ${avatar('<div class="cell-ic cell-ic--star cell-avatar__icon" style="width:20px;height:20px"></div>', 40, 'background:#FF9F0A;box-shadow:none')}
       </div>`
     )}
     ${group(
@@ -432,21 +499,23 @@ function dataPage() {
       </div>`
     )}
   </div>`;
-  return pageShell('数据展示', navBar('数据展示'), body, true);
+  return pageShell(navBar('数据展示'), body, true);
 }
 
 function feedbackPage(dialogOpen) {
   const body = `
   <div class="page-body">
-    ${group('Dialog 弹窗', `<div class="demo-box row">${btn('基础弹窗', { type: 'primary', round: true })}${btn('自定义内容', { round: true })}</div>`)}
+    ${group('Dialog 弹窗', `<div class="demo-box row">${btn('基础弹窗', { type: 'primary' })}${btn('自定义内容')}</div>`, 'iOS 26 玻璃 Alert：面板为玻璃材质，底部文字按钮由发丝线分隔')}
     ${group(
       'Popup 弹出层',
-      `<div class="demo-box row">${['底部', '居中', '顶部', '左侧', '右侧'].map((t) => btn(t, { size: 'small', round: true })).join('')}</div>`
+      `<div class="demo-box row">${['底部', '居中', '顶部', '左侧', '右侧'].map((t) => btn(t, { size: 'small' })).join('')}</div>`,
+      'position: bottom（默认）/ center / top / left / right'
     )}
-    ${group('ActionSheet 动作面板', `<div class="demo-box row">${btn('选择操作方式', { round: true })}</div>`)}
+    ${group('ActionSheet 动作面板', `<div class="demo-box row">${btn('选择操作方式')}</div>`)}
     ${group(
       'Toast 轻提示',
-      `<div class="demo-box row">${['文本', '成功', '失败', '警告', '加载中'].map((t) => btn(t, { size: 'small', round: true })).join('')}</div>`
+      `<div class="demo-box row">${['文本', '成功', '失败', '警告', '加载中'].map((t) => btn(t, { size: 'small' })).join('')}</div>`,
+      '页面放一个 <c-toast id="toast" />，调用 this.selectComponent(\'#toast\').success(...)'
     )}
     ${group(
       'Loading 加载',
@@ -465,8 +534,10 @@ function feedbackPage(dialogOpen) {
   <div class="cell-dialog" style="z-index:1000">
     <div class="cell-dialog__mask"></div>
     <div class="cell-dialog__panel">
-      <div class="cell-dialog__title">删除这条记录？</div>
-      <div class="cell-dialog__body"><span class="cell-dialog__text">删除后无法恢复，请确认是否继续。</span></div>
+      <div class="cell-dialog__content">
+        <div class="cell-dialog__title">删除这条记录？</div>
+        <div class="cell-dialog__body"><span class="cell-dialog__text">删除后无法恢复，请确认是否继续。</span></div>
+      </div>
       <div class="cell-dialog__footer">
         <div class="cell-dialog__btn cell-dialog__btn--cancel">取消</div>
         <div class="cell-dialog__btn cell-dialog__btn--confirm">删除</div>
@@ -474,12 +545,12 @@ function feedbackPage(dialogOpen) {
     </div>
   </div>`
     : '';
-  return pageShell('反馈组件', navBar('反馈组件'), body + dialog, !!dialogOpen ? true : true, dialogOpen);
+  return pageShell(navBar('反馈组件'), body + dialog, true);
 }
 
 function navigationPage() {
   const inlineNav = (title, left, border = true) => `
-  <div class="demo-box demo-nav${border ? '' : ''}">
+  <div class="demo-box demo-nav">
     <div class="cell-nav-bar ${border ? 'has-border' : ''}">
       <div class="cell-nav-bar__inner" style="height:44px">
         <div class="cell-nav-bar__left">${left !== 'none' ? `<div class="cell-nav-bar__btn"><div class="cell-ic ${left === 'menu' ? 'cell-ic--menu' : 'cell-ic--back'} cell-nav-bar__icon"></div></div>` : ''}</div>
@@ -494,56 +565,17 @@ function navigationPage() {
   const longTabs = tabsHtml('line', ['本周', '本月', '本季', '本年', '近 7 天', '近 30 天'].map((l) => ({ label: l })), 0, true);
   const body = `
   <div class="page-body">
-    ${group('NavBar 顶部导航', inlineNav('内联导航 · 左侧菜单', 'menu') + `<div class="mt-12">${inlineNav('无左侧按钮', 'none')}</div><div class="mt-12">${inlineNav('右侧插槽', 'back', false)}</div>`)}
-    ${group('Tabs 标签页', `<div class="demo-box">${lineTabs}<div class="muted mt-12">line 类型 · 当前：全部</div></div><div class="demo-box mt-12">${pillTabs}<div class="muted mt-12">pill 类型（支持角标）· 当前：todo</div></div><div class="demo-box mt-12">${longTabs}<div class="muted mt-12">scrollable · 当前：本周</div></div>`)}
+    ${group('NavBar 顶部导航', inlineNav('内联导航 · 左侧菜单', 'menu') + `<div class="mt-12">${inlineNav('无左侧按钮', 'none')}</div><div class="mt-12">${inlineNav('右侧插槽', 'back', false)}</div>`, '页面顶部这一条就是默认形态（fixed + 自动状态栏 + 返回）。下面是内联变体：')}
+    ${group('Tabs 标签页', `<div class="demo-box">${lineTabs}<div class="muted mt-12">line 类型 · 当前：全部</div></div><div class="demo-box mt-12">${pillTabs}<div class="muted mt-12">pill 类型（玻璃分段控件，支持角标）· 当前：todo</div></div><div class="demo-box mt-12">${longTabs}<div class="muted mt-12">scrollable · 当前：本周</div></div>`)}
     ${group(
       'TabBar 底部标签栏',
       `<div class="tabbar-demo">${cssTabBar([{ icon: 'home', label: '首页' }, { icon: 'chat', label: '消息', badge: 3 }, { icon: 'doc', label: '记录' }, { icon: 'book', label: '资料' }, { icon: 'user', label: '我' }], 0)}</div>
       <div class="muted mt-8">CSS 降级版（未传 src 时自动使用）</div>
-      <div class="mt-12">${btn('查看 WebGL 液态玻璃 Dock', { type: 'primary', round: true, block: true, icon: 'sparkle' })}</div>`
+      <div class="mt-12">${btn('查看 WebGL 液态玻璃 Dock', { type: 'primary', block: true, icon: 'sparkle' })}</div>`,
+      'WebGL 液态玻璃 Dock：按下选中项升起为液态透镜、拖动跟手、松手回弹；没传 src 时自动使用 CSS 磨砂降级版。'
     )}
   </div>`;
-  return pageShell('导航组件', navBar('导航组件'), body, true);
-}
-
-function pageShell(title, nav, body, tall, centerDialog) {
-  // 为内联 tabs 指示器计算位置（浏览器里直接量一下更简单，这里用脚本在加载后测量）
-  return `<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8" /><style>${previewCss}\n${css}</style></head>
-<body>
-<div class="phone ${tall ? 'phone--tall' : ''}">
-  ${statusBar()}
-  <div class="page">
-    ${nav}
-    ${body}
-  </div>
-</div>
-<script>
-(function () {
-  // 与组件 JS 相同的测量逻辑：定位 Tabs 指示器与 Slider 无需处理（已内联）
-  document.querySelectorAll('.cell-tabs').forEach(function (tabs) {
-    var inner = tabs.querySelector('.cell-tabs__inner');
-    var active = tabs.querySelector('.cell-tabs__item.is-active');
-    var ind = tabs.querySelector('.cell-tabs__indicator');
-    if (!inner || !active || !ind) return;
-    var ir = inner.getBoundingClientRect();
-    var ar = active.getBoundingClientRect();
-    var x = ar.left - ir.left;
-    if (tabs.classList.contains('cell-tabs--pill')) {
-      ind.style.width = ar.width + 'px';
-      ind.style.height = '32px';
-      ind.style.transform = 'translateX(' + x + 'px)';
-      ind.style.opacity = '1';
-    } else {
-      var w = Math.max(16, Math.min(28, ar.width * 0.42));
-      ind.style.width = w + 'px';
-      ind.style.transform = 'translateX(' + (x + (ar.width - w) / 2) + 'px)';
-      ind.style.opacity = '1';
-    }
-  });
-})();
-</script>
-</body></html>`;
+  return pageShell(navBar('导航组件'), body, true);
 }
 
 /* ---------------- WebGL 液态玻璃页（在浏览器里运行真实引擎） ---------------- */
@@ -553,6 +585,7 @@ function bundleGlassEngine() {
     icons: resolve(DIST, 'glass/icons.js'),
     'dock-engine': resolve(DIST, 'glass/dock-engine.js'),
     'surface-engine': resolve(DIST, 'glass/surface-engine.js'),
+    'slider-engine': resolve(DIST, 'glass/slider-engine.js'),
   };
   const parts = [];
   for (const [id, file] of Object.entries(files)) {
@@ -575,13 +608,14 @@ function bundleGlassEngine() {
   window.__glass = {
     core: require('core'),
     DockRenderer: require('dock-engine').DockRenderer,
-    SurfaceRenderer: require('surface-engine').SurfaceRenderer
+    SurfaceRenderer: require('surface-engine').SurfaceRenderer,
+    SliderRenderer: require('slider-engine').SliderRenderer
   };
 })();`;
 }
 
 function glassHarnessHtml() {
-  const pageCss = stripImports(readFileSync(resolve(ROOT, 'demo/pages/glass/index.wxss'), 'utf8'));
+  const pageCss = stripImports(readFileSync(resolve(ROOT, 'demo/pages/glass/index.wxss'), 'utf8')).replace(/([\d.]+)rpx/g, (m, n) => parseFloat(n) / 2 + 'px');
   return `<!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8" /><style>${previewCss}\n${css}\n${pageCss}
 .phone .glass-page { position: absolute; left: 0; top: 0; width: 375px; height: 812px; }
@@ -591,21 +625,29 @@ function glassHarnessHtml() {
 <div class="phone">
   <div class="glass-page">
     <img class="glass-bg" src="${BG_SRC}" />
-    <div class="glass-top" style="padding-top: 84px">
+    <div class="glass-top" style="padding-top: 88px">
       <div class="row">
         <div class="cell-tag cell-tag--primary cell-tag--dark cell-tag--default"><span class="cell-tag__text">WebGL 液态玻璃</span></div>
         <div class="cell-tag cell-tag--success cell-tag--dark cell-tag--default"><span class="cell-tag__text">真折射</span></div>
       </div>
-      <div class="glass-title">拖动透镜 · 按压 Dock</div>
+      <div class="glass-title">拖动透镜 · 按住 Dock</div>
       <div class="glass-hint" id="hint">正在初始化 WebGL…</div>
     </div>
 
-    <div class="glass-card" style="position: absolute; left: 20px; top: 212px; width: 335px; height: 220px; margin: 0;">
-      <canvas id="surfaceCanvas" style="position: absolute; left: -18px; top: -18px; width: 371px; height: 256px; background: transparent;"></canvas>
+    <div class="glass-card" style="position: absolute; left: 20px; top: 206px; width: 335px; height: 210px; margin: 0;">
+      <canvas id="surfaceCanvas" style="position: absolute; left: -18px; top: -18px; width: 371px; height: 246px; background: transparent;"></canvas>
       <div class="glass-card__inner" style="position: relative; z-index: 1; height: 100%;">
         <div class="glass-card__title">Liquid Glass</div>
         <div class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</div>
       </div>
+    </div>
+
+    <div class="glass-slider" style="position: absolute; left: 20px; right: 20px; top: 444px; margin: 0;">
+      <div class="glass-slider__head">
+        <span class="glass-slider__label">亮度 · <span id="brightVal">60</span>%</span>
+        <span class="glass-slider__sub">WebGL 液态玻璃滑块 · 按住拖动</span>
+      </div>
+      <canvas id="sliderCanvas" style="display: block; width: 335px; height: 48px; background: transparent;"></canvas>
     </div>
 
     <canvas id="dockCanvas" style="position: absolute; left: 6px; bottom: 2px; width: 363px; height: 98px; z-index: 5; background: transparent;"></canvas>
@@ -625,8 +667,11 @@ window.__errors = [];
 window.__initGlass = function (bgSrc) {
   var surfaceCanvas = document.getElementById('surfaceCanvas');
   var dockCanvas = document.getElementById('dockCanvas');
-  surfaceCanvas.createImage = function () { return new Image(); };
-  dockCanvas.createImage = function () { return new Image(); };
+  var sliderCanvas = document.getElementById('sliderCanvas');
+  [surfaceCanvas, dockCanvas, sliderCanvas].forEach(function (c) {
+    c.createImage = function () { return new Image(); };
+  });
+
   var sr = surfaceCanvas.getBoundingClientRect();
   window.__surface = new __glass.SurfaceRenderer({
     canvas: surfaceCanvas,
@@ -637,6 +682,20 @@ window.__initGlass = function (bgSrc) {
     onReady: function () { window.__surfaceReady = true; },
     onError: function (m) { window.__errors.push('surface: ' + m); }
   });
+
+  var slr = sliderCanvas.getBoundingClientRect();
+  window.__sliderRect = { left: slr.left, top: slr.top, width: slr.width, height: slr.height };
+  window.__slider = new __glass.SliderRenderer({
+    canvas: sliderCanvas,
+    rect: { left: slr.left, top: slr.top, width: slr.width, height: slr.height },
+    windowWidth: 375, windowHeight: 812, pixelRatio: 2,
+    src: bgSrc, min: 0, max: 100, step: 5, value: 60, accent: '', theme: 'light',
+    onInput: function (v) { var el = document.getElementById('brightVal'); if (el) el.textContent = v; },
+    onChange: function () {},
+    onReady: function () { window.__sliderReady = true; },
+    onError: function (m) { window.__errors.push('slider: ' + m); }
+  });
+
   var dr = dockCanvas.getBoundingClientRect();
   window.__dock = new __glass.DockRenderer({
     canvas: dockCanvas,
@@ -654,12 +713,24 @@ window.__initGlass = function (bgSrc) {
     onReady: function () { window.__dockReady = true; },
     onError: function (m) { window.__errors.push('dock: ' + m); }
   });
-  if (window.__surface) window.__surface.touchStart(246, 306);
+  if (window.__surface) window.__surface.touchStart(246, 300);
 };
 window.__pressDock = function () {
   var d = window.__dock;
   if (!d) return;
   d.touchStart({ x: d.padX + d.pad + d.slotW * 2.5, y: d.padY + d.dockH / 2 });
+};
+window.__pressSlider = function () {
+  var s = window.__slider;
+  if (!s) return;
+  var r = window.__sliderRect;
+  var x0 = 26;
+  var x1 = r.width - 26;
+  var thumbX = x0 + 0.6 * (x1 - x0);
+  s.touchStart({ x: thumbX, y: r.height / 2 });
+  window.__sliderDragTo = function (ratio) {
+    s.touchMove({ x: x0 + ratio * (x1 - x0), y: r.height / 2 });
+  };
 };
 </script>
 </body></html>`;
@@ -689,12 +760,16 @@ async function shootGlass() {
   await page.setContent(glassHarnessHtml(), { waitUntil: 'load' });
   await page.evaluate((bg) => window.__initGlass(bg), BG_SRC);
   try {
-    await page.waitForFunction(() => (window.__dockReady && window.__surfaceReady) || window.__errors.length > 0, null, { timeout: 20000 });
+    await page.waitForFunction(
+      () => (window.__dockReady && window.__surfaceReady && window.__sliderReady) || window.__errors.length > 0,
+      null,
+      { timeout: 20000 }
+    );
   } catch (e) {
     console.log('[glass] wait timeout');
   }
   const errs = await page.evaluate(() => window.__errors.slice());
-  const flags = await page.evaluate(() => ({ dockReady: !!window.__dockReady, surfaceReady: !!window.__surfaceReady }));
+  const flags = await page.evaluate(() => ({ dockReady: !!window.__dockReady, surfaceReady: !!window.__surfaceReady, sliderReady: !!window.__sliderReady }));
   console.log('[glass]', JSON.stringify(flags), errs.length ? 'errors=' + JSON.stringify(errs) : 'no errors');
   await page.evaluate(() => {
     var el = document.getElementById('hint');
@@ -704,7 +779,7 @@ async function shootGlass() {
   await page.locator('.phone').screenshot({ path: resolve(OUT, 'preview-glass.png') });
   console.log('✓ ./docs/images/preview-glass.png');
 
-  // 按下 Dock 中间项 → 升起液态透镜
+  // 按住 Dock 中间项 → 升起液态透镜
   await page.evaluate(() => window.__pressDock());
   await page.evaluate(() => {
     var el = document.getElementById('hint');
@@ -713,6 +788,18 @@ async function shootGlass() {
   await page.waitForTimeout(320);
   await page.locator('.phone').screenshot({ path: resolve(OUT, 'preview-glass-press.png') });
   console.log('✓ ./docs/images/preview-glass-press.png');
+
+  // 按住滑块并拖动 → 滑块升起为透镜形态
+  await page.evaluate(() => window.__pressSlider());
+  await page.waitForTimeout(260);
+  await page.evaluate(() => window.__sliderDragTo && window.__sliderDragTo(0.78));
+  await page.waitForTimeout(420);
+  await page.evaluate(() => {
+    var el = document.getElementById('hint');
+    if (el) el.textContent = '按住滑块拖动：升起为透明透镜，折射下方的轨道与天空';
+  });
+  await page.locator('.phone').screenshot({ path: resolve(OUT, 'preview-glass-slider.png') });
+  console.log('✓ ./docs/images/preview-glass-slider.png');
 }
 
 const only = process.argv[2] || 'all';

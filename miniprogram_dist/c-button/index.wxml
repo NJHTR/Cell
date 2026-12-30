@@ -1,5 +1,5 @@
 <view
-  class="cell-btn cell-btn--{{type}} cell-btn--{{size}} {{round ? 'is-round' : ''}} {{plain ? 'is-plain' : ''}} {{block ? 'is-block' : ''}} {{disabled ? 'is-disabled' : ''}} {{loading ? 'is-loading' : ''}} custom-class"
+  class="cell-btn cell-btn--{{type}} cell-btn--{{size}} {{round ? 'is-round' : ''}} {{plain ? 'is-plain' : ''}} {{block ? 'is-block' : ''}} {{circle ? 'is-circle' : ''}} {{disabled ? 'is-disabled' : ''}} {{loading ? 'is-loading' : ''}} custom-class"
   hover-class="{{disabled || loading ? 'none' : 'cell-btn--hover'}}"
   hover-stay-time="80"
   aria-role="button"
@@ -9,5 +9,5 @@
 >
   <view wx:if="{{loading}}" class="cell-btn__spinner"></view>
   <view wx:elif="{{icon}}" class="cell-ic cell-ic--{{icon}} cell-btn__icon"></view>
-  <view class="cell-btn__text"><slot></slot></view>
+  <view wx:if="{{!circle}}" class="cell-btn__text"><slot></slot></view>
 </view>

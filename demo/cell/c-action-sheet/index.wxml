@@ -1,8 +1,8 @@
 <view wx:if="{{show}}" class="cell-action-sheet custom-class" style="z-index:{{zIndex}}">
   <view class="cell-action-sheet__mask" bindtap="onMaskTap" catchtouchmove="noop"></view>
   <view class="cell-action-sheet__panel" catchtouchmove="noop">
-    <view wx:if="{{description}}" class="cell-action-sheet__desc">{{description}}</view>
-    <view class="cell-action-sheet__list">
+    <view class="cell-action-sheet__card">
+      <view wx:if="{{description}}" class="cell-action-sheet__desc">{{description}}</view>
       <view
         wx:for="{{actions}}"
         wx:key="index"

@@ -1,6 +1,6 @@
 @import "../base.wxss";
 
-/* c-avatar · 头像 */
+/* c-avatar · 头像（默认蓝渐变玻璃球，可 bg/color 覆盖） */
 :host {
   display: inline-block;
   vertical-align: middle;
@@ -16,9 +16,12 @@
   overflow: hidden;
   box-sizing: border-box;
   vertical-align: middle;
-  background: var(--cell-brand-soft, rgba(31, 122, 236, .12));
-  color: var(--cell-brand, #1F7AEC);
+  background: linear-gradient(160deg, var(--cell-btn-fill-a, #4BA3FF) 0%, var(--cell-btn-fill-b, #0F7BEF) 100%);
+  color: #ffffff;
   font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    0 4px 10px rgba(31, 122, 236, .22);
   -webkit-tap-highlight-color: transparent;
 }
 

@@ -1,6 +1,6 @@
 /* c-tabs · 标签页
    line：44px 高的横向标签 + 底部 3px 品牌色下划线（弹性滑动）
-   pill：浅灰底槽 + 白色滑块（与 c-segmented 同款视觉） */
+   pill：iOS 玻璃分段控件——半透明玻璃底槽 + 白色玻璃滑块（弹性滑动） */
 
 :host {
   display: block;
@@ -45,7 +45,7 @@
 /* ---------- line ---------- */
 .cell-tabs--line .cell-tabs__item {
   height: 44px;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--cell-ink-1, #667689);
   transition: color .15s ease;
@@ -62,24 +62,27 @@
   bottom: 0;
   height: 3px;
   border-radius: 2px;
-  background: var(--cell-primary, #1F7AEC);
+  background: var(--cell-brand, #1F7AEC);
   transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .26s ease, opacity .18s ease;
   will-change: transform, width;
 }
 
-/* ---------- pill ---------- */
+/* ---------- pill（玻璃分段控件） ---------- */
 .cell-tabs--pill {
   padding: 3px;
   box-sizing: border-box;
-  border-radius: var(--cell-radius-md, 12px);
-  background: var(--cell-flat-sub, #eef2f7);
-  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .46) 0%, rgba(255, 255, 255, .24) 100%);
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow: inset 0 1px 2px rgba(16, 40, 80, .08), inset 0 0 0 .5px rgba(255, 255, 255, .5);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
 }
 
 .cell-tabs--pill .cell-tabs__item {
   height: 32px;
-  border-radius: 9px;
-  font-size: 13px;
+  border-radius: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--cell-ink-1, #667689);
 }
@@ -94,8 +97,12 @@
   left: 0;
   top: 0;
   height: 32px;
-  border-radius: 9px;
-  background: var(--cell-flat-active, #ffffff);
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--cell-glass-control-a, rgba(255, 255, 255, .74)) 0%, var(--cell-glass-control-b, rgba(255, 255, 255, .50)) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    0 2px 8px rgba(16, 40, 80, .14),
+    0 0 0 .5px rgba(16, 40, 80, .05);
   transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .26s ease, opacity .18s ease;
   will-change: transform, width;
 }

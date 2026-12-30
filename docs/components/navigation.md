@@ -59,6 +59,12 @@
 | 默认插槽 | 标题文字之前 |
 | `right` | 右侧 |
 
+### 样式（iOS 玻璃导航）
+
+- 导航栏底：`--cell-nav-bg` 半透明玻璃 + 28px 模糊 + 发丝底边。
+- 左侧 / 右侧按钮：40px 玻璃圆钮（渐变 + 高光边 + 柔和投影 + 20px 模糊），图标 20px。
+- 标题 17px / 600，最大宽度 62%。
+
 ### 注意
 
 - 需要配合 `window.navigationStyle: "custom"`（或页面 json 设置）使用。
@@ -119,8 +125,8 @@ Page({
 
 ### 样式要点
 
-- `line`：44px 高、14.5px 文字；未选中 `--cell-ink-1` / 500，选中 `--cell-ink-0` / 600；指示器 3px 品牌色圆角条。
-- `pill`：外框 `--cell-flat-sub` + 1px 细线 + 12px 圆角；滑块 `--cell-flat-active`、32px 高、9px 圆角。
+- `line`：44px 高、15px 文字；未选中 `--cell-ink-1` / 500，选中 `--cell-ink-0` / 600；指示器 3px 品牌色圆角条。
+- `pill`（iOS 玻璃分段控件）：半透明玻璃底槽（16px 圆角 + 20px 模糊 + 高光边 + 内阴影）+ 白色玻璃滑块（32px 高、13px 圆角、高光 + 投影）；选中态 600。
 - 非 `scrollable` 时每项等分宽度；`scrollable` 时按内容宽度排列（可横向滚动）。
 - 指示器通过 `SelectorQuery` 测量、`transform` 过渡（`cubic-bezier(.34, 1.4, .64, 1)`）。
 

@@ -12,30 +12,33 @@
 
 ## 预设效果
 
-示例小程序按组件分类组织（首页 → 六个分类页），其中「液态玻璃」页直接在微信 WebGL 画布上运行真实折射着色器：
+示例小程序按组件分类组织（首页 → 六个分类页），整体采用 **iOS 26 Liquid Glass** 视觉语言（参考 Apple HIG 与开源复刻项目的玻璃滑块 / 卡片 / 弹窗形态）；「液态玻璃」页直接在微信 WebGL 画布上运行真实折射着色器：
 
 <table>
   <tr>
     <td align="center"><img src="docs/images/preview-glass.png" width="200" alt="WebGL 液态玻璃"><br><sub>WebGL 液态玻璃 · 常态</sub></td>
     <td align="center"><img src="docs/images/preview-glass-press.png" width="200" alt="WebGL 液态玻璃按压"><br><sub>按住 Dock 选中项 → 升起液态透镜</sub></td>
-    <td align="center"><img src="docs/images/preview-home.png" width="200" alt="首页"><br><sub>首页 · 分类索引</sub></td>
+    <td align="center"><img src="docs/images/preview-glass-slider.png" width="200" alt="WebGL 液态玻璃滑块"><br><sub>按住滑块拖动 → 透镜折射轨道与天空</sub></td>
   </tr>
 </table>
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/preview-basic.png" width="200" alt="基础组件"><br><sub>基础 · Icon / Button / Cell</sub></td>
-    <td align="center"><img src="docs/images/preview-form.png" width="200" alt="表单组件"><br><sub>表单 · Form / Input / Slider …</sub></td>
-    <td align="center"><img src="docs/images/preview-data.png" width="200" alt="数据展示"><br><sub>数据展示 · Card / Tag / Badge …</sub></td>
+    <td align="center"><img src="docs/images/preview-home.png" width="200" alt="首页"><br><sub>首页 · 分类索引</sub></td>
+    <td align="center"><img src="docs/images/preview-basic.png" width="200" alt="基础组件"><br><sub>基础 · Icon / 玻璃 Button / Cell</sub></td>
+    <td align="center"><img src="docs/images/preview-form.png" width="200" alt="表单组件"><br><sub>表单 · Form / Input / Switch / 玻璃 Slider …</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/images/preview-dialog.png" width="200" alt="弹窗"><br><sub>反馈 · Dialog 弹窗</sub></td>
-    <td align="center"><img src="docs/images/preview-navigation.png" width="200" alt="导航组件"><br><sub>导航 · NavBar / Tabs / TabBar</sub></td>
-    <td align="center"><img src="docs/images/preview-feedback.png" width="200" alt="反馈组件"><br><sub>反馈 · Popup / ActionSheet / Toast</sub></td>
+    <td align="center"><img src="docs/images/preview-data.png" width="200" alt="数据展示"><br><sub>数据展示 · 四种材质 Card / Tag / Badge …</sub></td>
+    <td align="center"><img src="docs/images/preview-dialog.png" width="200" alt="弹窗"><br><sub>反馈 · iOS 玻璃 Alert 弹窗</sub></td>
+    <td align="center"><img src="docs/images/preview-navigation.png" width="200" alt="导航组件"><br><sub>导航 · NavBar / 玻璃 Tabs / TabBar</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/preview-feedback.png" width="200" alt="反馈组件"><br><sub>反馈 · Dialog / Popup / ActionSheet / Toast / Loading</sub></td>
   </tr>
 </table>
 
-> 截图由 `scripts/preview.mjs` 生成：常规组件页抽取 `miniprogram_dist` 里**真实的 WXSS** 渲染；液态玻璃页在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js` 的 WebGL 引擎**，与小程序端同一套着色器与弹簧物理。
+> 截图由 `scripts/preview.mjs` 生成：常规组件页抽取 `miniprogram_dist` 里**真实的 WXSS** 渲染；液态玻璃页在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js` 的 WebGL 引擎**（Dock / 玻璃面板 / 玻璃滑块三套着色器），与小程序端同一套代码。
 
 ---
 
@@ -46,7 +49,7 @@
 | 组件 | 说明 |
 |---|---|
 | [`c-icon`](./docs/components/basic.md#c-icon-图标) | 图标：45 个内置单线图标 + 图片 `src`，`size` / `color` / `spin` |
-| [`c-button`](./docs/components/basic.md#c-button-按钮) | 按钮：`primary` / `default` / `ghost` / `danger`，`large` / `default` / `small`，`round` / `plain` / `block` / `loading` / `disabled` |
+| [`c-button`](./docs/components/basic.md#c-button-按钮) | 按钮：玻璃 / 实心 / 着色玻璃 / 危险，`large` / `default` / `small`，`circle` 圆形图标、`plain` / `block` / `loading` / `disabled` |
 | [`c-divider`](./docs/components/basic.md#c-divider-分割线) | 分割线：文字 / 虚线 / 左右内缩 / 文字位置 |
 | [`c-cell`](./docs/components/basic.md#c-cell-单元格) | 单元格：图标、状态三角、标题/描述、右侧文字、箭头、禁用 |
 | [`c-cell-group`](./docs/components/basic.md#c-cell-group-单元格组) | 单元格组：圆角卡片容器 + 分组标题 |
@@ -59,7 +62,7 @@
 | [`c-form-item`](./docs/components/form.md#c-form-item-表单项) | 表单项：标签、必填星号、错误提示、`left` / `right` / `top` |
 | [`c-input`](./docs/components/form.md#c-input-输入框) | 输入框：`text` / `password` / `number` / `digit`、`clearable`、前后图标、插槽 |
 | [`c-switch`](./docs/components/form.md#c-switch-开关) | 开关：默认 / 小尺寸、自定义颜色、禁用 |
-| [`c-slider`](./docs/components/form.md#c-slider-滑块) | 滑块：拖动 / 点击轨道、`step` 吸附、`showValue`、自定义颜色 |
+| [`c-slider`](./docs/components/form.md#c-slider-滑块) | **液态玻璃滑块**：玻璃轨道 + 白色胶囊滑块（按住膨胀为透镜）；传 `src` 切换到 WebGL 真折射透镜 |
 | [`c-checkbox` / `c-checkbox-group`](./docs/components/form.md#c-checkbox--c-checkbox-group-复选框) | 复选框 / 复选框组：独立或分组受控 |
 | [`c-radio` / `c-radio-group`](./docs/components/form.md#c-radio--c-radio-group-单选框) | 单选框 / 单选框组：独立或分组受控 |
 
@@ -67,7 +70,7 @@
 
 | 组件 | 说明 |
 |---|---|
-| [`c-card`](./docs/components/data.md#c-card-卡片) | 卡片：标题 / 附加操作 / 阴影 / 圆角 / 内边距 / CSS 玻璃材质 |
+| [`c-card`](./docs/components/data.md#c-card-卡片) | 卡片：`regular` 磨砂（默认）/ `clear` 清透 / `control` 厚玻璃 / `none` 扁平，标题 + 附加操作 |
 | [`c-tag`](./docs/components/data.md#c-tag-标签) | 标签：5 种语义 × 3 种效果（light / dark / plain）、可关闭 |
 | [`c-badge`](./docs/components/data.md#c-badge-徽标) | 徽标：数字 / 红点 / `max` 上限 / 自定义颜色 |
 | [`c-avatar`](./docs/components/data.md#c-avatar-头像) | 头像：图片 / 文字 / 图标、尺寸、圆 / 方 |
@@ -77,7 +80,7 @@
 
 | 组件 | 说明 |
 |---|---|
-| [`c-dialog`](./docs/components/feedback.md#c-dialog-弹窗) | 弹窗：标题 / 内容 / 插槽、确认取消按钮、`confirm` / `cancel` / `close` |
+| [`c-dialog`](./docs/components/feedback.md#c-dialog-弹窗) | 弹窗：iOS 26 玻璃 Alert（面板玻璃 + 发丝线文字按钮）、`confirm` / `cancel` / `close` |
 | [`c-popup`](./docs/components/feedback.md#c-popup-弹出层) | 弹出层：`bottom` / `center` / `top` / `left` / `right` |
 | [`c-action-sheet`](./docs/components/feedback.md#c-action-sheet-动作面板) | 动作面板：操作列表、次级说明、禁用、危险色 |
 | [`c-toast`](./docs/components/feedback.md#c-toast-轻提示) | 轻提示：函数式调用 `open` / `success` / `fail` / `warning` / `loading` |
@@ -102,14 +105,14 @@
 
 ## 为什么是「真」液态玻璃
 
-`c-liquid-glass` 与 `c-tab-bar` 的玻璃不是 CSS 毛玻璃近似，而是 WebGL 片元着色器逐像素计算（移植自微信小程序 `webgl-glass` 实验 v10）：
+`c-liquid-glass`、`c-tab-bar`、`c-slider`（WebGL 模式）的玻璃不是 CSS 毛玻璃近似，而是 WebGL 片元着色器逐像素计算（移植自微信小程序 `webgl-glass` 实验 v10 的着色器与弹簧物理；滑块 / 卡片 / 弹窗的交互形态参考 iOS 26 Liquid Glass 的公开复刻实现）：
 
 - **折射**：用圆角矩形的有向距离场（SDF）求边缘法线，在玻璃倒角带内按法线方向偏移采样背景纹理，R/G/B 三通道微错位产生色散；
-- **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；
+- **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；滑块按住时同样生长为 46×34 的透镜，轨道与填充在透镜内被弯折放大；
 - **弹性运动**：临界阻尼弹簧驱动位置 / 宽度 / 升起高度 / 速度拉伸（越快越被拉长压扁），松手吸附到最近标签并落回扁平胶囊；
 - **UI 纹理**：图标（SVG path 解析器绘制到离屏 2D 画布）与标签文字作为透明度蒙版上传为纹理，由着色器按选中态着色，因此能被透镜真实折射。
 
-运行前提：WebGL 无法直接读取下层 WXML 画面，所以需要传入与页面背景一致的**背景图纹理** `src`（示例用全屏 `<image mode="scaleToFill">`）。没有 `src`、WebGL 不可用或传 `fallback` 时，组件自动降级为 CSS 磨砂 Dock / 磨砂玻璃面板。详见[液态玻璃文档](./docs/glass.md)。
+运行前提：WebGL 无法直接读取下层 WXML 画面，所以需要传入与页面背景一致的**背景图纹理** `src`（示例用全屏 `<image mode="scaleToFill">`）。没有 `src`、WebGL 不可用或传 `fallback` 时，组件自动降级为 CSS 磨砂 / 玻璃版本。详见[液态玻璃文档](./docs/glass.md)。
 
 ---
 
@@ -182,7 +185,7 @@ npm i @njhtr/cell
 |---|---|
 | [快速开始](./docs/getting-started.md) | 引入方式、主题切换、容器约定、兼容性与 FAQ |
 | [设计令牌](./docs/tokens.md) | 全部 `--cell-*` 令牌表、覆盖主题、自定义主题 |
-| [液态玻璃（WebGL）](./docs/glass.md) | 着色器与弹簧原理、`c-liquid-glass` / `c-tab-bar` 用法、背景纹理要求、降级 |
+| [液态玻璃（WebGL）](./docs/glass.md) | 着色器与弹簧原理、`c-liquid-glass` / `c-slider` / `c-tab-bar` 用法、背景纹理要求、降级 |
 | [基础组件](./docs/components/basic.md) | `c-icon` `c-button` `c-divider` `c-cell` `c-cell-group` |
 | [表单组件](./docs/components/form.md) | `c-form` `c-form-item` `c-input` `c-switch` `c-slider` `c-checkbox*` `c-radio*` |
 | [数据展示](./docs/components/data.md) | `c-card` `c-tag` `c-badge` `c-avatar` `c-progress` |
@@ -200,7 +203,7 @@ Cell/
 ├── miniprogram_dist/          # ★ 核心产物：拷贝这个文件夹即可使用
 │   ├── tokens.wxss            #   主题令牌（浅色 / 深色）—— 由脚本生成
 │   ├── base.wxss              #   45 个 mask 图标 + 动画关键帧 —— 由脚本生成
-│   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / dock-engine / surface-engine）
+│   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / dock-engine / surface-engine / slider-engine）
 │   └── c-*/index.{wxml,wxss,js,json}   # 28 个组件
 ├── demo/                      # 示例小程序（微信开发者工具可直接导入）
 │   ├── cell/                  # miniprogram_dist 的同步副本（生成）

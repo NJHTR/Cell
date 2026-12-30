@@ -29,6 +29,7 @@ Page({
       ],
     },
     score: 6,
+    volume: 35,
   },
 
   onShow() {
@@ -73,6 +74,10 @@ Page({
 
   onScoreChange(e) {
     this.setData({ score: e.detail.value });
+  },
+
+  onVolumeChange(e) {
+    this.setData({ volume: e.detail.value });
   },
 
   onHobbiesChange(e) {

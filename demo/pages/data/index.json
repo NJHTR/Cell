@@ -7,8 +7,6 @@
     "c-avatar": "../../cell/c-avatar/index",
     "c-progress": "../../cell/c-progress/index",
     "c-icon": "../../cell/c-icon/index",
-    "c-button": "../../cell/c-button/index",
-    "c-divider": "../../cell/c-divider/index",
     "c-toast": "../../cell/c-toast/index"
   }
 }

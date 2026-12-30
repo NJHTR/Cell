@@ -22,8 +22,8 @@
           </c-form-item>
         </c-form>
         <view class="row mt-12">
-          <c-button type="primary" round bind:click="onSubmit">提交校验</c-button>
-          <c-button round bind:click="onClear">清除校验</c-button>
+          <c-button type="primary" bind:click="onSubmit">提交校验</c-button>
+          <c-button bind:click="onClear">清除校验</c-button>
         </view>
       </view>
     </view>
@@ -54,7 +54,7 @@
         </view>
         <view class="row row--between">
           <text class="muted">自定义颜色</text>
-          <c-switch checked="{{true}}" active-color="#1E9E72" />
+          <c-switch checked="{{true}}" active-color="#0A84FF" />
         </view>
         <view class="row row--between">
           <text class="muted">禁用</text>
@@ -66,6 +66,7 @@
     <!-- Slider -->
     <view class="section">
       <view class="section__title">Slider 滑块</view>
+      <view class="section__desc">玻璃轨道 + 白色玻璃胶囊滑块；按住 / 拖动时滑块膨胀为透镜形态</view>
       <view class="demo-box col">
         <view class="row row--between">
           <text class="muted">步长 5（拖动后松手触发 change）</text>
@@ -77,7 +78,12 @@
           <text class="muted">0-10 · 自定义颜色</text>
           <text class="value">{{score}}</text>
         </view>
-        <c-slider value="{{score}}" min="0" max="10" step="1" active-color="#1E9E72" bind:change="onScoreChange" />
+        <c-slider value="{{score}}" min="0" max="10" step="1" active-color="#34C759" bind:change="onScoreChange" />
+
+        <view class="row row--between mt-8">
+          <text class="muted">右侧显示数值</text>
+        </view>
+        <c-slider value="{{volume}}" min="0" max="100" step="1" show-value bind:change="onVolumeChange" />
 
         <view class="row row--between mt-8">
           <text class="muted">禁用</text>

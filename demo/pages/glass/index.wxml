@@ -10,14 +10,14 @@
       <c-tag type="primary" effect="dark" text="WebGL 液态玻璃" />
       <c-tag type="success" effect="dark" text="真折射" />
     </view>
-    <view class="glass-title">拖动透镜 · 按压 Dock</view>
+    <view class="glass-title">拖动透镜 · 按住 Dock</view>
     <view class="glass-hint">{{hint}}</view>
   </view>
 
   <view class="glass-card">
     <c-liquid-glass
       src="/assets/bg-sky.jpg"
-      height="220px"
+      height="210px"
       radius="26px"
       lens="{{true}}"
       lens-size="92"
@@ -29,6 +29,23 @@
         <view class="glass-card__desc">玻璃面板真实折射背景；拖动凸透镜可放大并弯曲下方天空与云层。</view>
       </view>
     </c-liquid-glass>
+  </view>
+
+  <view class="glass-slider">
+    <view class="glass-slider__head">
+      <text class="glass-slider__label">亮度 · {{brightness}}%</text>
+      <text class="glass-slider__sub">WebGL 液态玻璃滑块 · 按住拖动</text>
+    </view>
+    <c-slider
+      src="/assets/bg-sky.jpg"
+      value="{{brightness}}"
+      min="0"
+      max="100"
+      step="5"
+      theme="light"
+      bind:input="onBrightnessInput"
+      bind:change="onBrightnessChange"
+    />
   </view>
 
   <c-tab-bar

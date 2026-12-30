@@ -1,4 +1,6 @@
-/* c-popup · 弹出层 */
+/* c-popup · 弹出层（iOS 26 玻璃 Sheet）
+   面板为 control 级玻璃（30px 模糊 + 渐变 + 高光边 + 深投影），底部弹出带抓取条；
+   关闭按钮为小玻璃圆钮；bottom 弹出自带安全区内边距。 */
 @import "../base.wxss";
 
 .cell-popup {
@@ -15,7 +17,7 @@
   top: 0;
   right: 0;
   bottom: 0;
-  background: var(--cell-mask, rgba(8, 16, 32, .45));
+  background: var(--cell-mask, rgba(10, 16, 28, .32));
   animation: cell-fade-in .2s ease;
 }
 
@@ -24,40 +26,61 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background: var(--cell-flat-card, #ffffff);
-  box-shadow: var(--cell-shadow-float, 0 14px 40px rgba(20, 40, 80, .18));
+  background: linear-gradient(
+    180deg,
+    var(--cell-glass-control-a, rgba(255, 255, 255, .74)) 0%,
+    var(--cell-glass-control-b, rgba(255, 255, 255, .50)) 100%
+  );
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    var(--cell-shadow-float, 0 24px 64px rgba(15, 30, 60, .28), 0 4px 16px rgba(15, 30, 60, .12));
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
   overflow: hidden;
+}
+
+.cell-popup__grabber {
+  flex: none;
+  width: 38px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: var(--cell-ink-3, #b4bfcd);
+  opacity: .75;
 }
 
 .cell-popup__body {
   box-sizing: border-box;
-  padding: 16px;
+  padding: 18px;
   overflow-y: auto;
 }
 
 .cell-popup__body.is-safe {
-  padding-bottom: 16px;
-  padding-bottom: calc(16px + constant(safe-area-inset-bottom));
-  padding-bottom: calc(16px + env(safe-area-inset-bottom));
+  padding-bottom: 18px;
+  padding-bottom: calc(18px + constant(safe-area-inset-bottom));
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
 }
 
 .cell-popup__close {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   z-index: 2;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--cell-ink-2, #93a1b2);
+  color: var(--cell-ink-1, #667689);
+  background: var(--cell-flat-sub, rgba(16, 40, 80, .06));
   -webkit-tap-highlight-color: transparent;
 }
 
 .cell-popup__close-ic {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 /* ---------- 位置 ---------- */
@@ -66,11 +89,14 @@
   right: 0;
   bottom: 0;
   max-height: 82vh;
-  animation: cell-slide-up .24s ease;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  animation: cell-slide-up .28s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-popup.is-round.cell-popup--bottom .cell-popup__panel {
-  border-radius: var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px) 0 0;
+  border-radius: var(--cell-popup-radius, 28px) var(--cell-popup-radius, 28px) 0 0;
 }
 
 .cell-popup--top .cell-popup__panel {
@@ -78,11 +104,14 @@
   right: 0;
   top: 0;
   max-height: 82vh;
-  animation: cell-slide-down .24s ease;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  animation: cell-slide-down .28s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-popup.is-round.cell-popup--top .cell-popup__panel {
-  border-radius: 0 0 var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px);
+  border-radius: 0 0 var(--cell-popup-radius, 28px) var(--cell-popup-radius, 28px);
 }
 
 .cell-popup--center .cell-popup__panel {
@@ -92,33 +121,33 @@
   width: 84%;
   max-width: 340px;
   max-height: 76vh;
-  animation: cell-pop-center .22s ease;
+  animation: cell-pop-center .24s cubic-bezier(.34, 1.3, .64, 1);
 }
 
 .cell-popup.is-round.cell-popup--center .cell-popup__panel {
-  border-radius: var(--cell-popup-radius, 24px);
+  border-radius: var(--cell-popup-radius, 28px);
 }
 
 .cell-popup--left .cell-popup__panel {
-  left: 0;
-  top: 0;
-  bottom: 0;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
   width: 76%;
-  animation: cell-slide-in-left .24s ease;
+  animation: cell-slide-in-left .26s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-popup.is-round.cell-popup--left .cell-popup__panel {
-  border-radius: 0 var(--cell-popup-radius, 24px) var(--cell-popup-radius, 24px) 0;
+  border-radius: var(--cell-popup-radius, 28px);
 }
 
 .cell-popup--right .cell-popup__panel {
-  right: 0;
-  top: 0;
-  bottom: 0;
+  right: 8px;
+  top: 8px;
+  bottom: 8px;
   width: 76%;
-  animation: cell-slide-in-right .24s ease;
+  animation: cell-slide-in-right .26s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-popup.is-round.cell-popup--right .cell-popup__panel {
-  border-radius: var(--cell-popup-radius, 24px) 0 0 var(--cell-popup-radius, 24px);
+  border-radius: var(--cell-popup-radius, 28px);
 }

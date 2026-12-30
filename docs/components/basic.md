@@ -41,6 +41,8 @@
 
 ## c-button 按钮
 
+Apple Liquid Glass 风格胶囊按钮：`default` 磨砂玻璃、`primary` 实心蓝渐变、`ghost` 着色玻璃、`danger` 实心红渐变；按压轻微缩小。
+
 ### 基础用法
 
 ```xml
@@ -49,8 +51,10 @@
 <c-button type="ghost">文字按钮</c-button>
 <c-button type="danger">危险按钮</c-button>
 
-<c-button type="primary" size="large" round icon="check">胶囊大按钮</c-button>
+<c-button type="primary" size="large" icon="check">大按钮</c-button>
 <c-button type="primary" plain>朴素主要</c-button>
+<c-button type="primary" circle icon="plus" aria-label="新增" bind:click="onAdd" />
+<c-button circle icon="search" aria-label="搜索" />
 <c-button type="primary" block loading="{{loading}}" bind:click="onSubmit">提交</c-button>
 <c-button disabled>禁用</c-button>
 ```
@@ -59,11 +63,12 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 |---|---|---|---|
-| `type` | `String` | `'default'` | `default`（次要）\| `primary`（主要）\| `ghost`（文字）\| `danger`（危险） |
-| `size` | `String` | `'default'` | `large`（50px）\| `default`（44px）\| `small`（34px） |
-| `round` | `Boolean` | `false` | 胶囊圆角 |
+| `type` | `String` | `'default'` | `default`（玻璃）\| `primary`（实心蓝）\| `ghost`（着色玻璃）\| `danger`（实心红） |
+| `size` | `String` | `'default'` | `large`（52px）\| `default`（44px）\| `small`（36px） |
+| `round` | `Boolean` | `false` | 兼容保留（按钮默认即为胶囊圆角） |
 | `plain` | `Boolean` | `false` | 朴素按钮：透明底 + 1px 边框 |
 | `block` | `Boolean` | `false` | 占满整行 |
+| `circle` | `Boolean` | `false` | 圆形图标按钮：不显示文字，仅图标 / loading |
 | `disabled` | `Boolean` | `false` | 禁用（不触发 click） |
 | `loading` | `Boolean` | `false` | 加载中：显示转圈并阻止点击 |
 | `icon` | `String` | `''` | 左侧内置图标名 |
@@ -77,11 +82,13 @@
 
 ### 插槽
 
-默认插槽：按钮文字（可放图标 + 文字）。
+默认插槽：按钮文字（`circle` 时不渲染）。
 
 ### 样式要点
 
-`primary` 使用 `--cell-primary` 实心底 + `0 6px 16px --cell-primary-shadow` 品牌投影；其余类型无投影。按压态通过 `hover-class` 降低不透明度。
+- 全部为胶囊（`border-radius: 999px`）；`default` / `ghost` 为玻璃材质（`--cell-btn-glass-a/b`、高光边、20px 模糊、柔和投影），`primary` / `danger` 为渐变实心 + 顶部内高光。
+- 按压态：`transform: scale(.96)`。
+- `plain` 去掉玻璃底，改为 1px 边框。
 
 ---
 

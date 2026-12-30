@@ -1,15 +1,30 @@
-<view class="cell-slider {{disabled ? 'is-disabled' : ''}} custom-class">
-  <view
-    class="cell-slider__wrap"
-    catchtouchstart="onTouchStart"
-    catchtouchmove="onTouchMove"
-    catchtouchend="onTouchEnd"
-    catchtouchcancel="onTouchEnd"
-  >
-    <view class="cell-slider__track">
-      <view class="cell-slider__fill" style="width: {{percent}}%; {{activeColor ? 'background:' + activeColor : ''}}"></view>
+<view class="cell-slider {{disabled ? 'is-disabled' : ''}} {{dragging ? 'is-dragging' : ''}} custom-class">
+  <block wx:if="{{useGL && !webglFailed}}">
+    <canvas
+      type="webgl"
+      id="cellSliderCanvas"
+      class="cell-slider__canvas"
+      catchtouchstart="onGLStart"
+      catchtouchmove="onGLMove"
+      catchtouchend="onGLEnd"
+      catchtouchcancel="onGLEnd"
+    ></canvas>
+  </block>
+
+  <block wx:else>
+    <view
+      class="cell-slider__wrap"
+      catchtouchstart="onTouchStart"
+      catchtouchmove="onTouchMove"
+      catchtouchend="onTouchEnd"
+      catchtouchcancel="onTouchEnd"
+    >
+      <view class="cell-slider__track">
+        <view class="cell-slider__fill" style="width: {{percent}}%; {{activeColor ? 'background:' + activeColor + ';' : ''}}"></view>
+      </view>
+      <view class="cell-slider__thumb" style="left: {{percent}}%; {{activeColor ? 'border-color:' + activeColor + ';' : ''}}"></view>
     </view>
-    <view class="cell-slider__thumb" style="left: {{percent}}%; {{activeColor ? 'border-color:' + activeColor : ''}}"></view>
-  </view>
+  </block>
+
   <text wx:if="{{showValue}}" class="cell-slider__value">{{inner}}</text>
 </view>

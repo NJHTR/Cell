@@ -1,21 +1,23 @@
 # 液态玻璃（WebGL）
 
-Cell UI 的液态玻璃不是 CSS 毛玻璃近似，而是**微信小程序 WebGL 画布上的实时着色器**：移植并通用化了 `webgl-glass` 实验 v10 的片元着色器与弹簧物理，封装为可复用的引擎与两个组件：
+Cell UI 的液态玻璃不是 CSS 毛玻璃近似，而是**微信小程序 WebGL 画布上的实时着色器**：移植并通用化了 `webgl-glass` 实验 v10 的片元着色器与弹簧物理，并参考 iOS 26 Liquid Glass 的滑块 / 卡片 / 弹窗形态，封装为可复用的引擎与三个组件：
 
 - [`c-liquid-glass`](#c-liquid-glass-液态玻璃容器)：任意圆角矩形玻璃面板（边缘折射 + 色散 + 高光边 + 投影），可选**可拖动凸透镜**；
-- [`c-tab-bar`](#c-tab-bar-底部标签栏)：底部标签栏形态的液态玻璃 Dock（磨砂底座 + 选中项液态透镜 + 按压 / 拖动 / 松手回弹）。
+- [`c-tab-bar`](#c-tab-bar-底部标签栏)：底部标签栏形态的液态玻璃 Dock（磨砂底座 + 选中项液态透镜 + 按压 / 拖动 / 松手回弹）；
+- [`c-slider`](#c-slider-液态玻璃滑块)：液态玻璃滑块（细玻璃轨道 + 白色胶囊滑块，按住 / 拖动时升起为透明凸透镜，折射轨道与背景）。
 
-| 常态 | 按住选中项（升起液态透镜） |
-|---|---|
-| ![液态玻璃常态](./images/preview-glass.png) | ![液态玻璃按压](./images/preview-glass-press.png) |
+| 常态 | 按住 Dock 选中项（升起液态透镜） | 按住滑块拖动（透镜形态） |
+|---|---|---|
+| ![液态玻璃常态](./images/preview-glass.png) | ![液态玻璃按压](./images/preview-glass-press.png) | ![液态玻璃滑块](./images/preview-glass-slider.png) |
 
-> 两张图都是 `scripts/preview.mjs` 在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js`** 渲染的，和小程序端是同一份着色器代码。
+> 三张图都是 `scripts/preview.mjs` 在无头浏览器里**直接运行 `miniprogram_dist/glass/*.js`** 渲染的，和小程序端是同一份着色器代码。
 
 ## 目录
 
 - [为什么需要背景图纹理](#为什么需要背景图纹理)
 - [引擎结构](#引擎结构)
 - [c-liquid-glass 液态玻璃容器](#c-liquid-glass-液态玻璃容器)
+- [c-slider 液态玻璃滑块](#c-slider-液态玻璃滑块)
 - [c-tab-bar 底部标签栏（WebGL Dock）](#c-tab-bar-底部标签栏webgl-dock)
 - [降级策略](#降级策略)
 - [性能与兼容](#性能与兼容)
@@ -51,7 +53,8 @@ miniprogram_dist/glass/
 ├── core.js            # 着色器编译、纹理加载（mipmap）、弹簧积分 stepSpring、窗口信息
 ├── icons.js           # Canvas 2D 图标：迷你 SVG path 解析器（M/L/H/V/C/S/Q/T/Z）+ 内置图标集
 ├── dock-engine.js     # DockRenderer：Dock 片元着色器 + v10 交互物理 + 离屏 UI 纹理
-└── surface-engine.js  # SurfaceRenderer：玻璃面板 / 可拖动透镜片元着色器 + 透镜弹簧
+├── surface-engine.js  # SurfaceRenderer：玻璃面板 / 可拖动透镜片元着色器 + 透镜弹簧
+└── slider-engine.js   # SliderRenderer：玻璃轨道 + 渐变填充 + 透镜滑块（按压缩放 / 抓起拖动 / 弹簧滑行）
 ```
 
 ### 1. SurfaceRenderer（`c-liquid-glass`）
@@ -171,6 +174,48 @@ miniprogram_dist/glass/
 
 ---
 
+## c-slider 液态玻璃滑块
+
+`c-slider` 在传入 `src` 时切换到 WebGL 液态玻璃模式（未传 `src` 或 WebGL 不可用时为 CSS 玻璃滑块，见[表单组件 · c-slider](./components/form.md#c-slider-滑块)）：
+
+- **轨道**：8px 高的磨砂玻璃胶囊（背景采样提白 + 顶部高光边 + 底部暗边 + 投影），填充段为强调色渐变；
+- **滑块**：静止时是 28px 白色玻璃胶囊（渐变 + 顶部高光 + 柔和投影）；**按住 / 拖动时生长为 46×34 的透明透镜**——以自身中心放大背景（`zoom = 1 + 0.20 · lift`），边缘折射 + 色散，轨道与填充在透镜内被一起弯折放大；
+- **交互**：按在滑块 ±24px 内抓起并相对拖动（不跳变）；点轨道其他位置滑块弹簧滑过去；松手落回白色胶囊并触发 `change`。
+
+```xml
+<view class="glass-slider">
+  <view class="glass-slider__head">
+    <text class="glass-slider__label">亮度 · {{brightness}}%</text>
+    <text class="glass-slider__sub">WebGL 液态玻璃滑块 · 按住拖动</text>
+  </view>
+  <c-slider
+    src="/assets/bg-sky.jpg"
+    value="{{brightness}}"
+    min="0"
+    max="100"
+    step="5"
+    theme="light"
+    bind:input="onBrightnessInput"
+    bind:change="onBrightnessChange"
+  />
+</view>
+```
+
+(完整属性见 [c-slider 文档](./components/form.md#c-slider-滑块)：`src` / `fallback` / `theme` / `activeColor` 等。)
+
+![WebGL 液态玻璃滑块](./images/preview-glass-slider.png)
+
+### 着色实现要点（`slider-engine.js`）
+
+| 阶段 | 做法 |
+|---|---|
+| 轨道 | `railColor(pos)`：采样背景 → 与乳白 / 深蓝色混合 → 填充段按 `u_fill` 混入强调色渐变（`u_accent` 由 `active-color` 解析为 RGB，默认 `#1477EF` / 深色 `#3B9BFF`）→ 边缘法线做高光 / 暗边 / 内阴影 |
+| 透镜 | `sceneAt(pos)` = 背景 + 轨道（轨道内返回 `railColor`）；透镜内以 `zoomed = center + (frag - center) / zoom` 采样并沿边缘法线推 `-n · s · 10 · lift`，R/G/B 错位色散；静止与透镜态按 `u_lift` 混合，叠加边缘高光、底部暗边与投影 |
+| 形状动画 | 滑块宽高在 28→46、28→34 间随 `active` 弹簧插值（`response 0.22 / damping 0.9`）；位置为 `response 0.24 / damping 0.86` 的跟随弹簧 |
+| 触摸 | 组件把 canvas 相对坐标传入；按住点距滑块 ≤24px 时记录抓取偏移，之后的位移相对计算，避免跳变 |
+
+---
+
 ## c-tab-bar 底部标签栏（WebGL Dock）
 
 ```xml
@@ -261,8 +306,9 @@ CSS 磨砂玻璃（backdrop-filter + 渐变 + 高光边）
 
 - 触发降级时组件抛出 `error` 事件（`detail.message` 为原因），同时在组件内部切换为 CSS 外观，**不会白屏**。
 - `c-tab-bar` 的 CSS 版：58px 高磨砂胶囊 + 白色选中胶囊 + 红色角标，交互（点击切换）完整可用。
+- `c-slider` 的 CSS 版：玻璃轨道 + 蓝色渐变填充 + 白色玻璃胶囊滑块（按住时以 CSS 膨胀为透镜形态）。
 - `c-liquid-glass` 的 CSS 版：26px 模糊磨砂面板，`radius` 生效，插槽内容正常显示。
-- `c-card` 也提供 `glass="frost" | "liquid"` 的 CSS 近似材质，适合不需要真折射的场景。
+- `c-card` / `c-cell-group` / `c-button` 等常规组件的玻璃均为 CSS 材质（`--cell-glass-*`），不需要背景图，深浅主题与暗色自动跟随令牌。
 
 低端机 / 电量敏感场景建议：`c-tab-bar` 传 `fallback`；`c-liquid-glass` 不传 `src` 或直接改用 `c-card`。
 
@@ -282,4 +328,5 @@ CSS 磨砂玻璃（backdrop-filter + 渐变 + 高光边）
 
 - **c-liquid-glass**：`blur`、`refraction`、`tintAlpha`、`lensSize`、`lensZoom` 直接映射为着色器 uniform，按需调整即可；需要新的玻璃形状 / 效果时改 `glass/surface-engine.js` 的 `FRAG`。
 - **c-tab-bar**：折射强度在 `dock-engine.js` 的 `_draw()` 中：`gl.uniform1f(this.u.strength, 4.8 * (1 + 0.10 * lift) * (d.height / 58))`；主题色在 `THEMES` 常量里；运动曲线在 `MOTION` 常量与 `_weigh()` 里。
+- **c-slider**：`active-color` 会解析为十六进制 RGB 传入 `u_accent`；尺寸常量在 `slider-engine.js` 顶部（`PAD_X`、`TRACK_H`、`THUMB_REST`、`THUMB_ACTIVE_W/H`），透镜放大 / 折射系数在 `FRAG` 的 `zoom`、`off` 两行。
 - 更多扩展方式见[扩展指南](./extending.md)。

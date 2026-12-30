@@ -1,6 +1,6 @@
-/* c-nav-bar · 顶部导航栏
-   fixed 定位在顶部，自带状态栏占位；毛玻璃底（20px 模糊）+ 底部 1px 线。
-   左右区域绝对定位垂直居中，标题最大宽度 64% 超长省略。 */
+/* c-nav-bar · 顶部导航栏（iOS 玻璃导航）
+   28px 模糊的半透明玻璃底 + 发丝线；左右按钮为 40px 玻璃圆钮；
+   标题 17px / 600，最大宽度 62% 超长省略。 */
 
 @import "../base.wxss";
 
@@ -11,9 +11,9 @@
 .cell-nav-bar {
   position: relative;
   box-sizing: border-box;
-  background: var(--cell-nav-bg, rgba(249, 252, 255, .92));
-  backdrop-filter: blur(var(--cell-blur-nav, 20px)) saturate(var(--cell-saturate-frost, 130%));
-  -webkit-backdrop-filter: blur(var(--cell-blur-nav, 20px)) saturate(var(--cell-saturate-frost, 130%));
+  background: var(--cell-nav-bg, rgba(247, 250, 255, .64));
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
 }
 
 .cell-nav-bar.is-fixed {
@@ -34,7 +34,7 @@
 
 .cell-nav-bar__left {
   position: absolute;
-  left: 8px;
+  left: 12px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -44,7 +44,7 @@
 
 .cell-nav-bar__right {
   position: absolute;
-  right: 8px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -55,16 +55,25 @@
 .cell-nav-bar__btn {
   width: 40px;
   height: 40px;
+  border-radius: 50%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--cell-ink-0, #10151C);
+  background: linear-gradient(180deg, var(--cell-btn-glass-a, rgba(255, 255, 255, .72)) 0%, var(--cell-btn-glass-b, rgba(255, 255, 255, .44)) 100%);
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    0 4px 12px rgba(31, 56, 102, .12);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   -webkit-tap-highlight-color: transparent;
 }
 
 .cell-nav-bar__icon {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
 }
 
 .cell-nav-bar__title {
@@ -72,10 +81,11 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  max-width: 64%;
+  max-width: 62%;
   min-width: 0;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
+  letter-spacing: .1px;
   color: var(--cell-ink-0, #10151C);
 }
 

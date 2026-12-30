@@ -155,7 +155,7 @@ Page({
 
 ## 液态玻璃组件的背景图要求
 
-`c-liquid-glass` 与 `c-tab-bar` 用 WebGL 对**背景图纹理**做真实折射（WebGL 无法读取下层 WXML 画面）。使用前提：
+`c-liquid-glass`、`c-tab-bar`、`c-slider`（WebGL 模式）用 WebGL 对**背景图纹理**做真实折射（WebGL 无法读取下层 WXML 画面）。使用前提：
 
 1. 页面有一张铺满屏幕的背景图，如：
 
@@ -171,12 +171,12 @@ Page({
 .glass-bg { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; }
 ```
 
-2. 把**同一张图的地址**传给组件的 `src`：`<c-liquid-glass src="/assets/bg-sky.jpg" ... />`、`<c-tab-bar src="/assets/bg-sky.jpg" ... />`。
+2. 把**同一张图的地址**传给组件的 `src`：`<c-liquid-glass src="/assets/bg-sky.jpg" ... />`、`<c-tab-bar src="/assets/bg-sky.jpg" ... />`、`<c-slider src="/assets/bg-sky.jpg" ... />`。
 3. 背景图使用 `mode="scaleToFill"`（拉伸铺满），与着色器 `pos / screen` 的采样映射一致。
-4. 建议页面 `"disableScroll": true`（`c-liquid-glass` 的触摸坐标与屏幕坐标一一对应；滚动后折射位置会偏移）。
-5. `c-tab-bar` 默认固定在底部，无需额外定位；`c-liquid-glass` 需给定高度（`height="220px"` 或父容器有明确高度）。
+4. 建议页面 `"disableScroll": true`（`c-liquid-glass` / `c-slider` 的触摸坐标与屏幕坐标一一对应；滚动后折射位置会偏移）。
+5. `c-tab-bar` 默认固定在底部，无需额外定位；`c-liquid-glass` 需给定高度（`height="210px"` 或父容器有明确高度）；`c-slider` 放入正常布局即可（WebGL 画布高 48px）。
 
-不满足条件时组件自动降级，不会报错白屏：`c-tab-bar` 显示 CSS 磨砂 Dock，`c-liquid-glass` 显示 CSS 磨砂面板。详见 [液态玻璃文档](./glass.md)。
+不满足条件时组件自动降级，不会报错白屏：`c-tab-bar` 显示 CSS 磨砂 Dock，`c-liquid-glass` 显示 CSS 磨砂面板，`c-slider` 显示 CSS 玻璃滑块。其余组件（卡片 / 按钮 / 输入框 / 弹窗等）的玻璃是 CSS 材质，不需要背景图。详见 [液态玻璃文档](./glass.md)。
 
 ---
 
@@ -208,7 +208,7 @@ Page({
 1）确认 `app.wxss` 引入了 `tokens.wxss`；2）确认 `cell-theme-dark` 加在**包住组件的祖先节点**（不要写在组件内部）；3）页面自身背景/文字颜色需跟随令牌。
 
 **Q：WebGL 液态玻璃没出现 / 显示的是 CSS 磨砂版？**
-检查：是否传了 `src`；页面是否能正常显示该背景图；是否在真机 / 开发者工具开启了 WebGL（基础库 ≥ 2.20）；组件会抛出 `error` 事件携带原因（示例页顶部提示文案会显示）。低端机建议继续使用 CSS 降级版，或传 `fallback` 强制降级。
+检查：是否传了 `src`（`c-liquid-glass` / `c-tab-bar` / `c-slider`）；页面是否能正常显示该背景图；是否在真机 / 开发者工具开启了 WebGL（基础库 ≥ 2.20）；组件会抛出 `error` 事件携带原因（示例页顶部提示文案会显示）。低端机建议继续使用 CSS 降级版，或传 `fallback` 强制降级。
 
 **Q：液态玻璃看起来和背景对不齐？**
 背景图需要与 `src` 是同一张图并铺满屏幕；页面滚动后坐标会偏移，请设置 `disableScroll` 或固定背景图。

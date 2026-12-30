@@ -1,6 +1,6 @@
 <view
-  class="cell-card {{shadow ? 'cell-card--' + shadow : ''}} {{glass !== 'none' ? 'cell-card--' + glass : ''}} {{border ? 'has-border' : ''}} custom-class"
-  hover-class="{{shadow === 'hover' ? 'cell-card--hover' : 'none'}}"
+  class="{{cardClass}} custom-class"
+  hover-class="{{shadow === 'hover' && glass === 'none' ? 'cell-card--hover' : 'none'}}"
   style="{{styleStr}}"
 >
   <view wx:if="{{title || extra}}" class="cell-card__header">

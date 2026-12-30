@@ -1,5 +1,6 @@
-/* c-switch · 开关
-   默认 48×28，small 40×24；滑块白色圆形带轻微回弹（cubic-bezier(.34,1.56,.64,1)）。 */
+/* c-switch · 开关（iOS 风格）
+   轨道 56×32（小尺寸 44×26），关闭态半透明灰 + 内阴影，开启态绿色（--cell-switch-on）；
+   滑块为白色玻璃胶囊：渐变 + 顶部高光 + 柔和阴影，按压时横向拉长。 */
 
 :host {
   display: inline-block;
@@ -9,21 +10,23 @@
 .cell-switch {
   position: relative;
   box-sizing: border-box;
-  width: var(--cell-switch-w, 48px);
-  height: var(--cell-switch-h, 28px);
+  width: var(--cell-switch-w, 56px);
+  height: var(--cell-switch-h, 32px);
   border-radius: 999px;
-  background: var(--cell-switch-off, rgba(16, 21, 28, .14));
-  transition: background .2s ease;
+  background: var(--cell-switch-off, rgba(120, 120, 128, .20));
+  box-shadow: inset 0 1px 3px rgba(16, 40, 80, .14), inset 0 0 0 1px rgba(255, 255, 255, .22);
+  transition: background .25s ease, box-shadow .25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .cell-switch--small {
-  width: var(--cell-switch-w-sm, 40px);
-  height: var(--cell-switch-h-sm, 24px);
+  width: var(--cell-switch-w-sm, 44px);
+  height: var(--cell-switch-h-sm, 26px);
 }
 
 .cell-switch.is-on {
-  background: var(--cell-primary, #1F7AEC);
+  background: var(--cell-switch-on, #34C759);
+  box-shadow: inset 0 1px 2px rgba(0, 40, 20, .20), inset 0 0 0 1px rgba(255, 255, 255, .20);
 }
 
 .cell-switch.is-disabled {
@@ -34,23 +37,35 @@
   position: absolute;
   top: 2px;
   left: 2px;
-  width: calc(var(--cell-switch-h, 28px) - 4px);
-  height: calc(var(--cell-switch-h, 28px) - 4px);
-  border-radius: 50%;
-  background: var(--cell-thumb, #ffffff);
-  box-shadow: 0 2px 6px var(--cell-thumb-shadow, rgba(16, 40, 80, .22));
-  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
+  width: calc(var(--cell-switch-h, 32px) - 4px);
+  height: calc(var(--cell-switch-h, 32px) - 4px);
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--cell-slider-thumb-a, #ffffff) 0%, var(--cell-slider-thumb-b, #E9F0FA) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 2px 5px rgba(16, 20, 30, .22),
+    0 1px 2px rgba(16, 20, 30, .12);
+  transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .2s ease;
 }
 
 .cell-switch--small .cell-switch__knob {
-  width: calc(var(--cell-switch-h-sm, 24px) - 4px);
-  height: calc(var(--cell-switch-h-sm, 24px) - 4px);
+  width: calc(var(--cell-switch-h-sm, 26px) - 4px);
+  height: calc(var(--cell-switch-h-sm, 26px) - 4px);
 }
 
 .cell-switch.is-on .cell-switch__knob {
-  transform: translateX(calc(var(--cell-switch-w, 48px) - var(--cell-switch-h, 28px)));
+  transform: translateX(calc(var(--cell-switch-w, 56px) - var(--cell-switch-h, 32px)));
 }
 
 .cell-switch--small.is-on .cell-switch__knob {
-  transform: translateX(calc(var(--cell-switch-w-sm, 40px) - var(--cell-switch-h-sm, 24px)));
+  transform: translateX(calc(var(--cell-switch-w-sm, 44px) - var(--cell-switch-h-sm, 26px)));
+}
+
+/* 按压：滑块横向拉长（iOS 手感） */
+.cell-switch--pressed .cell-switch__knob {
+  width: calc(var(--cell-switch-h, 32px) - 1px);
+}
+
+.cell-switch--small.cell-switch--pressed .cell-switch__knob {
+  width: calc(var(--cell-switch-h-sm, 26px) - 1px);
 }

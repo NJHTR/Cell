@@ -1,8 +1,14 @@
 /**
- * c-slider · 滑块
- * 单值滑块：拖动 / 点击轨道更新数值，按 step 吸附。
+ * c-slider · 滑块（液态玻璃风格）
+ *
+ * 默认 CSS 玻璃滑块：细玻璃轨道 + 填充渐变 + 白色玻璃胶囊滑块（按住 / 拖动时膨胀为透明透镜形态）。
+ * 传入 src（与页面全屏背景图一致）时切换为 WebGL 液态玻璃滑块：
+ *   轨道真实折射背景 + 滑块按住时升起为凸透镜（放大 / 折射轨道与背景），松手落回白色胶囊。
  * 事件：input（拖动中）、change（松手）
  */
+const { SliderRenderer } = require('../glass/slider-engine');
+const core = require('../glass/core');
+
 Component({
   externalClasses: ['custom-class'],
   properties: {
@@ -15,27 +21,82 @@ Component({
     disabled: { type: Boolean, value: false },
     /** 右侧显示当前数值 */
     showValue: { type: Boolean, value: false },
-    /** 自定义激活色（填充条与滑块描边） */
+    /** 自定义强调色（填充 / 滑块描边；WebGL 模式填着色） */
     activeColor: { type: String, value: '' },
+    /** 背景图地址：传入后启用 WebGL 液态玻璃滑块（与页面全屏背景图一致） */
+    src: { type: String, value: '' },
+    /** 强制使用 CSS 玻璃滑块 */
+    fallback: { type: Boolean, value: false },
+    /** WebGL 着色主题：light | dark */
+    theme: { type: String, value: 'light' },
   },
   data: {
     inner: 0,
     percent: 0,
+    dragging: false,
+    useGL: false,
+    webglFailed: false,
   },
   observers: {
     'value, min, max, step': function () {
       this._sync(this.data.value);
+      this._syncRendererRange();
+    },
+    'activeColor': function (c) {
+      if (this.renderer) this.renderer.setAccent(c);
+    },
+    'theme': function (t) {
+      if (this.renderer) this.renderer.setTheme(t);
+    },
+    'src, fallback': function () {
+      if (!this._attached) return;
+      const useGL = !!this.data.src && !this.data.fallback;
+      if (useGL !== this.data.useGL) {
+        this._setGL(useGL);
+      } else if (this.renderer && this.data.src) {
+        // 背景图变更：重建渲染器
+        this._destroyRenderer();
+        this._initRenderer();
+      }
     },
   },
   lifetimes: {
     attached() {
+      this._attached = true;
+      this._win = core.getWindowInfo();
       this._sync(this.data.value);
+      this.setData({ useGL: !!this.data.src && !this.data.fallback });
     },
     ready() {
-      this._measure();
+      this._ready = true;
+      if (this.data.useGL) {
+        this._initRenderer();
+      } else {
+        this._measure();
+      }
+    },
+    detached() {
+      this._attached = false;
+      this._destroyRenderer();
     },
   },
   methods: {
+    _setGL(useGL) {
+      this._destroyRenderer();
+      this.setData({ useGL: useGL, webglFailed: false }, () => {
+        if (useGL) {
+          if (this._ready) this._initRenderer();
+        } else {
+          this._measure();
+        }
+      });
+    },
+    _destroyRenderer() {
+      if (this.renderer) {
+        this.renderer.destroy();
+        this.renderer = null;
+      }
+    },
     _clamp(v) {
       const min = Number(this.data.min) || 0;
       const max = Number(this.data.max);
@@ -55,10 +116,16 @@ Component({
     },
     _sync(v) {
       const r = this._normalize(v);
-      if (r.value !== this.data.inner || r.percent !== this.data.percent) {
+      if (r.value !== this.data.inner || Math.abs(r.percent - this.data.percent) > 0.001) {
         this.setData({ inner: r.value, percent: r.percent });
       }
     },
+    _syncRendererRange() {
+      if (!this.renderer) return;
+      this.renderer.setRange(this.data.min, this.data.max, this.data.step, this.data.inner);
+    },
+
+    /* ================= CSS 玻璃滑块 ================= */
     _measure(cb) {
       const self = this;
       this.createSelectorQuery()
@@ -74,32 +141,45 @@ Component({
     _touchX(e) {
       const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
       if (!t) return null;
-      if (t.clientX !== undefined) return t.clientX;
-      if (t.pageX !== undefined) return t.pageX;
+      if (typeof t.clientX === 'number') return t.clientX;
+      if (typeof t.pageX === 'number') return t.pageX;
       return null;
     },
     onTouchStart(e) {
       if (this.data.disabled) return;
       this._dragging = true;
-      this._fromEvent(e);
+      this.setData({ dragging: true });
+      const x = this._touchX(e);
+      if (x === null) return;
+      if (!this._rect) {
+        this._measure(() => this._cssStart(x));
+        return;
+      }
+      this._cssStart(x);
+    },
+    _cssStart(x) {
+      const r = this._rect;
+      if (!r || !r.width) return;
+      const thumbX = r.left + (this.data.percent / 100) * r.width;
+      // 按在滑块附近 24px 内：抓起并相对拖动不跳变；点轨道其他位置：直接定位
+      this._grab = Math.abs(x - thumbX) <= 24 ? thumbX - x : 0;
+      this._applyX(x + this._grab);
     },
     onTouchMove(e) {
       if (this.data.disabled || !this._dragging) return;
-      this._fromEvent(e);
+      const x = this._touchX(e);
+      if (x === null) return;
+      if (!this._rect) {
+        this._measure(() => this._applyX(x + (this._grab || 0)));
+        return;
+      }
+      this._applyX(x + (this._grab || 0));
     },
     onTouchEnd() {
       if (!this._dragging) return;
       this._dragging = false;
+      this.setData({ dragging: false });
       this.triggerEvent('change', { value: this.data.inner });
-    },
-    _fromEvent(e) {
-      const x = this._touchX(e);
-      if (x === null) return;
-      if (!this._rect) {
-        this._measure(() => this._applyX(x));
-        return;
-      }
-      this._applyX(x);
     },
     _applyX(x) {
       const r = this._rect;
@@ -113,6 +193,90 @@ Component({
         this.setData({ inner: next.value, percent: next.percent });
         this.triggerEvent('input', { value: next.value });
       }
+    },
+
+    /* ================= WebGL 液态玻璃滑块 ================= */
+    _initRenderer(retry) {
+      const self = this;
+      const attempt = retry || 0;
+      this.createSelectorQuery()
+        .select('#cellSliderCanvas')
+        .fields({ node: true, size: true, rect: true })
+        .exec((res) => {
+          const info = res && res[0];
+          if (!info || !info.node) {
+            if (attempt < 3) {
+              setTimeout(function () {
+                self._initRenderer(attempt + 1);
+              }, 120);
+              return;
+            }
+            self._fail('canvas 节点不可用');
+            return;
+          }
+          self._canvasRect = { left: info.left, top: info.top, width: info.width, height: info.height };
+          const win = self._win || core.getWindowInfo();
+          try {
+            if (self.renderer) self.renderer.destroy();
+            self.renderer = new SliderRenderer({
+              canvas: info.node,
+              rect: self._canvasRect,
+              windowWidth: win.windowWidth,
+              windowHeight: win.windowHeight,
+              pixelRatio: win.pixelRatio,
+              src: self.data.src,
+              min: self.data.min,
+              max: self.data.max,
+              step: self.data.step,
+              value: self.data.inner,
+              accent: self.data.activeColor,
+              theme: self.data.theme,
+              onInput: (value) => {
+                const r = self._normalize(value);
+                self.setData({ inner: r.value, percent: r.percent });
+                self.triggerEvent('input', { value: r.value });
+              },
+              onChange: (value) => {
+                self.triggerEvent('change', { value: value });
+              },
+              onReady: () => {
+                self.triggerEvent('ready');
+              },
+              onError: (msg) => self._fail(msg),
+            });
+          } catch (e) {
+            self._fail(e && e.message ? e.message : String(e));
+          }
+        });
+    },
+    _fail(msg) {
+      if (this.data.webglFailed) return;
+      this.setData({ webglFailed: true }, () => this._measure());
+      this.triggerEvent('error', { message: msg });
+    },
+    _glPoint(e) {
+      const t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]);
+      if (!t) return null;
+      if (typeof t.x === 'number') return { x: t.x, y: t.y };
+      const r = this._canvasRect || { left: 0, top: 0 };
+      return { x: (t.clientX || 0) - r.left, y: (t.clientY || 0) - r.top };
+    },
+    onGLStart(e) {
+      if (this.data.disabled || !this.renderer) return;
+      const p = this._glPoint(e);
+      if (!p) return;
+      this.setData({ dragging: true });
+      this.renderer.touchStart(p);
+    },
+    onGLMove(e) {
+      if (this.data.disabled || !this.renderer) return;
+      const p = this._glPoint(e);
+      if (p) this.renderer.touchMove(p);
+    },
+    onGLEnd() {
+      if (!this.renderer) return;
+      this.setData({ dragging: false });
+      this.renderer.touchEnd();
     },
   },
 });

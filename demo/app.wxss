@@ -1,51 +1,76 @@
-/* Cell UI 示例小程序 · 全局样式 */
+/* Cell UI 示例小程序 · 全局样式（Apple Liquid Glass 风格壁纸 + 玻璃演示容器） */
 @import "./cell/tokens.wxss";
 @import "./cell/base.wxss";
 
 page {
-  background: #EEF5FE;
+  background: #E8EFFA;
   color: #10151C;
   font-family: var(--cell-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif);
   -webkit-font-smoothing: antialiased;
 }
 
+/* 页面壁纸：柔和的彩色光晕渐变，让玻璃材质有层次可折射 */
 .page {
   min-height: 100vh;
   box-sizing: border-box;
-  background: var(--cell-bg-page, #EEF5FE);
   color: var(--cell-ink-0, #10151C);
+  background-color: #E8EFFA;
+  background-image:
+    radial-gradient(58% 40% at 84% 2%, rgba(122, 184, 255, .62) 0%, rgba(122, 184, 255, 0) 70%),
+    radial-gradient(52% 38% at 4% 22%, rgba(190, 160, 255, .46) 0%, rgba(190, 160, 255, 0) 70%),
+    radial-gradient(66% 42% at 92% 74%, rgba(255, 186, 150, .50) 0%, rgba(255, 186, 150, 0) 70%),
+    radial-gradient(56% 40% at 8% 98%, rgba(124, 222, 255, .42) 0%, rgba(124, 222, 255, 0) 70%),
+    linear-gradient(180deg, #F3F8FF 0%, #E8F0FB 52%, #EDF2FC 100%);
+  background-attachment: fixed;
+}
+
+.page.cell-theme-dark {
+  background-color: #0A1830;
+  background-image:
+    radial-gradient(60% 42% at 84% 0%, rgba(40, 110, 220, .42) 0%, rgba(40, 110, 220, 0) 70%),
+    radial-gradient(52% 40% at 0% 30%, rgba(120, 80, 220, .34) 0%, rgba(120, 80, 220, 0) 70%),
+    radial-gradient(66% 44% at 92% 82%, rgba(220, 120, 80, .26) 0%, rgba(220, 120, 80, 0) 70%),
+    linear-gradient(180deg, #0B1B36 0%, #0A1428 100%);
 }
 
 .page-body {
-  padding: 8px 16px 48px;
+  padding: 8px 16px 56px;
   box-sizing: border-box;
 }
 
 .section {
-  margin-top: 22px;
+  margin-top: 26px;
 }
 
 .section__title {
-  margin: 0 4px 10px;
-  font-size: 14px;
+  margin: 0 6px 10px;
+  font-size: 15px;
   font-weight: 600;
+  letter-spacing: .1px;
   line-height: 1.4;
   color: var(--cell-ink-0, #10151C);
 }
 
 .section__desc {
-  margin: -4px 4px 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--cell-ink-2, #93a1b2);
+  margin: -4px 6px 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--cell-ink-1, #667689);
 }
 
+/* 演示容器：与 c-card regular 同款玻璃材质 */
 .demo-box {
-  padding: 14px;
+  padding: 16px;
   box-sizing: border-box;
-  border-radius: var(--cell-card-radius, 16px);
-  background: var(--cell-flat-card, #ffffff);
-  border: 1px solid var(--cell-flat-line, rgba(16, 21, 28, .06));
+  border-radius: 24px;
+  background: linear-gradient(155deg, var(--cell-glass-a, rgba(255, 255, 255, .62)) 0%, var(--cell-glass-b, rgba(255, 255, 255, .36)) 100%);
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    inset 0 -1px 0 var(--cell-glass-rim-bot, rgba(16, 40, 80, .10)),
+    var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
+  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
 }
 
 .row {
@@ -62,16 +87,16 @@ page {
 .col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .muted {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--cell-ink-1, #667689);
 }
 
 .value {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--cell-ink-0, #10151C);
   font-variant-numeric: tabular-nums;

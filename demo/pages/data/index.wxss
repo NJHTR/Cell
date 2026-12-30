@@ -1,16 +1,143 @@
 .card-text {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--cell-ink-1, #667689);
 }
 
-.glass-bg {
-  padding: 14px;
-  border-radius: var(--cell-card-radius, 16px);
-  background:
-    radial-gradient(90% 80% at 10% 10%, #cfe4ff 0%, transparent 60%),
-    radial-gradient(80% 90% at 95% 90%, #ffd9c7 0%, transparent 60%),
-    linear-gradient(135deg, #e8f1ff 0%, #f5f0ff 55%, #fff1e8 100%);
+/* 项目进度卡片 */
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(160deg, #4BA3FF 0%, #0F7BEF 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 14px rgba(31, 122, 236, .28);
+}
+
+.stat-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.stat-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.stat-sub {
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--cell-ink-1, #667689);
+}
+
+.stat-val {
+  flex: none;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+  line-height: 1;
+  color: var(--cell-ink-0, #10151C);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-unit {
+  margin-left: 1px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cell-ink-1, #667689);
+}
+
+.stat-metrics {
+  display: flex;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.stat-metric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.stat-metric + .stat-metric {
+  border-left: 1px solid var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.stat-metric__num {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cell-ink-0, #10151C);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-metric__num--amber {
+  color: var(--cell-tone-amber, #D98600);
+}
+
+.stat-metric__num--green {
+  color: var(--cell-tone-green, #1E9E72);
+}
+
+.stat-metric__label {
+  font-size: 12px;
+  color: var(--cell-ink-1, #667689);
+}
+
+/* 清透玻璃卡片：图片底 */
+.photo-wrap {
+  border-radius: 24px;
+  overflow: hidden;
+  background: url("/assets/bg-sky.jpg") center / cover no-repeat;
+  box-shadow: var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14));
+}
+
+.photo-desc {
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 6px rgba(0, 20, 50, .25);
+}
+
+.photo-tags {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+/* 工具条卡片 */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tool-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cell-ink-0, #10151C);
+  background: rgba(255, 255, 255, .42);
+  border: 1px solid rgba(255, 255, 255, .6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
 }
 
 .badge-row {
@@ -19,10 +146,11 @@
 }
 
 .badge-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--cell-flat-sub, #eef2f7);
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .5);
+  border: 1px solid rgba(255, 255, 255, .65);
   display: flex;
   align-items: center;
   justify-content: center;

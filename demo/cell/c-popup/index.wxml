@@ -1,6 +1,7 @@
 <view wx:if="{{show}}" class="cell-popup cell-popup--{{position}} {{round ? 'is-round' : ''}} custom-class" style="z-index:{{zIndex}}">
   <view class="cell-popup__mask" bindtap="onMaskTap" catchtouchmove="noop"></view>
   <view class="cell-popup__panel">
+    <view wx:if="{{round && position === 'bottom'}}" class="cell-popup__grabber"></view>
     <view wx:if="{{closeable}}" class="cell-popup__close" hover-class="cell-pressed" aria-role="button" aria-label="关闭" bindtap="onCloseTap">
       <view class="cell-ic cell-ic--close cell-popup__close-ic"></view>
     </view>
