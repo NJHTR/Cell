@@ -424,6 +424,89 @@
   });
 
   define({
+    id: 'segmented', name: 'Segmented', cn: '分段控件', cat: 'form', doc: 'docs/components/form.md',
+    summary: '2–5 个互斥选项的玻璃分段控件：按住当前选中项左右拖动即可切换（1:1 跟手、跨段即选中），松手弹性吸附；也可以直接点击。',
+    demos: [
+      {
+        title: '分段控件',
+        desc: '在预览中点击选项，或按住选中的那一项左右拖动：透镜跟手滑动，跨过哪一段就选中哪一段。',
+        center: true,
+        controls: [
+          { key: 'count', label: '选项个数', options: [['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']], default: '3' },
+          { key: 'disabled', label: '整组禁用', options: [['', '否'], ['1', '是']], default: '' },
+          { key: 'size', label: '尺寸', options: [['default', '默认'], ['small', '小']], default: 'default' },
+        ],
+        render: function (s) {
+          var sets = {
+            '2': [{ label: '浅色', value: 'light' }, { label: '深色', value: 'dark' }],
+            '3': [{ label: '全部', value: 'all' }, { label: '进行中', value: 'doing' }, { label: '已完成', value: 'done' }],
+            '4': [{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }, { label: '年', value: 'year' }],
+            '5': [{ label: '首页', value: 'home' }, { label: '发现', value: 'explore' }, { label: '动态', value: 'feed' }, { label: '消息', value: 'chat' }, { label: '我', value: 'me' }],
+          };
+          var items = sets[s.count];
+          var cls = 'cell-segmented' + (s.size === 'small' ? ' cell-segmented--small' : '') + (s.disabled === '1' ? ' is-disabled' : '');
+          var n = items.length;
+          var w = (100 / n).toFixed(4);
+          return '<div class="demo-row" style="justify-content:center;width:100%">' +
+            '<div class="' + cls + '" data-segmented data-count="' + n + '" data-active="0">' +
+            '<div class="cell-segmented__track">' +
+            '<div class="cell-segmented__lens" style="left:0%;width:' + w + '%"></div>' +
+            items.map(function (it, i) {
+              return '<div class="cell-segmented__item' + (i === 0 ? ' is-active' : '') + '" data-seg-index="' + i + '"><span class="cell-segmented__label">' + H.esc(it.label) + '</span></div>';
+            }).join('') +
+            '</div></div></div>';
+        },
+        wxml: function (s) {
+          var a = ['items="{{items}}"', 'value="{{value}}"'];
+          if (s.size === 'small') a.push('size="small"');
+          if (s.disabled === '1') a.push('disabled');
+          a.push('bind:change="onChange"');
+          return '<c-segmented ' + a.join(' ') + ' />';
+        },
+        js: function (s) {
+          var sets = {
+            '2': "[{ label: '浅色', value: 'light' }, { label: '深色', value: 'dark' }]",
+            '3': "[{ label: '全部', value: 'all' }, { label: '进行中', value: 'doing' }, { label: '已完成', value: 'done' }]",
+            '4': "[{ label: '日', value: 'day' }, { label: '周', value: 'week' }, { label: '月', value: 'month' }, { label: '年', value: 'year' }]",
+            '5': "[{ label: '首页', value: 'home' }, { label: '发现', value: 'explore' }, { label: '动态', value: 'feed' }, { label: '消息', value: 'chat' }, { label: '我', value: 'me' }]",
+          };
+          return 'Page({\n  data: {\n    items: ' + sets[s.count] + ",\n    value: 'all',\n  },\n  onChange(e) {\n    // 拖动过程中每跨过一段就会实时触发\n    this.setData({ value: e.detail.value });\n  },\n});";
+        },
+      },
+      {
+        title: '小尺寸与禁用',
+        desc: 'small 尺寸（28px 段高）适合紧凑工具栏；整组禁用时透镜与文字一起降低透明度。',
+        center: true,
+        render: function () {
+          return '<div class="demo-col" style="align-items:center;gap:16px">' +
+            '<div class="cell-segmented cell-segmented--small" data-segmented data-count="3" data-active="1"><div class="cell-segmented__track"><div class="cell-segmented__lens" style="left:33.3333%;width:33.3333%"></div>' +
+            '<div class="cell-segmented__item" data-seg-index="0"><span class="cell-segmented__label">日</span></div>' +
+            '<div class="cell-segmented__item is-active" data-seg-index="1"><span class="cell-segmented__label">周</span></div>' +
+            '<div class="cell-segmented__item" data-seg-index="2"><span class="cell-segmented__label">月</span></div></div></div>' +
+            '<div class="cell-segmented is-disabled" data-segmented data-count="3" data-active="0"><div class="cell-segmented__track"><div class="cell-segmented__lens" style="left:0%;width:33.3333%"></div>' +
+            '<div class="cell-segmented__item is-active" data-seg-index="0"><span class="cell-segmented__label">全部</span></div>' +
+            '<div class="cell-segmented__item" data-seg-index="1"><span class="cell-segmented__label">进行中</span></div>' +
+            '<div class="cell-segmented__item" data-seg-index="2"><span class="cell-segmented__label">已完成</span></div></div></div>' +
+            '</div>';
+        },
+        wxml: function () {
+          return '<c-segmented size="small" items="{{items}}" value="{{value}}" bind:change="onChange" />\n<c-segmented disabled items="{{items}}" value="all" />';
+        },
+      },
+    ],
+    api: {
+      props: [
+        ['items', 'string[] | { label, value?, icon?, disabled? }[]', '[]', '选项列表（等分宽度）'],
+        ['value', 'string | number', "''", '当前选中值（受控）'],
+        ['disabled', 'boolean', 'false', '整组禁用'],
+        ['size', "'default' | 'small'", 'default', '段高 36 / 28px'],
+      ],
+      events: [['change', '{ value, index }', '选中变化（点击，或拖动跨段时实时触发）']],
+      slots: [],
+    },
+  });
+
+  define({
     id: 'switch', name: 'Switch', cn: '开关', cat: 'form', doc: 'docs/components/form.md',
     summary: 'iOS 风格玻璃开关：两种尺寸，按压时滑块拉伸，支持自定义开启颜色与禁用。',
     demos: [

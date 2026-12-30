@@ -69,3 +69,13 @@
 .cell-switch--small.cell-switch--pressed .cell-switch__knob {
   width: calc(var(--cell-switch-h-sm, 26px) - 1px);
 }
+
+/* 拖动中：滑块横向拉长并关闭过渡，1:1 跟手（位置由内联 transform 写入） */
+.cell-switch.is-dragging .cell-switch__knob {
+  width: calc(var(--cell-switch-h, 32px) - 1px);
+  transition: none;
+}
+
+.cell-switch--small.is-dragging .cell-switch__knob {
+  width: calc(var(--cell-switch-h-sm, 26px) - 1px);
+}

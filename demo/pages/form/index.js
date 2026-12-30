@@ -17,6 +17,8 @@ Page({
       stepVal: 10,
       city: '',
       plan: '',
+      view: 'all',
+      segSmall: 'list',
       hobbies: ['reading'],
       level: 'mid',
       notify: true,
@@ -38,6 +40,17 @@ Page({
       ],
     },
     cities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+    segItems: [
+      { label: '全部', value: 'all' },
+      { label: '进行中', value: 'doing' },
+      { label: '已完成', value: 'done' },
+      { label: '已归档', value: 'archived' },
+    ],
+    segItems2: [
+      { label: '列表', value: 'list', icon: 'grid' },
+      { label: '卡片', value: 'card', icon: 'image' },
+      { label: '统计', value: 'chart', icon: 'doc' },
+    ],
     plans: [
       { label: '标准版', value: 'standard' },
       { label: '专业版', value: 'pro' },

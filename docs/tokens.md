@@ -83,6 +83,11 @@ page,
 | `--cell-input-border` | `rgba(255, 255, 255, .72)` | `rgba(255, 255, 255, .16)` |
 | `--cell-switch-off` | `rgba(120, 120, 128, .20)` | `rgba(255, 255, 255, .20)` |
 | `--cell-switch-on` | `#34C759` | `#30D158` |
+| `--cell-seg-well` | `rgba(0, 0, 0, .06)` | `rgba(0, 0, 0, .22)` |
+| `--cell-seg-lens-bg` | `#ffffff` | `rgba(255, 255, 255, .20)` |
+| `--cell-seg-lens-border` | `rgba(0, 0, 0, .05)` | `rgba(255, 255, 255, .22)` |
+| `--cell-seg-lens-shadow` | `0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9)` | `0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28)` |
+| `--cell-seg-lens-shadow-held` | `0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95)` | `0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36)` |
 | `--cell-slider-track` | `rgba(255, 255, 255, .52)` | `rgba(255, 255, 255, .18)` |
 | `--cell-slider-rail-line` | `rgba(255, 255, 255, .82)` | `rgba(255, 255, 255, .30)` |
 | `--cell-slider-fill-a` | `#4BA3FF` | `#5BB4FF` |

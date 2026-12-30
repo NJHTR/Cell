@@ -1,6 +1,6 @@
 # 表单组件
 
-`c-form` · `c-form-item` · `c-input` · `c-textarea` · `c-code-input` · `c-search-bar` · `c-stepper` · `c-select` · `c-switch` · `c-slider` · `c-checkbox` / `c-checkbox-group` · `c-radio` / `c-radio-group`
+`c-form` · `c-form-item` · `c-input` · `c-textarea` · `c-code-input` · `c-search-bar` · `c-stepper` · `c-select` · `c-segmented` · `c-switch` · `c-slider` · `c-checkbox` / `c-checkbox-group` · `c-radio` / `c-radio-group`
 
 ![表单组件](../images/preview-form.png)
 
@@ -611,3 +611,64 @@ Page({
 | `close` | — | 面板关闭（选中 / 取消 / 点击遮罩） |
 
 无插槽。
+
+
+---
+
+## c-segmented 分段控件
+
+2–5 个互斥选项的玻璃分段控件，借鉴自 [liquid-glass-react](https://github.com/Tsdsj/liquid-glass-react) 的 `GlassSegmentedControl`（MIT）：外层是胶囊玻璃（含内凹轨道 `--cell-seg-well`），选中透镜为白色 / 深色胶囊。
+
+- **不只是点击**：按住当前选中项左右拖动，透镜 1:1 跟手并随速度/阻力拉伸，**跨过哪一段就实时选中哪一段**（拖动过程中就会触发 `change`）；松手后透镜以弹性曲线吸附到最近的分段。
+- 按在未选中项上是一次点击，透镜会滑过去，而不是跳过来；两端各有 4px 橡皮筋余量（运行时夹在轨道内）。
+- 所有分段等宽（`flex: 1`），不依赖额外测量。
+
+```xml
+<c-segmented items="{{items}}" value="{{value}}" bind:change="onChange" />
+
+<!-- 小尺寸 -->
+<c-segmented size="small" items="{{items}}" value="{{value}}" bind:change="onChange" />
+
+<!-- 整组禁用 -->
+<c-segmented disabled items="{{items}}" value="all" />
+```
+
+```js
+Page({
+  data: {
+    items: [
+      { label: '全部', value: 'all' },
+      { label: '进行中', value: 'doing' },
+      { label: '已完成', value: 'done' },
+    ],
+    value: 'all',
+  },
+  onChange(e) {
+    // e.detail = { value, index }；拖动跨段时实时触发
+    this.setData({ value: e.detail.value });
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `items` | `string[] \| { label, value?, icon?, disabled? }[]` | `[]` | 选项列表（等分宽度；`icon` 为内置图标名，组内请统一使用或统一不用） |
+| `value` | `String \| Number` | `''` | 当前选中值（受控） |
+| `disabled` | `Boolean` | `false` | 整组禁用 |
+| `size` | `String` | `'default'` | `default`（段高 36px）\| `small`（段高 28px） |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `change` | `{ value, index }` | 选中变化：点击某个分段，或拖动跨过某个分段时实时触发 |
+
+### 令牌
+
+新增 `--cell-seg-well`（内凹轨道底色）、`--cell-seg-lens-bg` / `--cell-seg-lens-border` / `--cell-seg-lens-shadow` / `--cell-seg-lens-shadow-held`（选中透镜），浅 / 深主题各一套，可在 `app.wxss` 覆盖。
+
+无插槽。
+
+> `c-switch` 也同步支持「拖动甩动」：按住滑块左右拖动时 1:1 跟手并横向拉长，松手按当前位置决定开 / 关；`c-stepper` 支持按住 − / + 连发（约 420ms 后每 90ms 一步，到边界自动停止）。

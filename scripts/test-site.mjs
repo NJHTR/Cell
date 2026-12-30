@@ -250,6 +250,54 @@ await page.locator('#menuBtn').click();
 ok(await page.evaluate(() => document.body.classList.contains('sidebar-open')), '移动端侧边栏可打开');
 await shot('mobile-button');
 
+/* 12. v0.5：分段控件 / 演示设置 / 本页目录 / 命令面板 / 复制 */
+console.log('v0.5 吸收特性');
+await page.setViewportSize({ width: 1280, height: 900 });
+await page.goto(BASE + '#/c/segmented', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+const segDemo = page.locator('.demo-card').first();
+await segDemo.locator('.cell-segmented__item').nth(2).click();
+ok(await segDemo.locator('.cell-segmented__item').nth(2).evaluate((el) => el.classList.contains('is-active')), 'Segmented 点击切换');
+const segTrack = segDemo.locator('.cell-segmented__track');
+const segBox = await segTrack.boundingBox();
+await page.mouse.move(segBox.x + segBox.width * 0.83, segBox.y + segBox.height / 2);
+await page.mouse.down();
+await page.mouse.move(segBox.x + segBox.width * 0.15, segBox.y + segBox.height / 2, { steps: 6 });
+ok(await segDemo.locator('.cell-segmented__track').evaluate((el) => el.classList.contains('is-dragging')), 'Segmented 按住选中项可拖动');
+await page.mouse.up();
+ok(await segDemo.locator('.cell-segmented__item').nth(0).evaluate((el) => el.classList.contains('is-active')), 'Segmented 拖到第一段即选中');
+
+await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+ok(await page.locator('.demo-settings').count() === 1, '演示设置条已插入');
+await page.locator('[data-demo-scheme] button[data-value="dark"]').click();
+ok(await page.locator('.preview-frame').first().evaluate((el) => el.classList.contains('cell-theme-dark')), '演示外观切换为深色');
+await page.locator('[data-demo-surface] button[data-value="media"]').click();
+ok(await page.locator('.preview-frame').first().getAttribute('data-surface') === 'media', '演示背景切换为图片');
+await page.locator('[data-demo-scheme] button[data-value="auto"]').click();
+await page.locator('[data-demo-surface] button[data-value="plain"]').click();
+ok(await page.locator('.page-outline').isVisible(), '宽屏显示本页目录');
+ok(await page.locator('.page-outline .outline-link').count() >= 3, '本页目录包含演示与 API');
+
+await page.locator('#searchBtn').click();
+await page.waitForTimeout(150);
+ok(await page.locator('#palette').isVisible(), '命令面板可打开');
+await page.locator('#paletteInput').fill('验证码');
+await page.waitForTimeout(100);
+const palText = await page.locator('#paletteList').textContent();
+ok(/CodeInput|验证码/.test(palText), '命令面板可搜索到验证码输入');
+await page.keyboard.press('Enter');
+await page.waitForTimeout(400);
+ok(await page.evaluate(() => location.hash) === '#/c/code-input', '命令面板回车可跳转');
+
+await page.locator('.demo-card').first().locator('.demo-modes button', { hasText: '源码' }).click();
+await page.waitForTimeout(100);
+ok(await page.locator('.code-copy').count() > 0, '代码块带复制按钮');
+await page.locator('.code-copy').first().click();
+await page.waitForTimeout(200);
+const copyText = await page.locator('.code-copy').first().textContent();
+ok(copyText === '已复制' || copyText === '复制失败', '复制按钮有反馈：' + copyText);
+
 ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
 
 const failed = results.filter((r) => !r.ok);

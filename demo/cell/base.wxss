@@ -244,3 +244,17 @@
   from { opacity: 0; transform: translate3d(24px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
+
+/* 减少动效：尊重系统偏好，关闭过渡与动画（吸收自 Apple HIG / liquid-glass-react） */
+@media (prefers-reduced-motion: reduce) {
+  .cell-btn, .cell-btn *, .cell-switch, .cell-switch *, .cell-slider, .cell-slider *,
+  .cell-tabs, .cell-tabs *, .cell-tab-bar, .cell-tab-bar *, .cell-tag, .cell-tag *,
+  .cell-cell, .cell-cell *, .cell-popup__mask, .cell-popup__panel, .cell-dialog__mask,
+  .cell-dialog__panel, .cell-action-sheet__mask, .cell-action-sheet__panel,
+  .cell-drawer__mask, .cell-drawer__panel, .cell-select__mask, .cell-select__panel,
+  .cell-toast__box, .cell-code__cursor, .cell-segmented, .cell-segmented *,
+  .cell-loading__spinner, .cell-progress__inner {
+    animation: none !important;
+    transition: none !important;
+  }
+}

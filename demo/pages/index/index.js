@@ -19,7 +19,7 @@ Page({
           { name: 'Textarea 文本域', icon: 'doc', desc: '多行文本 · 字数统计 · 自动高度', url: '/pages/form/index' },
           { name: 'CodeInput 验证码输入', icon: 'shield', desc: '分格输入 · 4 / 6 位 · 掩码', url: '/pages/form/index' },
           { name: 'SearchBar 搜索栏 · Stepper 步进器', icon: 'search', desc: '胶囊搜索框 / 数字加减', url: '/pages/form/index' },
-          { name: 'Select 选择器', icon: 'filter', desc: '底部玻璃选项面板', url: '/pages/form/index' },
+          { name: 'Select 选择器 · Segmented 分段控件', icon: 'filter', desc: '底部选项面板 / 可拖动分段控件', url: '/pages/form/index' },
           { name: 'Switch · Slider · Checkbox · Radio', icon: 'settings', desc: '开关 / 滑块 / 复选 / 单选', url: '/pages/form/index' },
           { name: 'Form 表单', icon: 'check-circle', desc: '校验规则 · 错误提示 · 统一提交', url: '/pages/form/index' },
         ],

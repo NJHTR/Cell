@@ -89,7 +89,7 @@
       ['sparkle', '真 WebGL 液态玻璃', 'Dock、玻璃面板、滑块三个独立引擎：圆角 SDF、边缘折射、RGB 色散、12 点模糊与弹簧物理，都是着色器实时算出来的。'],
       ['grid', '形态穷举 + 源码同步', '每个组件页都可以切换类型、尺寸、状态等选项，预览与 WXML / JS 源码同步更新——看到什么形态，就拿到什么代码。'],
       ['eye', '令牌化深浅双主题', 'scripts/tokens.mjs 单一数据源生成 114 个 CSS 变量；根节点加 class="cell-theme-dark" 即可整站切换。'],
-      ['book', '36 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select）、表格、卡片、弹窗、抽屉、提示、底部导航一应俱全。'],
+      ['book', '37 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select / Segmented）、表格、卡片、弹窗、抽屉、提示、底部导航一应俱全。'],
       ['shield', '零运行时依赖', '纯原生 Component / WXML / WXSS（外加自研 WebGL 引擎），无第三方包；可直接复制 miniprogram_dist 到项目中使用。'],
       ['settings', '可组合 · 可定制', '原子组件不绑定业务；custom-class 外部样式类、插槽、relations 分组组件与令牌覆盖，方便二次封装。'],
     ];
@@ -98,13 +98,13 @@
         '<div class="hero__copy">' +
           '<span class="eyebrow"><span class="eyebrow__dot"></span>WeChat Mini Program · Liquid Glass</span>' +
           '<h1 class="hero__title">Cell UI</h1>' +
-          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>36 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码。</p>' +
+          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>37 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码。</p>' +
           '<div class="hero__actions">' +
             '<a class="btn-link btn-link--primary" href="#/c/button">浏览组件 →</a>' +
             '<a class="btn-link btn-link--ghost" href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub 源码 ↗</a>' +
           '</div>' +
           '<div class="hero__stats">' +
-            '<div class="hero__stat"><b>36</b><span>原子组件</span></div>' +
+            '<div class="hero__stat"><b>37</b><span>原子组件</span></div>' +
             '<div class="hero__stat"><b>45</b><span>内置图标</span></div>' +
             '<div class="hero__stat"><b>3</b><span>WebGL 引擎</span></div>' +
             '<div class="hero__stat"><b>2</b><span>深浅主题</span></div>' +
@@ -129,7 +129,7 @@
 
       '<section class="landing-section" id="components">' +
         '<div class="landing-section__head"><h2 class="landing-section__title">组件总览</h2>' +
-        '<p class="landing-section__desc">按 6 个分类组织 36 个原子组件；点击任意分类进入交互文档。</p></div>' +
+        '<p class="landing-section__desc">按 6 个分类组织 37 个原子组件；点击任意分类进入交互文档。</p></div>' +
         '<div class="cat-grid">' + CELL.categories.map(function (cat) {
           var items = cat.components.map(function (id) { return CELL.components[id] ? CELL.components[id].cn : id; }).join(' · ');
           return '<a class="cat-card" href="#/c/' + cat.components[0] + '">' +
@@ -168,7 +168,7 @@
     if (demo.js) blocks.push({ file: 'index.js', code: demo.js(state) });
     return blocks.map(function (b) {
       var lang = /\.js$/.test(b.file) ? 'JavaScript' : (/\.json$/.test(b.file) ? 'JSON' : 'WXML');
-      return '<div class="code-block"><div class="code-block__head"><span>' + esc(b.file) + '</span><span>' + lang + '</span></div><pre><code>' + esc(b.code) + '</code></pre></div>';
+      return '<div class="code-block"><div class="code-block__head"><span>' + esc(b.file) + '</span><span class="code-block__meta"><span>' + lang + '</span><button type="button" class="code-copy" data-copy>复制</button></span></div><pre><code>' + esc(b.code) + '</code></pre></div>';
     }).join('');
   }
 
@@ -183,6 +183,8 @@
 
     var card = document.createElement('section');
     card.className = 'demo-card';
+    card.id = comp.id + '-demo-' + index;
+    card.setAttribute('data-spy', '');
     card.innerHTML =
       '<div class="demo-head"><h3>' + esc(demo.title) + '</h3>' + (demo.desc ? '<p>' + esc(demo.desc) + '</p>' : '') + '</div>' +
       '<div class="demo-bar">' +
@@ -287,7 +289,7 @@
     if (api.methods && api.methods.length) parts.push(table('Methods 实例方法', ['方法', '返回值 / 回调', '说明'], api.methods));
     (api.extra || []).forEach(function (t) { parts.push(table(t.title, t.columns, t.rows)); });
     if (!parts.length) return '';
-    return '<h2 class="comp-section-title">API</h2><div class="api-grid">' + parts.join('') + '</div>';
+    return '<h2 class="comp-section-title" id="api" data-spy>API</h2><div class="api-grid">' + parts.join('') + '</div>';
   }
 
   function pagerHtml(prev, next) {
@@ -309,7 +311,11 @@
     if (comp.article) {
       wrap.innerHTML = comp.article + pagerHtml(prev, next);
     } else {
+      var outlineLinks = (comp.demos || []).map(function (d, i) {
+        return '<button type="button" class="outline-link" data-target="' + comp.id + '-demo-' + i + '">' + esc(d.title) + '</button>';
+      }).join('') + '<button type="button" class="outline-link" data-target="api">API</button>';
       wrap.innerHTML =
+        '<div class="comp-layout"><div class="comp-main">' +
         '<div class="crumb"><a href="#/">首页</a><span class="sep">/</span><span>' + esc(cat.name) + '</span><span class="sep">/</span><span>' + esc(comp.name) + '</span></div>' +
         '<div class="comp-head">' +
           '<div>' +
@@ -324,7 +330,8 @@
         '<h2 class="comp-section-title" style="margin-top:26px">交互演示</h2>' +
         '<div class="demos"></div>' +
         apiHtml(comp) +
-        pagerHtml(prev, next);
+        pagerHtml(prev, next) +
+        '</div><nav class="page-outline" aria-label="本页内容"><div class="page-outline__title">本页内容</div>' + outlineLinks + '</nav></div>';
 
       var demosEl = wrap.querySelector('.demos');
       (comp.demos || []).forEach(function (demo, i) {
@@ -338,6 +345,7 @@
     requestAnimationFrame(function () {
       wrap.querySelectorAll('[data-tabs]').forEach(layoutTabs);
     });
+    document.dispatchEvent(new CustomEvent('cell:page', { detail: { comp: comp, wrap: wrap, article: !!comp.article } }));
   }
 
   /* ---------------- 预览增强：交互 ---------------- */
@@ -868,6 +876,7 @@
       window.scrollTo(0, 0);
     } else {
       renderHome(main);
+      document.dispatchEvent(new CustomEvent('cell:page', { detail: { home: true, wrap: main } }));
       markSidebar('');
       document.querySelectorAll('.topnav a[data-topnav]').forEach(function (a) {
         a.classList.toggle('is-active', a.dataset.topnav === 'home' && !route.anchor);

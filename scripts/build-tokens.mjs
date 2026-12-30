@@ -16,7 +16,7 @@ const section = (title) => `\n  /* ---- ${title} ---- */\n`;
 const GROUPS = [
   ['文字与线条', ['ink-0', 'ink-1', 'ink-2', 'ink-3', 'line']],
   ['品牌与语义色', ['brand', 'brand-soft', 'brand-soft-line', 'primary', 'primary-pressed', 'primary-shadow', 'on-primary', 'tone-blue', 'tone-amber', 'tone-green', 'tone-blue-soft', 'tone-amber-soft', 'tone-green-soft', 'coral', 'coral-soft', 'green', 'danger', 'danger-soft', 'tri-blue', 'tri-neutral']],
-  ['表面与交互', ['bg-page', 'flat-card', 'flat-line', 'flat-sub', 'flat-active', 'solid-bg', 'solid-line', 'input-bg', 'input-border', 'switch-off', 'switch-on', 'slider-track', 'slider-rail-line', 'slider-fill-a', 'slider-fill-b', 'slider-thumb-a', 'slider-thumb-b', 'slider-lens-a', 'slider-lens-b', 'btn-glass-a', 'btn-glass-b', 'btn-fill-a', 'btn-fill-b', 'btn-danger-a', 'btn-danger-b', 'mask', 'toast-bg', 'toast-fg', 'nav-bg', 'thumb', 'thumb-shadow', 'shadow-card', 'shadow-float']],
+  ['表面与交互', ['bg-page', 'flat-card', 'flat-line', 'flat-sub', 'flat-active', 'solid-bg', 'solid-line', 'input-bg', 'input-border', 'switch-off', 'switch-on', 'seg-well', 'seg-lens-bg', 'seg-lens-border', 'seg-lens-shadow', 'seg-lens-shadow-held', 'slider-track', 'slider-rail-line', 'slider-fill-a', 'slider-fill-b', 'slider-thumb-a', 'slider-thumb-b', 'slider-lens-a', 'slider-lens-b', 'btn-glass-a', 'btn-glass-b', 'btn-fill-a', 'btn-fill-b', 'btn-danger-a', 'btn-danger-b', 'mask', 'toast-bg', 'toast-fg', 'nav-bg', 'thumb', 'thumb-shadow', 'shadow-card', 'shadow-float']],
   ['玻璃材质（CSS）', ['glass-a', 'glass-b', 'glass-border', 'glass-highlight', 'glass-rim-bot', 'glass-shadow', 'glass-clear-a', 'glass-clear-b', 'glass-control-a', 'glass-control-b']],
   ['液态玻璃（CSS 近似）', ['liquid-a', 'liquid-b', 'liquid-c', 'liquid-top', 'liquid-bot', 'liquid-edge', 'liquid-hair', 'liquid-shadow']],
   ['磨砂玻璃（CSS 近似）', ['frost-a', 'frost-b', 'frost-top', 'frost-shadow']],
@@ -137,6 +137,20 @@ ${iconRules}
 @keyframes cell-slide-in-right {
   from { opacity: 0; transform: translate3d(24px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 减少动效：尊重系统偏好，关闭过渡与动画（吸收自 Apple HIG / liquid-glass-react） */
+@media (prefers-reduced-motion: reduce) {
+  .cell-btn, .cell-btn *, .cell-switch, .cell-switch *, .cell-slider, .cell-slider *,
+  .cell-tabs, .cell-tabs *, .cell-tab-bar, .cell-tab-bar *, .cell-tag, .cell-tag *,
+  .cell-cell, .cell-cell *, .cell-popup__mask, .cell-popup__panel, .cell-dialog__mask,
+  .cell-dialog__panel, .cell-action-sheet__mask, .cell-action-sheet__panel,
+  .cell-drawer__mask, .cell-drawer__panel, .cell-select__mask, .cell-select__panel,
+  .cell-toast__box, .cell-code__cursor, .cell-segmented, .cell-segmented *,
+  .cell-loading__spinner, .cell-progress__inner {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 `;
 

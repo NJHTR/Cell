@@ -121,6 +121,23 @@
       </view>
     </view>
 
+    <!-- Segmented -->
+    <view class="section">
+      <view class="section__title">Segmented 分段控件</view>
+      <view class="section__desc">玻璃分段控件：按住当前选中项左右拖动即可切换（1:1 跟手、跨段即选中），松手弹性吸附；也可直接点击</view>
+      <view class="demo-box col">
+        <view class="row row--between">
+          <text class="muted">内容筛选</text>
+          <text class="value">{{form.view}}</text>
+        </view>
+        <c-segmented items="{{segItems}}" value="{{form.view}}" data-field="view" bind:change="onFieldInput" />
+        <view class="row row--between mt-8"><text class="muted">小尺寸 · 带图标</text></view>
+        <c-segmented size="small" items="{{segItems2}}" value="{{form.segSmall}}" data-field="segSmall" bind:change="onFieldInput" />
+        <view class="row row--between mt-8"><text class="muted">整组禁用</text></view>
+        <c-segmented disabled items="{{segItems2}}" value="list" />
+      </view>
+    </view>
+
     <!-- Switch -->
     <view class="section">
       <view class="section__title">Switch 开关</view>

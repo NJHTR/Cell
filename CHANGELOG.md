@@ -4,6 +4,36 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-30
+
+吸收 [liquid-glass-react](https://github.com/Tsdsj/liquid-glass-react)（MIT）的控件交互、系统偏好与文档站体验；完整源码级研究见 [docs/research/liquid-glass-react-study.md](./docs/research/liquid-glass-react-study.md)。
+
+### 新增组件（1 个，总数 36 → 37）
+
+- **`c-segmented` 分段控件**：2–5 个互斥选项的玻璃胶囊 + 内凹轨道 + 选中透镜；按住当前选中项左右拖动 1:1 跟手，跨段实时选中，松手弹性吸附；也可直接点击；支持 `small` 尺寸、图标、`disabled`。
+- 新增令牌：`--cell-seg-well`、`--cell-seg-lens-bg`、`--cell-seg-lens-border`、`--cell-seg-lens-shadow`、`--cell-seg-lens-shadow-held`（浅 / 深两套）。
+
+### 交互升级（吸收自 liquid-glass-react）
+
+- **`c-switch` 可拖动甩动**：触摸拖动滑块 1:1 跟手、两端 4px 橡皮筋、拖动时滑块横向拉长，松手按当前位置决定开 / 关并抑制随后的 tap。
+- **`c-stepper` 按住连发**：长按 − / + 约 420ms 后每 90ms 走一步，到达边界自动停止，松手后抑制重复触发。
+- **减少动效偏好**：`base.wxss` 增加 `@media (prefers-reduced-motion: reduce)`，统一关闭组件过渡与动画。
+
+### 展示站（site/）吸收
+
+- **演示设置条**：组件页顶部新增「演示外观（跟随站点 / 浅色 / 深色）」与「演示背景（纯色 / 图片）」全局切换，作用于本页全部预览舞台，用于检验玻璃在深浅主题与图片背景上的表现（偏好写入 localStorage）。
+- **本页目录**：≥1280px 时右侧显示 sticky「本页内容」outline，IntersectionObserver 滚动高亮，点击平滑跳转。
+- **⌘K / Ctrl K 命令面板**：搜索全部组件、示例与 Props / Events，键盘 ↑↓ / Enter / Esc 操作，跳转后自动定位到对应演示或 API 锚点。
+- **代码块复制**：每个 WXML / JS 代码块提供「复制」按钮与「已复制」反馈。
+- **预览内交互同步**：展示站预览里的分段控件支持拖动透镜、开关支持甩动、步进器支持按住连发。
+- 展示站冒烟测试扩展至 74 项（分段点击/拖动、演示设置、本页目录、命令面板、复制）。
+
+### 文档
+
+- 新增 `docs/research/liquid-glass-react-study.md`：逐文件研究笔记 + Cell UI 吸收映射与下一步路线。
+- 更新 README / docs/components / 表单文档（`c-segmented`、`c-switch` 拖动、`c-stepper` 连发）、组件计数 37。
+
+
 ## [0.4.0] - 2026-12-30
 
 通用化 + 组件扩充 + 在线展示站：示例小程序改为纯组件形态展厅（去除全部具体业务内容），补齐表格、抽屉、提示条与输入框家族，并新增 GitHub Pages 交互文档（形态切换 ↔ 源码联动 + 实时 WebGL 演示）。

@@ -205,6 +205,18 @@ const selectHtml = (o = {}) => `
   <div class="cell-ic cell-ic--arrow-down cell-select__caret"></div>
 </div>`;
 
+const segmentedHtml = (o = {}) => {
+  const items = o.items || [{ label: '全部' }, { label: '进行中' }, { label: '已完成' }];
+  const active = o.active === undefined ? 0 : o.active;
+  const count = items.length;
+  const w = (100 / count).toFixed(4);
+  return `<div class="cell-segmented ${o.size === 'small' ? 'cell-segmented--small' : ''} ${o.disabled ? 'is-disabled' : ''}">
+    <div class="cell-segmented__track">
+      <div class="cell-segmented__lens" style="left:${(active * 100 / count).toFixed(4)}%;width:${w}%"></div>
+      ${items.map((it, i) => `<div class="cell-segmented__item ${i === active ? 'is-active' : ''}"><span class="cell-segmented__label">${esc(it.label)}</span></div>`).join('')}
+    </div></div>`;
+};
+
 const tableHtml = (o = {}) => {
   const cols = (o.columns || []).map((c, i) => ({ ...c, key: c.key || 'c' + i, align: c.align === 'center' || c.align === 'right' ? c.align : 'left', style: c.width ? `width:${c.width}px;flex:none;` : `flex:${c.flex || 1};min-width:0;` }));
   const head = `<div class="cell-table__row cell-table__row--header">${cols.map((c) => `<div class="cell-table__cell cell-table__cell--${c.align}" style="${c.style}"><span class="cell-table__text ${c.ellipsis ? 'is-ellipsis' : ''}">${esc(c.title)}</span></div>`).join('')}</div>`;
@@ -325,7 +337,7 @@ function pageShell(nav, body, tall) {
 function homePage() {
   const groups = [
     ['基础', [['Icon 图标', 'star', '45 个内置单线图标 · 支持图片 src'], ['Button 按钮', 'check-circle', '4 种类型 · 3 种尺寸 · 朴素 / 圆形 / 加载 / 禁用'], ['Divider 分割线 · Cell 单元格', 'grid', '内容位置 / 虚线 / 单元格组']]],
-    ['表单输入', [['Input 输入框', 'edit', '文本 / 密码 / 数字 · 图标 / 清空 / 对齐'], ['Textarea 文本域 · CodeInput 验证码', 'doc', '多行文本 · 字数统计 / 分格验证码'], ['SearchBar 搜索栏 · Stepper 步进器', 'search', '胶囊搜索框 / 数字加减'], ['Select 选择器 · Switch · Slider', 'filter', '底部选项面板 / 开关 / 滑块'], ['Checkbox · Radio · Form', 'settings', '复选 / 单选 / 表单校验']]],
+    ['表单输入', [['Input 输入框', 'edit', '文本 / 密码 / 数字 · 图标 / 清空 / 对齐'], ['Textarea 文本域 · CodeInput 验证码', 'doc', '多行文本 · 字数统计 / 分格验证码'], ['SearchBar 搜索栏 · Stepper 步进器', 'search', '胶囊搜索框 / 数字加减'], ['Select 选择器 · Segmented · Switch · Slider', 'filter', '底部选项面板 / 可拖动分段 / 开关 / 滑块'], ['Checkbox · Radio · Form', 'settings', '复选 / 单选 / 表单校验']]],
     ['数据展示', [['Card 卡片', 'book', 'regular / clear / control / none'], ['Table 表格', 'grid', '列定义 · 斑马纹 · 可点击行 · 空状态'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '头像 / 四种状态进度']]],
     ['反馈', [['Dialog 弹窗 · Popup 弹出层', 'chat', '中心弹窗 / 五个方向弹出'], ['ActionSheet · Drawer 抽屉', 'menu', '动作面板 / 左右侧边抽屉'], ['Alert 提示条', 'alert', '4 种语义 · 可关闭 · 自定义图标'], ['Toast 轻提示 · Loading 加载', 'refresh', '函数式调用 / 转圈']]],
     ['导航与液态玻璃', [['NavBar 顶部导航 · Tabs 标签页', 'back', '状态栏 / 返回 / 滑动指示器'], ['TabBar 底部标签栏 · LiquidGlass', 'home', 'WebGL 液态玻璃 Dock / 玻璃容器']]],
@@ -335,10 +347,10 @@ function homePage() {
     <div class="hero">
       <div class="hero__title">Cell UI</div>
       <div class="hero__sub">微信小程序 · Liquid Glass 液态玻璃组件库</div>
-      <div class="hero__tags">${tag('primary', 'light', '36 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
+      <div class="hero__tags">${tag('primary', 'light', '37 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
     </div>
     <div class="demo-box stats mt-16">
-      <div class="stats__item"><div class="stats__num">36</div><div class="stats__label">组件</div></div>
+      <div class="stats__item"><div class="stats__num">37</div><div class="stats__label">组件</div></div>
       <div class="stats__item"><div class="stats__num">45</div><div class="stats__label">内置图标</div></div>
       <div class="stats__item"><div class="stats__num">3</div><div class="stats__label">WebGL 引擎</div></div>
       <div class="stats__item"><div class="stats__num">2</div><div class="stats__label">主题</div></div>
@@ -501,6 +513,16 @@ function formPage() {
         ${selectHtml({ placeholder: '请选择套餐' })}
         ${selectHtml({ placeholder: '禁用状态', disabled: true })}
       </div>`
+    )}
+    ${group(
+      'Segmented 分段控件',
+      `<div class="demo-box col">
+        <div class="row row--between"><span class="muted">内容筛选（按住选中项可拖动切换）</span></div>
+        ${segmentedHtml({ items: [{ label: '全部' }, { label: '进行中' }, { label: '已完成' }, { label: '已归档' }] })}
+        <div class="row row--between mt-8"><span class="muted">小尺寸 · 整组禁用</span></div>
+        <div class="row">${segmentedHtml({ size: 'small', items: [{ label: '列表' }, { label: '卡片' }, { label: '统计' }], active: 1 })}${segmentedHtml({ disabled: true, items: [{ label: '全部' }, { label: '进行中' }, { label: '已完成' }] })}</div>
+      </div>`,
+      '2–5 个互斥选项的玻璃分段控件：按住当前选中项左右拖动（1:1 跟手、跨段即选中），松手弹性吸附；也可直接点击'
     )}
     ${group(
       'Switch 开关',

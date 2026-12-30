@@ -4,7 +4,11 @@
     hover-class="{{inner <= min || disabled ? 'none' : 'cell-pressed'}}"
     aria-role="button"
     aria-label="减少"
+    data-dir="minus"
     catchtap="onMinus"
+    catchtouchstart="onHoldStart"
+    catchtouchend="onHoldEnd"
+    catchtouchcancel="onHoldEnd"
   >
     <view class="cell-ic cell-ic--minus cell-stepper__ic"></view>
   </view>
@@ -14,7 +18,11 @@
     hover-class="{{inner >= max || disabled ? 'none' : 'cell-pressed'}}"
     aria-role="button"
     aria-label="增加"
+    data-dir="plus"
     catchtap="onPlus"
+    catchtouchstart="onHoldStart"
+    catchtouchend="onHoldEnd"
+    catchtouchcancel="onHoldEnd"
   >
     <view class="cell-ic cell-ic--plus cell-stepper__ic"></view>
   </view>

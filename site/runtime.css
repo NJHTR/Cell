@@ -50,6 +50,11 @@
   --cell-input-border: rgba(255, 255, 255, .72);
   --cell-switch-off: rgba(120, 120, 128, .20);
   --cell-switch-on: #34C759;
+  --cell-seg-well: rgba(0, 0, 0, .06);
+  --cell-seg-lens-bg: #ffffff;
+  --cell-seg-lens-border: rgba(0, 0, 0, .05);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+  --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
   --cell-slider-track: rgba(255, 255, 255, .52);
   --cell-slider-rail-line: rgba(255, 255, 255, .82);
   --cell-slider-fill-a: #4BA3FF;
@@ -192,6 +197,11 @@
   --cell-input-border: rgba(255, 255, 255, .16);
   --cell-switch-off: rgba(255, 255, 255, .20);
   --cell-switch-on: #30D158;
+  --cell-seg-well: rgba(0, 0, 0, .22);
+  --cell-seg-lens-bg: rgba(255, 255, 255, .20);
+  --cell-seg-lens-border: rgba(255, 255, 255, .22);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28);
+  --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36);
   --cell-slider-track: rgba(255, 255, 255, .18);
   --cell-slider-rail-line: rgba(255, 255, 255, .30);
   --cell-slider-fill-a: #5BB4FF;
@@ -494,6 +504,20 @@
 @keyframes cell-slide-in-right {
   from { opacity: 0; transform: translate3d(24px, 0, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* 减少动效：尊重系统偏好，关闭过渡与动画（吸收自 Apple HIG / liquid-glass-react） */
+@media (prefers-reduced-motion: reduce) {
+  .cell-btn, .cell-btn *, .cell-switch, .cell-switch *, .cell-slider, .cell-slider *,
+  .cell-tabs, .cell-tabs *, .cell-tab-bar, .cell-tab-bar *, .cell-tag, .cell-tag *,
+  .cell-cell, .cell-cell *, .cell-popup__mask, .cell-popup__panel, .cell-dialog__mask,
+  .cell-dialog__panel, .cell-action-sheet__mask, .cell-action-sheet__panel,
+  .cell-drawer__mask, .cell-drawer__panel, .cell-select__mask, .cell-select__panel,
+  .cell-toast__box, .cell-code__cursor, .cell-segmented, .cell-segmented *,
+  .cell-loading__spinner, .cell-progress__inner {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* c-action-sheet */
@@ -2389,6 +2413,117 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* c-segmented */
+/* c-segmented · 分段控件（玻璃胶囊 + 可拖动选中透镜）
+   结构：外层玻璃胶囊（small 玻璃）→ 内凹轨道 --cell-seg-well → 白色/深色透镜 + 选项。
+   按住当前项左右拖动：透镜 1:1 跟随手指，跨段即切换；松手弹性吸附。
+   材质参数参考 liquid-glass-react 的 GlassSegmentedControl（MIT）。 */
+
+
+
+
+
+.cell-segmented {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: var(--cell-radius-pill, 999px);
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-segmented--small {
+  padding: 3px;
+}
+
+.cell-segmented.is-disabled {
+  opacity: .45;
+}
+
+.cell-segmented__track {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  border-radius: 999px;
+  background: var(--cell-seg-well, rgba(0, 0, 0, .06));
+}
+
+.cell-segmented__lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--cell-seg-lens-bg, #ffffff);
+  border: 1px solid var(--cell-seg-lens-border, rgba(0, 0, 0, .05));
+  box-shadow: var(--cell-seg-lens-shadow, 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9));
+  transition: left .34s cubic-bezier(.34, 1.4, .64, 1), width .2s ease, box-shadow .22s ease;
+  will-change: left;
+  pointer-events: none;
+}
+
+.cell-segmented__track.is-dragging .cell-segmented__lens {
+  transition: none;
+  box-shadow: var(--cell-seg-lens-shadow-held, 0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95));
+}
+
+.cell-segmented__item {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--cell-ink-1, #5B6675);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color .22s cubic-bezier(.2, .8, .2, 1), opacity .22s ease;
+}
+
+.cell-segmented--small .cell-segmented__item {
+  min-height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.cell-segmented__item.is-active {
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-segmented__item.is-disabled {
+  opacity: .4;
+}
+
+.cell-segmented__icon {
+  width: 15px;
+  height: 15px;
+}
+
+.cell-segmented__label {
+  display: inline-block;
+  transition: transform .34s cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* 拖动中：选中项文字微微放大，表达「被拿起」 */
+.cell-segmented__track.is-dragging .cell-segmented__item.is-active .cell-segmented__label {
+  transform: scale(1.04);
+}
+
 /* c-select */
 /* c-select · 选择器
    触发器与 c-input 同款玻璃输入框；弹层复用动作面板的底部玻璃卡片。 */
@@ -2823,6 +2958,16 @@
 }
 
 .cell-switch--small.cell-switch--pressed .cell-switch__knob {
+  width: calc(var(--cell-switch-h-sm, 26px) - 1px);
+}
+
+/* 拖动中：滑块横向拉长并关闭过渡，1:1 跟手（位置由内联 transform 写入） */
+.cell-switch.is-dragging .cell-switch__knob {
+  width: calc(var(--cell-switch-h, 32px) - 1px);
+  transition: none;
+}
+
+.cell-switch--small.is-dragging .cell-switch__knob {
   width: calc(var(--cell-switch-h-sm, 26px) - 1px);
 }
 

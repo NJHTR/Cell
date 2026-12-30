@@ -1,12 +1,16 @@
 <view
-  class="cell-switch cell-switch--{{size}} {{inner ? 'is-on' : ''}} {{disabled ? 'is-disabled' : ''}} custom-class"
+  class="cell-switch cell-switch--{{size}} {{inner ? 'is-on' : '' }} {{disabled ? 'is-disabled' : ''}} {{dragging ? 'is-dragging' : ''}} custom-class"
   style="{{inner && activeColor ? 'background:' + activeColor + ';' : ''}}"
-  hover-class="{{disabled ? 'none' : 'cell-switch--pressed'}}"
+  hover-class="{{disabled || dragging ? 'none' : 'cell-switch--pressed'}}"
   hover-stay-time="120"
   aria-role="switch"
   aria-checked="{{inner}}"
   aria-disabled="{{disabled}}"
+  bindtouchstart="onTouchStart"
+  bindtouchmove="onTouchMove"
+  bindtouchend="onTouchEnd"
+  bindtouchcancel="onTouchCancel"
   bindtap="onTap"
 >
-  <view class="cell-switch__knob"></view>
+  <view class="cell-switch__knob" style="{{knobStyle}}"></view>
 </view>

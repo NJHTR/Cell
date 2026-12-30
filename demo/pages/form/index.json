@@ -16,6 +16,7 @@
     "c-radio": "../../cell/c-radio/index",
     "c-radio-group": "../../cell/c-radio-group/index",
     "c-button": "../../cell/c-button/index",
-    "c-toast": "../../cell/c-toast/index"
+    "c-toast": "../../cell/c-toast/index",
+    "c-segmented": "../../cell/c-segmented/index"
   }
 }

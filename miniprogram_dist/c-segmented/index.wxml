@@ -1,0 +1,23 @@
+<view class="cell-segmented cell-segmented--{{size}} {{disabled ? 'is-disabled' : ''}} custom-class">
+  <view
+    class="cell-segmented__track {{dragging ? 'is-dragging' : ''}}"
+    catchtouchstart="onTouchStart"
+    catchtouchmove="onTouchMove"
+    catchtouchend="onTouchEnd"
+    catchtouchcancel="onTouchCancel"
+    aria-role="radiogroup"
+  >
+    <view class="cell-segmented__lens" style="{{indicatorStyle}}"></view>
+    <view
+      wx:for="{{list}}"
+      wx:key="_key"
+      class="cell-segmented__item {{index === currentIndex ? 'is-active' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+      data-index="{{index}}"
+      aria-role="radio"
+      aria-checked="{{index === currentIndex}}"
+    >
+      <view wx:if="{{item.icon}}" class="cell-ic cell-ic--{{item.icon}} cell-segmented__icon"></view>
+      <text class="cell-segmented__label">{{item.label}}</text>
+    </view>
+  </view>
+</view>

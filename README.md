@@ -1,11 +1,11 @@
 # Cell UI
 
 > 微信小程序 · Liquid Glass 液态玻璃组件库
-> 原生 `wxml + wxss + js`，零第三方依赖，**36 个原子组件** + **WebGL 真实液态玻璃引擎** + 可直接导入微信开发者工具运行的示例小程序。
+> 原生 `wxml + wxss + js`，零第三方依赖，**37 个原子组件** + **WebGL 真实液态玻璃引擎** + 可直接导入微信开发者工具运行的示例小程序。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![miniprogram](https://img.shields.io/badge/miniprogram-%E5%8E%9F%E7%94%9F%E7%BB%84%E4%BB%B6-07C160.svg)](#)
-[![components](https://img.shields.io/badge/components-36-1F7AEC.svg)](./docs/components/)
+[![components](https://img.shields.io/badge/components-37-1F7AEC.svg)](./docs/components/)
 [![glass](https://img.shields.io/badge/glass-WebGL%20%E7%9C%9F%E6%8A%98%E5%B0%84-8B5CF6.svg)](./docs/glass.md)
 
 **🔗 在线文档与交互演示：[https://njhtr.github.io/Cell/](https://njhtr.github.io/Cell/)** —— 每个组件都可以切换类型 / 尺寸 / 状态等形态，预览与 WXML / JS 源码同步更新，并内置真实运行的 WebGL 液态玻璃演示。
@@ -14,7 +14,7 @@
 
 ## 预设效果
 
-示例小程序是一个**通用组件展厅**（不含任何业务场景内容）：首页按 6 个分类索引 36 个组件，各分类页直接罗列组件的全部基础形态；整体采用 **iOS 26 Liquid Glass** 视觉语言（参考 Apple HIG 与开源复刻项目的玻璃滑块 / 卡片 / 弹窗形态）；「液态玻璃」页直接在微信 WebGL 画布上运行真实折射着色器：
+示例小程序是一个**通用组件展厅**（不含任何业务场景内容）：首页按 6 个分类索引 37 个组件，各分类页直接罗列组件的全部基础形态；整体采用 **iOS 26 Liquid Glass** 视觉语言（参考 Apple HIG 与开源复刻项目的玻璃滑块 / 卡片 / 弹窗形态）；「液态玻璃」页直接在微信 WebGL 画布上运行真实折射着色器：
 
 <table>
   <tr>
@@ -58,7 +58,7 @@
 | [`c-cell`](./docs/components/basic.md#c-cell-单元格) | 单元格：图标、状态三角、标题 / 描述、右侧文字、箭头、禁用 |
 | [`c-cell-group`](./docs/components/basic.md#c-cell-group-单元格组) | 单元格组：圆角玻璃卡片容器 + 分组标题 |
 
-### 表单输入（14）
+### 表单输入（15）
 
 | 组件 | 说明 |
 |---|---|
@@ -70,6 +70,7 @@
 | [`c-search-bar`](./docs/components/form.md#c-search-bar-搜索栏) | 搜索栏：胶囊玻璃搜索框、清空、可选取消按钮、`readonly` 跳转形态 |
 | [`c-stepper`](./docs/components/form.md#c-stepper-步进器) | 步进器：玻璃胶囊 `− 值 +`、`min` / `max` / `step`、边界 `overlimit` |
 | [`c-select`](./docs/components/form.md#c-select-选择器) | 选择器：玻璃输入框触发器 + 底部选项面板，支持字符串 / 对象选项、禁用项、标题 |
+| [`c-segmented`](./docs/components/form.md#c-segmented-分段控件) | 分段控件：2–5 个互斥选项的玻璃胶囊，按住选中项左右拖动可切换（1:1 跟手、跨段即选中、松手弹性吸附） |
 | [`c-switch`](./docs/components/form.md#c-switch-开关) | 开关：默认 / 小尺寸、自定义颜色、禁用 |
 | [`c-slider`](./docs/components/form.md#c-slider-滑块) | **液态玻璃滑块**：玻璃轨道 + 白色胶囊滑块（按住膨胀为透镜）；传 `src` 切换到 WebGL 真折射透镜 |
 | [`c-checkbox` / `c-checkbox-group`](./docs/components/form.md#c-checkbox--c-checkbox-group-复选框) | 复选框 / 复选框组：独立或分组受控，方形 / 圆形 |
@@ -186,7 +187,7 @@ npm i @njhtr/cell
 
 用**微信开发者工具**导入本仓库的 [`demo`](./demo) 目录即可（`demo/cell` 是 `miniprogram_dist` 的同步副本，无需构建 npm）：
 
-- 首页展示组件库概览（36 组件 / 45 图标 / 3 WebGL 引擎 / 2 主题）与 6 个分类入口。
+- 首页展示组件库概览（37 组件 / 45 图标 / 3 WebGL 引擎 / 2 主题）与 6 个分类入口。
 - 各分类页按**组件形态**罗列：基础、表单、数据展示、反馈、导航——不包含任何具体业务内容，可直接当作组件用法手册翻阅。
 - 首页「深色主题」开关演示令牌驱动的深浅主题切换。
 - **液态玻璃页**：全屏背景图 + WebGL 液态玻璃容器（拖动凸透镜）+ WebGL 液态玻璃滑块 + WebGL 液态玻璃 Dock（按住选中项升起、拖动、松手回弹）。
@@ -205,11 +206,12 @@ npm i @njhtr/cell
 | [设计令牌](./docs/tokens.md) | 全部 `--cell-*` 令牌表、覆盖主题、自定义主题 |
 | [液态玻璃（WebGL）](./docs/glass.md) | 着色器与弹簧原理、`c-liquid-glass` / `c-slider` / `c-tab-bar` 用法、背景纹理要求、降级 |
 | [基础组件](./docs/components/basic.md) | `c-icon` `c-button` `c-divider` `c-cell` `c-cell-group` |
-| [表单组件](./docs/components/form.md) | `c-form` `c-form-item` `c-input` `c-textarea` `c-code-input` `c-search-bar` `c-stepper` `c-select` `c-switch` `c-slider` `c-checkbox*` `c-radio*` |
+| [表单组件](./docs/components/form.md) | `c-form` `c-form-item` `c-input` `c-textarea` `c-code-input` `c-search-bar` `c-stepper` `c-select` `c-segmented` `c-switch` `c-slider` `c-checkbox*` `c-radio*` |
 | [数据展示](./docs/components/data.md) | `c-card` `c-table` `c-tag` `c-badge` `c-avatar` `c-progress` |
 | [反馈组件](./docs/components/feedback.md) | `c-dialog` `c-popup` `c-drawer` `c-action-sheet` `c-alert` `c-toast` `c-loading` |
 | [导航组件](./docs/components/navigation.md) | `c-nav-bar` `c-tabs` `c-tab-bar` |
 | [扩展指南](./docs/extending.md) | 组件规范、新增组件、扩展 WebGL 玻璃、自定义图标 / 主题、发布 npm |
+| [源码级研究：liquid-glass-react](./docs/research/liquid-glass-react-study.md) | 对参考库的逐文件研究、机制拆解与 Cell UI 吸收映射 |
 | [更新日志](./CHANGELOG.md) | 版本记录 |
 
 ---
@@ -222,7 +224,7 @@ Cell/
 │   ├── tokens.wxss            #   主题令牌（浅色 / 深色）—— 由脚本生成
 │   ├── base.wxss              #   45 个 mask 图标 + 动画关键帧 —— 由脚本生成
 │   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / dock-engine / surface-engine / slider-engine）
-│   └── c-*/index.{wxml,wxss,js,json}   # 36 个组件
+│   └── c-*/index.{wxml,wxss,js,json}   # 37 个组件
 ├── demo/                      # 示例小程序（通用组件展厅，微信开发者工具可直接导入）
 │   ├── cell/                  # miniprogram_dist 的同步副本（生成）
 │   ├── assets/bg-sky.jpg      # WebGL 演示用背景图
