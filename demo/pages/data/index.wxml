@@ -8,12 +8,12 @@
       <view class="section__desc">默认 regular 磨砂玻璃卡片；clear 压在图片上；control 小面板；none 扁平卡片</view>
       <view class="col">
         <!-- 默认：磨砂玻璃卡片 -->
-        <c-card title="项目进度" extra="查看全部" bind:extraclick="onExtraTap">
+        <c-card title="存储概览" extra="管理" bind:extraclick="onExtraTap">
           <view class="stat-row">
-            <view class="stat-icon"><c-icon name="home" size="24" color="#ffffff" /></view>
+            <view class="stat-icon"><c-icon name="doc" size="24" color="#ffffff" /></view>
             <view class="stat-main">
-              <view class="stat-name">滨江壹号院</view>
-              <view class="stat-sub">主体结构 · 第 86 天</view>
+              <view class="stat-name">云存储空间</view>
+              <view class="stat-sub">已用 78.4 GB · 共 100 GB</view>
             </view>
             <view class="stat-val">78<text class="stat-unit">%</text></view>
           </view>
@@ -22,16 +22,16 @@
           </view>
           <view class="stat-metrics">
             <view class="stat-metric">
-              <text class="stat-metric__num">2</text>
-              <text class="stat-metric__label">待验收</text>
+              <text class="stat-metric__num">2,340</text>
+              <text class="stat-metric__label">图片</text>
             </view>
             <view class="stat-metric">
-              <text class="stat-metric__num stat-metric__num--amber">1</text>
-              <text class="stat-metric__label">待整改</text>
+              <text class="stat-metric__num stat-metric__num--amber">86</text>
+              <text class="stat-metric__label">视频</text>
             </view>
             <view class="stat-metric">
-              <text class="stat-metric__num stat-metric__num--green">12</text>
-              <text class="stat-metric__label">已完成</text>
+              <text class="stat-metric__num stat-metric__num--green">512</text>
+              <text class="stat-metric__label">文档</text>
             </view>
           </view>
         </c-card>
@@ -62,6 +62,17 @@
         <c-card glass="none" title="扁平卡片" extra="glass=none" shadow="never">
           <view class="card-text">白底 + 1px 细线，无模糊无投影，适合信息密度高的列表场景。</view>
         </c-card>
+      </view>
+    </view>
+
+    <!-- Table -->
+    <view class="section">
+      <view class="section__title">Table 表格</view>
+      <view class="section__desc">columns + data 数据驱动；列支持 flex 权重 / 对齐 / 省略；可点击行、斑马纹、小尺寸与空状态</view>
+      <view class="col">
+        <c-table columns="{{basicColumns}}" data="{{basicData}}" clickable bind:rowclick="onRowTap" />
+        <c-table columns="{{smallColumns}}" data="{{smallData}}" striped size="small" />
+        <c-table columns="{{basicColumns}}" data="{{emptyData}}" empty-text="暂无记录" />
       </view>
     </view>
 
@@ -135,8 +146,8 @@
     <view class="section">
       <view class="section__title">Avatar 头像</view>
       <view class="demo-box row">
-        <c-avatar text="周" size="{{36}}" bind:click="onAvatarTap" />
-        <c-avatar text="周" size="{{48}}" bind:click="onAvatarTap" />
+        <c-avatar text="林" size="{{36}}" bind:click="onAvatarTap" />
+        <c-avatar text="林" size="{{48}}" bind:click="onAvatarTap" />
         <c-avatar icon="user" size="{{44}}" bind:click="onAvatarTap" />
         <c-avatar text="A" size="{{40}}" shape="square" bind:click="onAvatarTap" />
         <c-avatar icon="star" size="{{40}}" bg="#FF9F0A" bind:click="onAvatarTap" />

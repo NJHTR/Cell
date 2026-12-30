@@ -1,0 +1,82 @@
+/* c-search-bar · 搜索栏（iOS 玻璃胶囊搜索框）
+   搜索图标 + 输入 + 清空按钮；可选右侧「取消」。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.cell-search__field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--cell-radius-pill, 999px);
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.cell-search.is-focus .cell-search__field {
+  border-color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-flat-card, #ffffff);
+  box-shadow: 0 0 0 3px var(--cell-brand-soft, rgba(31, 122, 236, .12)), inset 0 1px 2px rgba(16, 40, 80, .04);
+}
+
+.cell-search.is-disabled {
+  opacity: .5;
+}
+
+.cell-search__icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-search__inner {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  font-size: 15px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-search__ph {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-search__clear {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cell-ink-2, #93a1b2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-search__cancel {
+  flex: none;
+  padding: 6px 2px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--cell-brand, #1F7AEC);
+  -webkit-tap-highlight-color: transparent;
+}

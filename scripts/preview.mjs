@@ -155,6 +155,77 @@ const inputHtml = (o = {}) => `
   ${o.clearable ? '<div class="cell-ic cell-ic--close cell-input__clear"></div>' : ''}
 </div>`;
 
+const textareaHtml = (o = {}) => {
+  const v = o.value || '';
+  const max = o.maxlength === undefined ? 200 : o.maxlength;
+  return `
+<div class="cell-textarea ${o.disabled ? 'is-disabled' : ''}">
+  <textarea class="cell-textarea__inner" placeholder="${attrs(o.placeholder || '请输入')}" ${max > 0 ? `maxlength="${max}"` : ''} style="${o.autoHeight ? '' : "height:" + (o.height || '96px')}">${esc(v)}</textarea>
+  ${o.showCount ? `<div class="cell-textarea__count">${max > 0 ? v.length + '/' + max : v.length}</div>` : ''}
+</div>`;
+};
+
+const codeInputHtml = (o = {}) => {
+  const length = o.length || 6;
+  const v = String(o.value || '').slice(0, length);
+  let boxes = '';
+  for (let i = 0; i < length; i++) {
+    const ch = v[i] || '';
+    const active = !o.disabled && v.length < length && i === v.length;
+    boxes += `<div class="cell-code__box ${ch ? 'is-filled' : ''} ${active ? 'is-active' : ''}">${ch ? `<span class="cell-code__char">${o.mask ? '•' : esc(ch)}</span>` : active ? '<div class="cell-code__cursor"></div>' : ''}</div>`;
+  }
+  return `<div class="cell-code ${o.disabled ? 'is-disabled' : ''}"><div class="cell-code__boxes">${boxes}</div></div>`;
+};
+
+const searchBarHtml = (o = {}) => `
+<div class="cell-search">
+  <div class="cell-search__field">
+    <div class="cell-ic cell-ic--search cell-search__icon"></div>
+    <input class="cell-search__inner" value="${attrs(o.value || '')}" placeholder="${attrs(o.placeholder || '搜索')}" />
+    ${o.clearable ? '<div class="cell-ic cell-ic--close cell-search__clear"></div>' : ''}
+  </div>
+  ${o.showCancel ? '<div class="cell-search__cancel">取消</div>' : ''}
+</div>`;
+
+const stepperHtml = (o = {}) => {
+  const min = o.min === undefined ? 0 : o.min;
+  const max = o.max === undefined ? 99 : o.max;
+  const val = o.value === undefined ? 0 : o.value;
+  return `
+<div class="cell-stepper ${o.disabled ? 'is-disabled' : ''}">
+  <div class="cell-stepper__btn ${val <= min || o.disabled ? 'is-disabled' : ''}"><div class="cell-ic cell-ic--minus cell-stepper__ic"></div></div>
+  <span class="cell-stepper__value">${val}</span>
+  <div class="cell-stepper__btn ${val >= max || o.disabled ? 'is-disabled' : ''}"><div class="cell-ic cell-ic--plus cell-stepper__ic"></div></div>
+</div>`;
+};
+
+const selectHtml = (o = {}) => `
+<div class="cell-select ${o.disabled ? 'is-disabled' : ''}">
+  <span class="cell-select__value ${o.value ? '' : 'is-placeholder'}">${esc(o.value || o.placeholder || '请选择')}</span>
+  <div class="cell-ic cell-ic--arrow-down cell-select__caret"></div>
+</div>`;
+
+const tableHtml = (o = {}) => {
+  const cols = (o.columns || []).map((c, i) => ({ ...c, key: c.key || 'c' + i, align: c.align === 'center' || c.align === 'right' ? c.align : 'left', style: c.width ? `width:${c.width}px;flex:none;` : `flex:${c.flex || 1};min-width:0;` }));
+  const head = `<div class="cell-table__row cell-table__row--header">${cols.map((c) => `<div class="cell-table__cell cell-table__cell--${c.align}" style="${c.style}"><span class="cell-table__text ${c.ellipsis ? 'is-ellipsis' : ''}">${esc(c.title)}</span></div>`).join('')}</div>`;
+  const rows = (o.data || []).map((row, ri) => `<div class="cell-table__row cell-table__row--body ${o.striped && ri % 2 === 1 ? 'is-striped' : ''}">${cols.map((c) => { const raw = row[c.key]; return `<div class="cell-table__cell cell-table__cell--${c.align}" style="${c.style}"><span class="cell-table__text ${c.ellipsis ? 'is-ellipsis' : ''}">${esc(raw === null || raw === undefined ? '' : raw)}</span></div>`; }).join('')}</div>`).join('');
+  return `<div class="cell-table cell-table--${o.size || 'default'} ${o.border !== false ? 'is-border' : ''}">${head}${rows || `<div class="cell-table__empty">${esc(o.emptyText || '暂无数据')}</div>`}</div>`;
+};
+
+const alertHtml = (o = {}) => {
+  const icons = { primary: 'info', success: 'check-circle', warning: 'alert', danger: 'alert' };
+  const iconName = o.icon || icons[o.type || 'primary'];
+  return `
+<div class="cell-alert cell-alert--${o.type || 'primary'}">
+  ${o.showIcon === false ? '' : `<div class="cell-ic cell-ic--${iconName} cell-alert__icon"></div>`}
+  <div class="cell-alert__body">
+    ${o.title ? `<span class="cell-alert__title">${esc(o.title)}</span>` : ''}
+    ${o.description ? `<span class="cell-alert__desc">${esc(o.description)}</span>` : ''}
+  </div>
+  ${o.closable ? '<div class="cell-alert__close"><div class="cell-ic cell-ic--close cell-alert__close-ic"></div></div>' : ''}
+</div>`;
+};
+
 const switchHtml = (o = {}) =>
   `<div class="cell-switch ${o.size === 'small' ? 'cell-switch--small' : ''} ${o.on ? 'is-on' : ''} ${o.disabled ? 'is-disabled' : ''}" style="${o.on && o.color ? 'background:' + o.color + ';' : ''}"><div class="cell-switch__knob"></div></div>`;
 
@@ -253,22 +324,30 @@ function pageShell(nav, body, tall) {
 
 function homePage() {
   const groups = [
-    ['基础组件', [['Icon 图标', 'star', '45 个单线内置图标 + 图片图标'], ['Button 按钮', 'check-circle', '玻璃按钮 · 4 种类型 · 3 种尺寸 · 圆形图标'], ['Cell 单元格', 'grid', '单元格 / 单元格组 / 分割线']]],
-    ['表单组件', [['Form 表单', 'doc', '校验规则 · 错误提示 · 统一提交'], ['Input 输入框 · Switch 开关', 'edit', '玻璃输入框 / iOS 开关'], ['Slider 滑块 · Checkbox · Radio', 'settings', '液态玻璃滑块 / 复选 / 单选']]],
-    ['数据展示', [['Card 卡片', 'book', '磨砂 / 清透 / control / 扁平四种玻璃材质'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '渐变头像 / 玻璃轨道进度']]],
+    ['基础', [['Icon 图标', 'star', '45 个内置单线图标 · 支持图片 src'], ['Button 按钮', 'check-circle', '4 种类型 · 3 种尺寸 · 朴素 / 圆形 / 加载 / 禁用'], ['Divider 分割线 · Cell 单元格', 'grid', '内容位置 / 虚线 / 单元格组']]],
+    ['表单输入', [['Input 输入框', 'edit', '文本 / 密码 / 数字 · 图标 / 清空 / 对齐'], ['Textarea 文本域 · CodeInput 验证码', 'doc', '多行文本 · 字数统计 / 分格验证码'], ['SearchBar 搜索栏 · Stepper 步进器', 'search', '胶囊搜索框 / 数字加减'], ['Select 选择器 · Switch · Slider', 'filter', '底部选项面板 / 开关 / 滑块'], ['Checkbox · Radio · Form', 'settings', '复选 / 单选 / 表单校验']]],
+    ['数据展示', [['Card 卡片', 'book', 'regular / clear / control / none'], ['Table 表格', 'grid', '列定义 · 斑马纹 · 可点击行 · 空状态'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '头像 / 四种状态进度']]],
+    ['反馈', [['Dialog 弹窗 · Popup 弹出层', 'chat', '中心弹窗 / 五个方向弹出'], ['ActionSheet · Drawer 抽屉', 'menu', '动作面板 / 左右侧边抽屉'], ['Alert 提示条', 'alert', '4 种语义 · 可关闭 · 自定义图标'], ['Toast 轻提示 · Loading 加载', 'refresh', '函数式调用 / 转圈']]],
+    ['导航与液态玻璃', [['NavBar 顶部导航 · Tabs 标签页', 'back', '状态栏 / 返回 / 滑动指示器'], ['TabBar 底部标签栏 · LiquidGlass', 'home', 'WebGL 液态玻璃 Dock / 玻璃容器']]],
   ];
   const body = `
   <div class="page-body">
     <div class="hero">
       <div class="hero__title">Cell UI</div>
-      <div class="hero__sub">微信小程序 · 液态玻璃组件库</div>
-      <div class="hero__tags">${tag('primary', 'light', '28 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
+      <div class="hero__sub">微信小程序 · Liquid Glass 液态玻璃组件库</div>
+      <div class="hero__tags">${tag('primary', 'light', '36 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
     </div>
-    <div class="demo-box row row--between mt-16">
+    <div class="demo-box stats mt-16">
+      <div class="stats__item"><div class="stats__num">36</div><div class="stats__label">组件</div></div>
+      <div class="stats__item"><div class="stats__num">45</div><div class="stats__label">内置图标</div></div>
+      <div class="stats__item"><div class="stats__num">3</div><div class="stats__label">WebGL 引擎</div></div>
+      <div class="stats__item"><div class="stats__num">2</div><div class="stats__label">主题</div></div>
+    </div>
+    <div class="demo-box row row--between mt-12">
       <div><div class="switch-title">深色主题</div><div class="muted mt-4">所有组件通过令牌自动切换</div></div>
       ${switchHtml({ on: false })}
     </div>
-    <div class="mt-16">${btn('体验 WebGL 液态玻璃', { type: 'primary', block: true, icon: 'sparkle' })}</div>
+    <div class="mt-12">${btn('体验 WebGL 液态玻璃', { type: 'primary', block: true, round: true, icon: 'sparkle' })}</div>
     ${groups
       .map(
         ([title, items]) =>
@@ -332,7 +411,7 @@ function basicPage() {
           cell({ title: '紧急 · 珊瑚三角', label: 'status=coral / tone=amber', status: 'coral', value: '25 分钟后', tone: 'amber' }) +
           cell({ title: '完成 · 绿色三角', label: 'status=green / tone=green', status: 'green', value: '已归档', tone: 'green' }) +
           cell({ title: '等待 · 朝下灰三角', label: 'status=down / tone=gray', status: 'down', value: '待办', tone: 'gray' }) +
-          cell({ title: '默认 · 蓝色三角', label: 'status=default / tone=blue', status: 'default', value: '待验收', tone: 'blue' }) +
+          cell({ title: '默认 · 蓝色三角', label: 'status=default / tone=blue', status: 'default', value: '进行中', tone: 'blue' }) +
           cell({ title: '普通行', value: '说明', border: false })
       ) +
         `<div class="mt-16">${cellGroup(
@@ -356,7 +435,7 @@ function formPage() {
     ${group(
       'Form 表单 · Input 输入框',
       `<div class="demo-box">
-        ${formItem('姓名', true, inputHtml({ value: '周建国', clearable: true }))}
+        ${formItem('姓名', true, inputHtml({ value: '陈晓', clearable: true }))}
         ${formItem('手机号', true, inputHtml({ placeholder: '请输入手机号', clearable: true }))}
         <div class="cell-form-item cell-form-item--left">
           <div class="cell-form-item__label" style="width:76px"><span class="cell-form-item__req">*</span><span class="cell-form-item__label-text">手机号</span></div>
@@ -369,13 +448,58 @@ function formPage() {
       'model + rules 统一校验；错误提示显示在字段下方'
     )}
     ${group(
-      'Input 输入框',
+      'Input 输入框 · 基础形态',
       `<div class="col">
         ${inputHtml({ placeholder: '基础输入', prefix: 'user', clearable: true })}
+        ${inputHtml({ placeholder: '密码输入', prefix: 'lock' })}
+        ${inputHtml({ placeholder: '数字键盘', prefix: 'phone' })}
         ${inputHtml({ placeholder: '禁用状态', disabled: true, value: '不可编辑' })}
         ${inputHtml({ placeholder: '只读状态', value: '只读内容' })}
         ${inputHtml({ placeholder: '右对齐', align: 'right', value: '188.00' })}
         ${inputHtml({ placeholder: '大尺寸', size: 'large', prefix: 'search', clearable: true })}
+      </div>`
+    )}
+    ${group(
+      'Textarea 文本域',
+      `<div class="col">
+        ${textareaHtml({ value: '玻璃材质的多行文本域，适合评论、备注与说明。', placeholder: '介绍一下自己…', showCount: true })}
+        ${textareaHtml({ placeholder: '自动高度：随内容增长', autoHeight: true, maxlength: 120 })}
+        ${textareaHtml({ placeholder: '禁用状态', disabled: true, value: '不可编辑的多行文本' })}
+      </div>`
+    )}
+    ${group(
+      'CodeInput 验证码输入',
+      `<div class="demo-box col">
+        <div class="row row--between"><span class="muted">6 位数字验证码</span><span class="value">123</span></div>
+        ${codeInputHtml({ length: 6, value: '123' })}
+      </div>
+      <div class="demo-box col mt-12">
+        <div class="row row--between"><span class="muted">4 位 · 掩码显示</span><span class="value">2 / 4</span></div>
+        ${codeInputHtml({ length: 4, mask: true, value: '82' })}
+      </div>
+      <div class="mt-12">${codeInputHtml({ length: 6, value: '123456', disabled: true })}</div>`
+    )}
+    ${group(
+      'SearchBar 搜索栏',
+      `<div class="demo-box col">
+        ${searchBarHtml({ placeholder: '搜索组件、文档或示例', clearable: true, showCancel: true })}
+        ${searchBarHtml({ value: '只读关键词', placeholder: '搜索' })}
+      </div>`
+    )}
+    ${group(
+      'Stepper 步进器',
+      `<div class="demo-box col">
+        <div class="row row--between"><span class="muted">数量（1 - 10）</span>${stepperHtml({ value: 3, min: 1, max: 10 })}</div>
+        <div class="row row--between"><span class="muted">步长 5（0 - 50）</span>${stepperHtml({ value: 20, min: 0, max: 50 })}</div>
+        <div class="row row--between"><span class="muted">禁用</span>${stepperHtml({ value: 2, disabled: true })}</div>
+      </div>`
+    )}
+    ${group(
+      'Select 选择器',
+      `<div class="col">
+        ${selectHtml({ value: '杭州' })}
+        ${selectHtml({ placeholder: '请选择套餐' })}
+        ${selectHtml({ placeholder: '禁用状态', disabled: true })}
       </div>`
     )}
     ${group(
@@ -404,8 +528,8 @@ function formPage() {
     ${group(
       'Checkbox 复选框 / Radio 单选框',
       `<div class="demo-box">
-        <div class="cell-checkbox-group">${checkboxHtml('巡视检查', true)}${checkboxHtml('旁站', false)}${checkboxHtml('验收', false)}${checkboxHtml('见证', false)}${checkboxHtml('禁用项', false, true)}</div>
-        <div class="muted mt-8">已选：inspect</div>
+        <div class="cell-checkbox-group">${checkboxHtml('阅读', true)}${checkboxHtml('音乐', true)}${checkboxHtml('旅行', false)}${checkboxHtml('摄影', false)}${checkboxHtml('游戏（禁用）', false, true)}</div>
+        <div class="muted mt-8">已选：reading、music</div>
         <div class="cell-radio-group mt-12">${radioHtml('初级', false)}${radioHtml('中级', true)}${radioHtml('高级', false)}${radioHtml('专家（禁用）', false, true)}</div>
       </div>`
     )}
@@ -427,22 +551,48 @@ function dataPage() {
   const avatar = (inner, size, style) => `<div class="cell-avatar" style="width:${size}px;height:${size}px;border-radius:${style && style.includes('square') ? '10px' : '50%'};${style && !style.includes('square') ? style : ''}">${inner}</div>`;
 
   const statCard = cardHtml(
-    { glass: 'regular', title: '项目进度', extra: '查看全部' },
+    { glass: 'regular', title: '存储概览', extra: '管理' },
     `<div class="stat-row">
-      <div class="stat-icon"><div class="cell-ic cell-ic--home" style="width:24px;height:24px;color:#fff"></div></div>
+      <div class="stat-icon"><div class="cell-ic cell-ic--doc" style="width:24px;height:24px;color:#fff"></div></div>
       <div class="stat-main">
-        <div class="stat-name">滨江壹号院</div>
-        <div class="stat-sub">主体结构 · 第 86 天</div>
+        <div class="stat-name">云存储空间</div>
+        <div class="stat-sub">已用 78.4 GB · 共 100 GB</div>
       </div>
       <div class="stat-val">78<span class="stat-unit">%</span></div>
     </div>
     <div class="mt-12">${progress(78, 'normal', '', true)}</div>
     <div class="stat-metrics">
-      <div class="stat-metric"><span class="stat-metric__num">2</span><span class="stat-metric__label">待验收</span></div>
-      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--amber">1</span><span class="stat-metric__label">待整改</span></div>
-      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--green">12</span><span class="stat-metric__label">已完成</span></div>
+      <div class="stat-metric"><span class="stat-metric__num">2,340</span><span class="stat-metric__label">图片</span></div>
+      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--amber">86</span><span class="stat-metric__label">视频</span></div>
+      <div class="stat-metric"><span class="stat-metric__num stat-metric__num--green">512</span><span class="stat-metric__label">文档</span></div>
     </div>`
   );
+  const tableSection = `<div class="col">${tableHtml({
+    columns: [
+      { key: 'name', title: '名称', flex: 2, ellipsis: true },
+      { key: 'status', title: '状态', flex: 1, align: 'center' },
+      { key: 'updated', title: '更新时间', flex: 1.2, align: 'right' },
+    ],
+    data: [
+      { name: '设计规范 v2.1', status: '已发布', updated: '12-28' },
+      { name: '组件文档', status: '审核中', updated: '12-29' },
+      { name: '图标库更新', status: '草稿', updated: '12-30' },
+      { name: '深色主题适配', status: '已发布', updated: '12-30' },
+    ],
+  })}${tableHtml({
+    striped: true,
+    size: 'small',
+    columns: [
+      { key: 'order', title: '订单号', flex: 1.4 },
+      { key: 'amount', title: '金额', flex: 1, align: 'right' },
+      { key: 'state', title: '状态', flex: 1, align: 'center' },
+    ],
+    data: [
+      { order: '#1024', amount: '¥ 128.00', state: '已完成' },
+      { order: '#1025', amount: '¥ 56.00', state: '处理中' },
+      { order: '#1026', amount: '¥ 392.00', state: '已完成' },
+    ],
+  })}${tableHtml({ columns: [{ key: 'name', title: '名称', flex: 2 }, { key: 'status', title: '状态', flex: 1, align: 'center' }], data: [], emptyText: '暂无记录' })}</div>`;
   const photoCard = `<div class="photo-wrap" style="background-image:url('${BG_SRC}')">${cardHtml(
     { glass: 'clear', radius: 24, title: 'Liquid Glass', extra: '现在播放' },
     `<div class="photo-desc">清透玻璃（clear）几乎不改动背景画面，适合压在照片上的少量白色文字。</div>
@@ -465,12 +615,17 @@ function dataPage() {
       '默认 regular 磨砂玻璃卡片；clear 压在图片上；control 小面板；none 扁平卡片'
     )}
     ${group(
+      'Table 表格',
+      tableSection,
+      'columns + data 数据驱动；列支持 flex 权重 / 对齐 / 省略；可点击行、斑马纹、小尺寸与空状态'
+    )}
+    ${group(
       'Tag 标签',
       `<div class="demo-box col">
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'light', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'dark', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
         <div class="row">${['primary', 'success', 'warning', 'danger', 'info'].map((t) => tag(t, 'plain', { primary: '主要', success: '成功', warning: '警告', danger: '危险', info: '信息' }[t])).join('')}</div>
-        <div class="row">${tag('success', 'light', '小尺寸', { size: 'small' })}${tag('primary', 'light', '待验收', { closable: true })}${tag('success', 'light', '已归档', { closable: true })}${tag('warning', 'light', '整改中', { closable: true })}</div>
+        <div class="row">${tag('success', 'light', '小尺寸', { size: 'small' })}${tag('primary', 'light', '进行中', { closable: true })}${tag('success', 'light', '已完成', { closable: true })}${tag('warning', 'light', '待处理', { closable: true })}</div>
       </div>`
     )}
     ${group(
@@ -480,8 +635,8 @@ function dataPage() {
     ${group(
       'Avatar 头像',
       `<div class="demo-box row">
-        ${avatar('<span class="cell-avatar__text" style="font-size:15px">周</span>', 36)}
-        ${avatar('<span class="cell-avatar__text" style="font-size:20px">周</span>', 48)}
+        ${avatar('<span class="cell-avatar__text" style="font-size:15px">林</span>', 36)}
+        ${avatar('<span class="cell-avatar__text" style="font-size:20px">林</span>', 48)}
         ${avatar('<div class="cell-ic cell-ic--user cell-avatar__icon" style="width:22px;height:22px"></div>', 44)}
         ${avatar('<span class="cell-avatar__text" style="font-size:17px">A</span>', 40, 'square')}
         ${avatar('<div class="cell-ic cell-ic--star cell-avatar__icon" style="width:20px;height:20px"></div>', 40, 'background:#FF9F0A;box-shadow:none')}
@@ -511,7 +666,20 @@ function feedbackPage(dialogOpen) {
       `<div class="demo-box row">${['底部', '居中', '顶部', '左侧', '右侧'].map((t) => btn(t, { size: 'small' })).join('')}</div>`,
       'position: bottom（默认）/ center / top / left / right'
     )}
+    ${group('Drawer 侧边抽屉', `<div class="demo-box row">${btn('右侧抽屉', { round: true })}${btn('左侧抽屉', { round: true })}</div>`, '从左侧或右侧滑出的玻璃面板；支持标题、关闭按钮与标题 / 默认 / 底部插槽')}
     ${group('ActionSheet 动作面板', `<div class="demo-box row">${btn('选择操作方式')}</div>`)}
+    ${group(
+      'Alert 提示条',
+      `<div class="demo-box col">
+        ${alertHtml({ type: 'primary', title: '提示', description: '这是一条默认提示信息。' })}
+        ${alertHtml({ type: 'success', title: '操作成功', description: '更改已保存，将在下次启动时生效。' })}
+        ${alertHtml({ type: 'warning', title: '注意', description: '当前网络不稳定，请检查连接后重试。' })}
+        ${alertHtml({ type: 'danger', title: '错误', description: '请求失败，请稍后重试。' })}
+        ${alertHtml({ type: 'success', icon: 'star', title: '自定义图标', description: '传入 icon=star 覆盖默认图标' })}
+        ${alertHtml({ type: 'primary', closable: true, title: '可关闭提示', description: '点击右侧关闭按钮' })}
+      </div>`,
+      'primary / success / warning / danger 四种语义；可关闭、可自定义图标，默认插槽可放操作'
+    )}
     ${group(
       'Toast 轻提示',
       `<div class="demo-box row">${['文本', '成功', '失败', '警告', '加载中'].map((t) => btn(t, { size: 'small' })).join('')}</div>`,

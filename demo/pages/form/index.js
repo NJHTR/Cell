@@ -4,11 +4,20 @@ Page({
   data: {
     theme: 'light',
     form: {
-      name: '周建国',
+      name: '陈晓',
       phone: '',
       email: '',
       pwd: '',
-      hobbies: ['inspect'],
+      bio: '',
+      note: '',
+      code: '',
+      pin: '',
+      keyword: '',
+      count: 1,
+      stepVal: 10,
+      city: '',
+      plan: '',
+      hobbies: ['reading'],
       level: 'mid',
       notify: true,
       radius: 40,
@@ -28,6 +37,12 @@ Page({
         { min: 6, message: '密码至少 6 位' },
       ],
     },
+    cities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+    plans: [
+      { label: '标准版', value: 'standard' },
+      { label: '专业版', value: 'pro' },
+      { label: '旗舰版（敬请期待）', value: 'ultimate', disabled: true },
+    ],
     score: 6,
     volume: 35,
   },
@@ -43,6 +58,22 @@ Page({
     const obj = {};
     obj['form.' + field] = e.detail.value;
     this.setData(obj);
+  },
+
+  onCodeComplete(e) {
+    this.selectComponent('#toast').success('验证码已输满：' + e.detail.value);
+  },
+
+  onSearch(e) {
+    this.selectComponent('#toast').open('搜索：' + (e.detail.value || '空'));
+  },
+
+  onSearchClear() {
+    this.selectComponent('#toast').open('已清空搜索');
+  },
+
+  onSearchCancel() {
+    this.selectComponent('#toast').open('点击了取消');
   },
 
   onSubmit() {

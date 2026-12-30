@@ -119,7 +119,7 @@ Apple Liquid Glass 风格胶囊按钮：`default` 磨砂玻璃、`primary` 实�
 ### 基础用法
 
 ```xml
-<c-cell title="项目名称" value="滨江壹号院" icon="home" arrow clickable bind:click="onTap" />
+<c-cell title="当前项目" value="Cell UI" icon="home" arrow clickable bind:click="onTap" />
 
 <!-- 状态三角 + 语义色 -->
 <c-cell title="紧急事项" label="status=coral / tone=amber" status="coral" value="25 分钟后" tone="amber" />
@@ -169,7 +169,7 @@ Apple Liquid Glass 风格胶囊按钮：`default` 磨砂玻璃、`primary` 实�
 
 | `status` | 形状 | 颜色 | 语义 |
 |---|---|---|---|
-| `default` | ▲ 朝上 | 蓝 `#2F80ED` | 需要推进 / 待验收 |
+| `default` | ▲ 朝上 | 蓝 `#2F80ED` | 需要推进 / 进行中 |
 | `down` | ▼ 朝下 | 灰蓝 `#a9b7c8` | 等待对方 / 可展开 |
 | `coral` | ▲ 朝上 | 珊瑚 `#FF6B5E` | 紧急 / 临近截止 |
 | `green` | ▲ 朝上 | 绿 `#1E9E72` | 已完成 / 已归档 |
@@ -182,7 +182,7 @@ Apple Liquid Glass 风格胶囊按钮：`default` 磨砂玻璃、`primary` 实�
 
 ```xml
 <c-cell-group title="项目信息">
-  <c-cell title="项目名称" value="滨江壹号院" arrow clickable />
+  <c-cell title="当前项目" value="Cell UI" arrow clickable />
   <c-cell title="状态" value="进行中" tone="green" border="{{false}}" />
 </c-cell-group>
 ```

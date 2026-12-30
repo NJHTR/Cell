@@ -1,0 +1,21 @@
+<view class="cell-stepper {{disabled ? 'is-disabled' : ''}} custom-class">
+  <view
+    class="cell-stepper__btn {{inner <= min || disabled ? 'is-disabled' : ''}}"
+    hover-class="{{inner <= min || disabled ? 'none' : 'cell-pressed'}}"
+    aria-role="button"
+    aria-label="减少"
+    catchtap="onMinus"
+  >
+    <view class="cell-ic cell-ic--minus cell-stepper__ic"></view>
+  </view>
+  <text class="cell-stepper__value">{{inner}}</text>
+  <view
+    class="cell-stepper__btn {{inner >= max || disabled ? 'is-disabled' : ''}}"
+    hover-class="{{inner >= max || disabled ? 'none' : 'cell-pressed'}}"
+    aria-role="button"
+    aria-label="增加"
+    catchtap="onPlus"
+  >
+    <view class="cell-ic cell-ic--plus cell-stepper__ic"></view>
+  </view>
+</view>

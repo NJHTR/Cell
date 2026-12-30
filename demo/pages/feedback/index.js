@@ -7,9 +7,13 @@ Page({
     dialogCustom: false,
     popupShow: false,
     popupPosition: 'bottom',
+    drawerShow: false,
+    drawerPos: 'right',
+    drawerTypes: ['article', 'image'],
+    alertShow: true,
     sheetShow: false,
     actions: [
-      { name: '拍照', subname: '使用相机拍摄现场照片' },
+      { name: '拍照', subname: '使用相机拍摄照片' },
       { name: '从相册选择' },
       { name: '删除记录', color: '#FF4D4F' },
       { name: '不可用选项', disabled: true },
@@ -44,7 +48,7 @@ Page({
   },
   onCustomConfirm() {
     this.setData({ dialogCustom: false });
-    this.selectComponent('#toast').success('已确认创建');
+    this.selectComponent('#toast').success('已确认发布');
   },
 
   openPopup(e) {
@@ -52,6 +56,32 @@ Page({
   },
   closePopup() {
     this.setData({ popupShow: false });
+  },
+
+  openDrawerRight() {
+    this.setData({ drawerPos: 'right', drawerShow: true });
+  },
+  openDrawerLeft() {
+    this.setData({ drawerPos: 'left', drawerShow: true });
+  },
+  closeDrawer() {
+    this.setData({ drawerShow: false });
+    this.selectComponent('#toast').success('已应用筛选');
+  },
+  resetDrawer() {
+    this.setData({ drawerTypes: [] });
+    this.selectComponent('#toast').open('已重置筛选');
+  },
+  onDrawerTypes(e) {
+    this.setData({ drawerTypes: e.detail.value });
+  },
+
+  onAlertClose() {
+    this.setData({ alertShow: false });
+    this.selectComponent('#toast').open('已关闭提示条');
+  },
+  onAlertAction() {
+    this.selectComponent('#toast').open('点击了提示条操作');
   },
 
   openSheet() {

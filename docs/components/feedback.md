@@ -1,6 +1,6 @@
 # 反馈组件
 
-`c-dialog` · `c-popup` · `c-action-sheet` · `c-toast` · `c-loading`
+`c-dialog` · `c-popup` · `c-drawer` · `c-action-sheet` · `c-alert` · `c-toast` · `c-loading`
 
 ![反馈组件](../images/preview-feedback.png)
 
@@ -254,3 +254,106 @@ Page({
 | `color` | `String` | `''` | 自定义颜色（默认 `--cell-brand`） |
 
 无事件与插槽。
+
+---
+
+## c-drawer 侧边抽屉
+
+从左侧或右侧滑出的玻璃面板（贴边圆角 + 30px 模糊 + 高光边），包含标题栏 / 关闭按钮、可滚动内容区与底部操作区。适合筛选面板、设置与二级菜单。
+
+```xml
+<c-drawer show="{{drawerShow}}" position="right" width="82%" title="筛选" bind:close="onCloseDrawer">
+  <view class="drawer-label">内容类型</view>
+  <c-checkbox-group value="{{types}}" bind:change="onTypesChange">
+    <c-checkbox value="article" label="文章" />
+    <c-checkbox value="image" label="图片" />
+    <c-checkbox value="video" label="视频" />
+  </c-checkbox-group>
+
+  <view slot="footer" class="drawer-footer">
+    <view class="drawer-footer__item"><c-button block bind:click="onReset">重置</c-button></view>
+    <view class="drawer-footer__item"><c-button type="primary" block bind:click="onCloseDrawer">确定</c-button></view>
+  </view>
+</c-drawer>
+```
+
+```js
+openDrawer() { this.setData({ drawerShow: true }); },
+onCloseDrawer() { this.setData({ drawerShow: false }); },
+```
+
+> 底部插槽内容若希望左右等分，请自行在插槽内包一层 `display:flex` 的容器（组件 footer 区只提供内边距，不预设子项布局）。
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `show` | `Boolean` | `false` | 是否显示 |
+| `position` | `String` | `'right'` | 滑出方向：`right` \| `left` |
+| `width` | `String` | `'80%'` | 面板宽度，如 `'80%'` / `'320px'` |
+| `title` | `String` | `''` | 标题 |
+| `closeable` | `Boolean` | `true` | 显示右上角关闭按钮 |
+| `maskClosable` | `Boolean` | `true` | 点击遮罩触发 `close` |
+| `zIndex` | `Number` | `940` | 层级 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `close` | — | 点击遮罩或关闭按钮 |
+
+### 插槽
+
+| 插槽名 | 说明 |
+|---|---|
+| `default` | 抽屉内容（自动纵向滚动） |
+| `title` | 自定义标题 |
+| `footer` | 底部操作区 |
+
+---
+
+## c-alert 提示条
+
+行内消息提示：四种语义（`primary` / `success` / `warning` / `danger`）+ 柔和色底 + 玻璃模糊；支持标题、描述、关闭、自定义图标与默认插槽操作。
+
+```xml
+<c-alert type="primary" title="提示" description="这是一条默认提示信息。" />
+<c-alert type="success" title="操作成功" description="更改已保存，将在下次启动时生效。" closable bind:close="onAlertClose" />
+<c-alert type="warning" title="注意" description="当前网络不稳定，请检查连接后重试。" />
+<c-alert type="danger" title="错误" description="请求失败，请稍后重试。" />
+
+<!-- 自定义图标 -->
+<c-alert type="success" icon="star" title="自定义图标" description="传入 icon 覆盖默认图标" />
+
+<!-- 默认插槽放操作 -->
+<c-alert type="primary" title="可关闭提示" description="点击右侧关闭按钮" closable bind:close="onAlertClose">
+  <view class="alert-action" bindtap="onDetail">查看详情</view>
+</c-alert>
+```
+
+```js
+onAlertClose() { this.setData({ alertVisible: false }); },
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `type` | `String` | `'primary'` | `primary` \| `success` \| `warning` \| `danger` |
+| `title` | `String` | `''` | 标题 |
+| `description` | `String` | `''` | 描述文字 |
+| `closable` | `Boolean` | `false` | 显示关闭按钮 |
+| `showIcon` | `Boolean` | `true` | 显示左侧图标 |
+| `icon` | `String` | `''` | 自定义图标名（覆盖 type 默认图标） |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `close` | — | 点击关闭按钮（组件不自行隐藏，由页面用 `wx:if` 移除） |
+
+### 插槽
+
+| 插槽名 | 说明 |
+|---|---|
+| `default` | 描述文字下方的附加内容（如「查看详情」操作） |

@@ -1,0 +1,27 @@
+<view wx:if="{{show}}" class="cell-drawer cell-drawer--{{position}} custom-class" style="z-index:{{zIndex}}">
+  <view class="cell-drawer__mask" bindtap="onMaskTap" catchtouchmove="noop"></view>
+  <view class="cell-drawer__panel" style="width:{{width}}" catchtouchmove="noop">
+    <view class="cell-drawer__header">
+      <view class="cell-drawer__title-wrap">
+        <slot name="title"></slot>
+        <text wx:if="{{title}}" class="cell-drawer__title">{{title}}</text>
+      </view>
+      <view
+        wx:if="{{closeable}}"
+        class="cell-drawer__close"
+        hover-class="cell-pressed"
+        aria-role="button"
+        aria-label="关闭"
+        bindtap="onCloseTap"
+      >
+        <view class="cell-ic cell-ic--close cell-drawer__close-ic"></view>
+      </view>
+    </view>
+    <view class="cell-drawer__body">
+      <slot></slot>
+    </view>
+    <view class="cell-drawer__footer">
+      <slot name="footer"></slot>
+    </view>
+  </view>
+</view>

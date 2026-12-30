@@ -4,7 +4,7 @@
   color: var(--cell-ink-1, #667689);
 }
 
-/* 项目进度卡片 */
+/* 存储概览卡片 */
 .stat-row {
   display: flex;
   align-items: center;

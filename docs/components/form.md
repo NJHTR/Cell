@@ -1,6 +1,6 @@
 # 表单组件
 
-`c-form` · `c-form-item` · `c-input` · `c-switch` · `c-slider` · `c-checkbox` / `c-checkbox-group` · `c-radio` / `c-radio-group`
+`c-form` · `c-form-item` · `c-input` · `c-textarea` · `c-code-input` · `c-search-bar` · `c-stepper` · `c-select` · `c-switch` · `c-slider` · `c-checkbox` / `c-checkbox-group` · `c-radio` / `c-radio-group`
 
 ![表单组件](../images/preview-form.png)
 
@@ -282,7 +282,7 @@ iOS 风格玻璃开关：关闭态半透明灰轨道 + 内阴影，开启态 iOS
 ```xml
 <c-checkbox-group value="{{hobbies}}" bind:change="onHobbiesChange">
   <c-checkbox value="inspect" label="巡视检查" />
-  <c-checkbox value="parallel" label="旁站" />
+  <c-checkbox value="music" label="音乐" />
   <c-checkbox value="accept" label="验收" />
   <c-checkbox value="witness" label="见证" />
   <c-checkbox value="stop" label="禁用项" disabled />
@@ -364,3 +364,250 @@ onLevelChange(e) { this.setData({ level: e.detail.value }); } // 'mid'
 | `c-radio-group` | `change` | `{ value }` |
 
 > 分组组件通过微信小程序 `relations` 关联 `c-checkbox` / `c-radio`（以及 `c-form` ↔ `c-form-item`）：子组件必须是父组件的**直接插槽子节点**，中间不要包其他自定义组件。
+
+---
+
+## c-textarea 文本域
+
+与 `c-input` 同款玻璃材质的多行输入；支持字数统计、自动高度、最大长度（`-1` 不限制）、禁用 / 只读。
+
+```xml
+<c-textarea value="{{bio}}" placeholder="介绍一下自己…" show-count data-field="bio" bind:input="onFieldInput" />
+<c-textarea value="{{note}}" placeholder="自动高度" auto-height maxlength="{{120}}" />
+<c-textarea placeholder="禁用状态" disabled value="不可编辑的多行文本" />
+```
+
+```js
+onFieldInput(e) { this.setData({ [e.currentTarget.dataset.field]: e.detail.value }); }
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `value` | `String` | `''` | 文本内容（受控） |
+| `placeholder` | `String` | `'请输入'` | 占位文字 |
+| `maxlength` | `Number` | `200` | 最大长度，`-1` 不限制（此时字数统计只显示当前字数） |
+| `showCount` | `Boolean` | `false` | 显示字数统计 |
+| `autoHeight` | `Boolean` | `false` | 高度随内容自动增长 |
+| `height` | `String` | `'96px'` | 固定高度（`autoHeight=false` 时生效） |
+| `disabled` | `Boolean` | `false` | 禁用 |
+| `readonly` | `Boolean` | `false` | 只读 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `input` | `{ value }` | 输入时触发 |
+| `focus` | `event` | 聚焦 |
+| `blur` | `{ value }` | 失焦 |
+
+无插槽。
+
+---
+
+## c-code-input 验证码输入
+
+分格验证码输入框：一个透明的原生 `<input>` 覆盖在玻璃格外观之上，点击任意格子即可输入；输满 `length` 位触发 `complete`。当前输入格高亮品牌色描边并显示闪烁光标。
+
+```xml
+<c-code-input
+  value="{{code}}"
+  length="{{6}}"
+  type="number"
+  bind:input="onCodeInput"
+  bind:complete="onCodeComplete"
+/>
+
+<!-- 4 位 + 掩码（圆点） -->
+<c-code-input value="{{pin}}" length="{{4}}" mask bind:input="onPinInput" />
+<!-- 禁用 -->
+<c-code-input value="123456" length="{{6}}" disabled />
+```
+
+```js
+Page({
+  data: { code: '' },
+  onCodeInput(e) { this.setData({ code: e.detail.value }); },
+  onCodeComplete(e) {
+    // 输满 length 位
+    wx.showToast({ title: '验证码：' + e.detail.value, icon: 'none' });
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `value` | `String` | `''` | 当前验证码（受控） |
+| `length` | `Number` | `6` | 位数 |
+| `type` | `String` | `'number'` | `number` 仅数字 \| `text` 任意字符 |
+| `mask` | `Boolean` | `false` | 掩码显示（圆点） |
+| `disabled` | `Boolean` | `false` | 禁用 |
+| `autoFocus` | `Boolean` | `false` | 挂载后自动聚焦 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `input` | `{ value }` | 每次输入变化 |
+| `complete` | `{ value }` | 输满 `length` 位时触发 |
+| `focus` | — | 聚焦 |
+| `blur` | `{ value }` | 失焦 |
+
+无插槽。
+
+---
+
+## c-search-bar 搜索栏
+
+胶囊玻璃搜索框：搜索图标、输入框、清空按钮与可选「取消」。`readonly` 形态不弹键盘，常用于点击后跳转独立搜索页。
+
+```xml
+<c-search-bar
+  value="{{keyword}}"
+  placeholder="搜索组件、文档或示例"
+  clearable
+  show-cancel
+  bind:input="onKeywordInput"
+  bind:search="onSearch"
+  bind:clear="onSearchClear"
+  bind:cancel="onSearchCancel"
+/>
+
+<!-- 只读跳转形态 -->
+<c-search-bar placeholder="搜索" readonly value="只读关键词" />
+```
+
+```js
+onKeywordInput(e) { this.setData({ keyword: e.detail.value }); }
+onSearch(e) { wx.showToast({ title: '搜索：' + e.detail.value, icon: 'none' }); }
+onSearchClear() { this.setData({ keyword: '' }); }
+onSearchCancel() { this.setData({ keyword: '' }); }
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `value` | `String` | `''` | 搜索关键词（受控） |
+| `placeholder` | `String` | `'搜索'` | 占位文字 |
+| `clearable` | `Boolean` | `false` | 显示清空按钮 |
+| `showCancel` | `Boolean` | `false` | 右侧显示取消按钮 |
+| `cancelText` | `String` | `'取消'` | 取消按钮文案 |
+| `readonly` | `Boolean` | `false` | 只读（不弹键盘） |
+| `disabled` | `Boolean` | `false` | 禁用 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `input` | `{ value }` | 输入时触发 |
+| `search` | `{ value }` | 点击键盘搜索键 |
+| `clear` | — | 点击清空（同时触发 `input { value: '' }`） |
+| `cancel` | — | 点击取消 |
+| `focus` | `event` | 聚焦 |
+| `blur` | `{ value }` | 失焦 |
+
+无插槽。
+
+---
+
+## c-stepper 步进器
+
+数字加减控件：玻璃胶囊 `− 值 +` 三段式，自动夹在 `[min, max]` 内；到达边界时对应按钮降透明度，继续点击触发 `overlimit`。
+
+```xml
+<c-stepper value="{{count}}" min="{{1}}" max="{{10}}" bind:change="onCountChange" />
+<c-stepper value="{{stepVal}}" min="{{0}}" max="{{50}}" step="{{5}}" bind:change="onStepChange" />
+<c-stepper value="{{2}}" disabled />
+```
+
+```js
+onCountChange(e) { this.setData({ count: e.detail.value }); } // e.detail.value 为数字
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `value` | `Number` | `0` | 当前值（受控） |
+| `min` | `Number` | `0` | 最小值 |
+| `max` | `Number` | `99` | 最大值 |
+| `step` | `Number` | `1` | 步长（支持小数） |
+| `disabled` | `Boolean` | `false` | 禁用 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `change` | `{ value }` | 值变化（点击 − / +） |
+| `input` | `{ value }` | 同 `change`，便于统一表单监听 |
+| `overlimit` | `{ type: 'min' \| 'max' }` | 已在边界仍继续点击时触发 |
+
+无插槽。
+
+---
+
+## c-select 选择器
+
+玻璃输入框触发器 + 底部玻璃选项面板（复用动作面板同款材质）。`options` 支持字符串数组或 `{ label, value, disabled? }[]`；选中后自动收起并触发 `change`。
+
+```xml
+<c-select
+  options="{{cities}}"
+  value="{{city}}"
+  placeholder="请选择城市"
+  title="选择城市"
+  bind:change="onCityChange"
+/>
+
+<c-select
+  options="{{plans}}"
+  value="{{plan}}"
+  placeholder="请选择套餐"
+  title="选择套餐"
+  bind:change="onPlanChange"
+/>
+```
+
+```js
+Page({
+  data: {
+    city: '',
+    plan: '',
+    cities: ['北京', '上海', '广州', '深圳', '杭州', '成都'],
+    plans: [
+      { label: '标准版', value: 'standard' },
+      { label: '专业版', value: 'pro' },
+      { label: '旗舰版（敬请期待）', value: 'ultimate', disabled: true },
+    ],
+  },
+  onCityChange(e) {
+    // e.detail = { value, index, option }
+    this.setData({ city: e.detail.value });
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `options` | `string[] \| { label, value, disabled? }[]` | `[]` | 选项列表 |
+| `value` | `String \| Number` | `''` | 当前值（受控，支持数字） |
+| `placeholder` | `String` | `'请选择'` | 占位文字 |
+| `title` | `String` | `''` | 底部面板标题 |
+| `disabled` | `Boolean` | `false` | 禁用 |
+| `zIndex` | `Number` | `940` | 弹层层级 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `change` | `{ value, index, option }` | 选中某个选项（随后自动收起） |
+| `open` | — | 面板打开 |
+| `close` | — | 面板关闭（选中 / 取消 / 点击遮罩） |
+
+无插槽。

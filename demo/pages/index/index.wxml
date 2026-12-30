@@ -4,16 +4,35 @@
   <view class="page-body">
     <view class="hero">
       <view class="hero__title">Cell UI</view>
-      <view class="hero__sub">微信小程序 · 液态玻璃 × 磨砂玻璃组件库</view>
+      <view class="hero__sub">微信小程序 · Liquid Glass 液态玻璃组件库</view>
       <view class="hero__tags">
-        <c-tag type="primary" text="28 个组件" />
+        <c-tag type="primary" text="36 个组件" />
         <c-tag type="success" text="WebGL 真折射" />
         <c-tag type="warning" text="深浅双主题" />
         <c-tag type="info" text="零依赖" />
       </view>
     </view>
 
-    <view class="demo-box row row--between mt-16">
+    <view class="demo-box stats mt-16">
+      <view class="stats__item">
+        <view class="stats__num">36</view>
+        <view class="stats__label">组件</view>
+      </view>
+      <view class="stats__item">
+        <view class="stats__num">45</view>
+        <view class="stats__label">内置图标</view>
+      </view>
+      <view class="stats__item">
+        <view class="stats__num">3</view>
+        <view class="stats__label">WebGL 引擎</view>
+      </view>
+      <view class="stats__item">
+        <view class="stats__num">2</view>
+        <view class="stats__label">主题</view>
+      </view>
+    </view>
+
+    <view class="demo-box row row--between mt-12">
       <view>
         <view class="switch-title">深色主题</view>
         <view class="muted mt-4">所有组件通过令牌自动切换</view>
@@ -21,7 +40,7 @@
       <c-switch checked="{{theme === 'dark'}}" bind:change="onThemeChange" />
     </view>
 
-    <view class="mt-16">
+    <view class="mt-12">
       <c-button type="primary" block round icon="sparkle" bind:click="onGlassTap">体验 WebGL 液态玻璃</c-button>
     </view>
 

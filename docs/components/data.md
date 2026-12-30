@@ -1,6 +1,6 @@
 # 数据展示
 
-`c-card` · `c-tag` · `c-badge` · `c-avatar` · `c-progress`
+`c-card` · `c-table` · `c-tag` · `c-badge` · `c-avatar` · `c-progress`
 
 ![数据展示](../images/preview-data.png)
 
@@ -209,3 +209,66 @@ Apple Liquid Glass 风格卡片，默认 `regular` 磨砂玻璃材质（半透�
 | `status` | `String` | `'normal'` | `normal`（蓝渐变）\| `success`（绿）\| `warning`（琥珀）\| `exception`（红） |
 
 轨道为玻璃浅色槽（`--cell-slider-track` + 高光边 + 内阴影），填充为渐变 + 顶部内高光。无事件与插槽。
+
+---
+
+## c-table 表格
+
+数据驱动表格：`columns` 定义列（`key` / `title` / `flex` 权重 / `width` 固定宽度 / `align` 对齐 / `ellipsis` 单行省略），`data` 为行对象数组。玻璃卡片容器 + 表头浅底 + 发丝分隔线，支持斑马纹、小尺寸、可点击行与空状态。
+
+```xml
+<c-table
+  columns="{{columns}}"
+  data="{{list}}"
+  clickable
+  stripe="{{false}}"
+  bind:rowclick="onRowClick"
+/>
+
+<!-- 斑马纹 + 小尺寸 -->
+<c-table columns="{{columns}}" data="{{list}}" striped size="small" />
+
+<!-- 空状态 -->
+<c-table columns="{{columns}}" data="{{[]}}" empty-text="暂无记录" />
+```
+
+```js
+Page({
+  data: {
+    columns: [
+      { key: 'name', title: '名称', flex: 2, ellipsis: true },
+      { key: 'status', title: '状态', flex: 1, align: 'center' },
+      { key: 'updated', title: '更新时间', flex: 1.2, align: 'right' },
+    ],
+    list: [
+      { id: 1, name: '设计规范 v2.1', status: '已发布', updated: '12-28' },
+      { id: 2, name: '组件文档', status: '审核中', updated: '12-29' },
+      { id: 3, name: '图标库更新', status: '草稿', updated: '12-30' },
+    ],
+  },
+  onRowClick(e) {
+    // e.detail = { row, index }
+    wx.showToast({ title: '第 ' + (e.detail.index + 1) + ' 行', icon: 'none' });
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `columns` | `Array` | `[]` | 列定义：`[{ key, title, flex?, width?, align?: 'left' \| 'center' \| 'right', ellipsis? }]` |
+| `data` | `Array` | `[]` | 行数据对象数组（单元格取 `row[column.key]`，空值显示为空字符串） |
+| `striped` | `Boolean` | `false` | 斑马纹 |
+| `border` | `Boolean` | `true` | 外边框 |
+| `clickable` | `Boolean` | `false` | 行可点击（hover 反馈 + 触发 `rowclick`） |
+| `emptyText` | `String` | `'暂无数据'` | 空状态文字 |
+| `size` | `String` | `'default'` | `default` \| `small` |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `rowclick` | `{ row, index }` | 点击行（需 `clickable`） |
+
+无插槽。单元格内容以文本展示；需要标签 / 按钮等富内容时，可在页面上自行用 `c-tag` + `c-cell` 组合实现。

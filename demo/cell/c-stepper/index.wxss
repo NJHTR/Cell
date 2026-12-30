@@ -1,0 +1,59 @@
+/* c-stepper · 步进器
+   玻璃胶囊容器：− 值 + 三段式，边界按钮降透明度。 */
+
+@import "../base.wxss";
+
+:host {
+  display: inline-block;
+}
+
+.cell-stepper {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 38px;
+  border-radius: var(--cell-radius-pill, 999px);
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+}
+
+.cell-stepper.is-disabled {
+  opacity: .5;
+}
+
+.cell-stepper__btn {
+  width: 38px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity .15s ease;
+}
+
+.cell-stepper__btn.is-disabled {
+  opacity: .28;
+}
+
+.cell-stepper__ic {
+  width: 15px;
+  height: 15px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-stepper__value {
+  min-width: 34px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cell-ink-0, #10151C);
+  font-variant-numeric: tabular-nums;
+}

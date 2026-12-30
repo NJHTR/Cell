@@ -1,0 +1,88 @@
+/* c-alert · 提示条
+   四种语义色（primary / success / warning / danger）+ 柔和色底 + 玻璃模糊。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border-radius: 16px;
+  background: var(--cell-alert-bg, var(--cell-tone-blue-soft, rgba(31, 122, 236, .12)));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .35);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+}
+
+.cell-alert--primary {
+  --cell-alert-fg: var(--cell-brand, #1F7AEC);
+  --cell-alert-bg: var(--cell-tone-blue-soft, rgba(31, 122, 236, .12));
+}
+
+.cell-alert--success {
+  --cell-alert-fg: var(--cell-green, #1AA65B);
+  --cell-alert-bg: var(--cell-tone-green-soft, rgba(52, 199, 89, .14));
+}
+
+.cell-alert--warning {
+  --cell-alert-fg: var(--cell-tone-amber, #E08A00);
+  --cell-alert-bg: var(--cell-tone-amber-soft, rgba(255, 159, 10, .14));
+}
+
+.cell-alert--danger {
+  --cell-alert-fg: var(--cell-danger, #E5484D);
+  --cell-alert-bg: var(--cell-danger-soft, rgba(255, 59, 48, .12));
+}
+
+.cell-alert__icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--cell-alert-fg, #1F7AEC);
+}
+
+.cell-alert__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cell-alert__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cell-alert-fg, #1F7AEC);
+}
+
+.cell-alert__desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--cell-ink-1, #5B6675);
+}
+
+.cell-alert__close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -2px -4px -2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-alert__close-ic {
+  width: 13px;
+  height: 13px;
+  color: var(--cell-ink-2, #93a1b2);
+}

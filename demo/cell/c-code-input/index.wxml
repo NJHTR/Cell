@@ -1,0 +1,23 @@
+<view class="cell-code {{disabled ? 'is-disabled' : ''}} {{focused ? 'is-focus' : ''}} custom-class">
+  <view class="cell-code__boxes">
+    <view
+      wx:for="{{cells}}"
+      wx:key="index"
+      class="cell-code__box {{item.filled ? 'is-filled' : ''}} {{item.active ? 'is-active' : ''}}"
+    >
+      <text wx:if="{{item.filled}}" class="cell-code__char">{{item.masked}}</text>
+      <view wx:elif="{{item.active}}" class="cell-code__cursor"></view>
+    </view>
+  </view>
+  <input
+    class="cell-code__input"
+    value="{{inner}}"
+    type="{{type}}"
+    maxlength="{{length}}"
+    focus="{{focused}}"
+    disabled="{{disabled}}"
+    bindinput="onInput"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+  />
+</view>

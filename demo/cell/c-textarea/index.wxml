@@ -1,0 +1,17 @@
+<view class="cell-textarea {{disabled ? 'is-disabled' : ''}} {{focused ? 'is-focus' : ''}} {{readonly ? 'is-readonly' : ''}} custom-class">
+  <textarea
+    class="cell-textarea__inner"
+    value="{{inner}}"
+    placeholder="{{placeholder}}"
+    placeholder-class="cell-textarea__ph"
+    maxlength="{{maxlength}}"
+    auto-height="{{autoHeight}}"
+    disabled="{{disabled}}"
+    read-only="{{readonly}}"
+    style="{{autoHeight ? '' : 'height:' + height}}"
+    bindinput="onInput"
+    bindfocus="onFocus"
+    bindblur="onBlur"
+  />
+  <view wx:if="{{showCount}}" class="cell-textarea__count">{{countText}}</view>
+</view>

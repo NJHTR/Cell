@@ -57,7 +57,7 @@ page,
 .cell-theme-light {${themedVars(LIGHT, true)}
 }
 
-.cell-theme-dark {${section('深色主题 · 暮色工地')}
+.cell-theme-dark {${section('深色主题 · 暮色')}
 ${themedVars(DARK, false)}
 }
 `;

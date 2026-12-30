@@ -1,0 +1,57 @@
+/* c-textarea · 多行文本域（Apple 玻璃输入框）
+   与 c-input 同一套玻璃材质；聚焦品牌色描边 + 3px 柔光环。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-textarea {
+  position: relative;
+  box-sizing: border-box;
+  padding: 11px 14px 10px;
+  border-radius: 14px;
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.cell-textarea.is-focus {
+  border-color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-flat-card, #ffffff);
+  box-shadow: 0 0 0 3px var(--cell-brand-soft, rgba(31, 122, 236, .12)), inset 0 1px 2px rgba(16, 40, 80, .04);
+}
+
+.cell-textarea.is-disabled {
+  opacity: .5;
+}
+
+.cell-textarea__inner {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-textarea__ph {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-textarea__count {
+  margin-top: 4px;
+  text-align: right;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--cell-ink-2, #93a1b2);
+  font-variant-numeric: tabular-nums;
+}

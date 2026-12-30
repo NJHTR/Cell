@@ -13,3 +13,6 @@ demo/miniprogram_npm/
 
 # 截图预生成的临时产物
 scripts/.preview-out/
+
+# 展示站冒烟测试截图
+scripts/.site-preview/

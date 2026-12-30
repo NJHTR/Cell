@@ -105,10 +105,11 @@ for (const file of allWxss) {
     const target = resolve(dirname(file), m[1]);
     if (!existsSync(target)) fail(`@import 目标不存在：${file.replace(ROOT, '.')} → ${m[1]}`);
   }
-  // var(--cell-xxx) 引用
+  // var(--cell-xxx) 引用（同文件内声明的局部自定义属性也算已定义）
   if (!file.endsWith('tokens.wxss')) {
+    const localProps = new Set([...code.matchAll(/(--cell-[\w-]+)\s*:/g)].map((m) => m[1]));
     for (const m of src.matchAll(/var\(\s*(--cell-[\w-]+)/g)) {
-      if (!definedTokens.has(m[1])) fail(`未定义的令牌 ${m[1]}：${file.replace(ROOT, '.')}`);
+      if (!definedTokens.has(m[1]) && !localProps.has(m[1])) fail(`未定义的令牌 ${m[1]}：${file.replace(ROOT, '.')}`);
     }
   }
 }

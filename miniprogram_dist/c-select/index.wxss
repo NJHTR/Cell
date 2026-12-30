@@ -1,0 +1,186 @@
+/* c-select · 选择器
+   触发器与 c-input 同款玻璃输入框；弹层复用动作面板的底部玻璃卡片。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  height: var(--cell-input-h, 46px);
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.cell-select.is-disabled {
+  opacity: .5;
+}
+
+.cell-select.is-open {
+  border-color: var(--cell-brand, #1F7AEC);
+  box-shadow: 0 0 0 3px var(--cell-brand-soft, rgba(31, 122, 236, .12)), inset 0 1px 2px rgba(16, 40, 80, .04);
+}
+
+.cell-select__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  color: var(--cell-ink-0, #10151C);
+}
+
+.cell-select__value.is-placeholder {
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-select__caret {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--cell-ink-2, #93a1b2);
+  transition: transform .2s ease;
+}
+
+.cell-select__overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 940;
+}
+
+.cell-select__mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--cell-mask, rgba(10, 16, 28, .32));
+  animation: cell-fade-in .2s ease;
+}
+
+.cell-select__panel {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding-bottom: 8px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  animation: cell-slide-up .28s cubic-bezier(.22, .61, .36, 1);
+}
+
+.cell-select__card {
+  border-radius: 28px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--cell-glass-control-a, rgba(255, 255, 255, .74)) 0%,
+    var(--cell-glass-control-b, rgba(255, 255, 255, .50)) 100%
+  );
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+}
+
+.cell-select__title {
+  padding: 14px 16px 10px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.cell-select__list {
+  max-height: 46vh;
+}
+
+.cell-select__option {
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--cell-ink-0, #10151C);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-select__option + .cell-select__option {
+  border-top: 1px solid var(--cell-line, rgba(16, 21, 28, .08));
+}
+
+.cell-select__option.is-disabled {
+  opacity: .4;
+}
+
+.cell-select__option.is-selected {
+  color: var(--cell-brand, #1F7AEC);
+}
+
+.cell-select__option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.cell-select__option.is-selected .cell-select__option-label {
+  font-weight: 600;
+}
+
+.cell-select__check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--cell-brand, #1F7AEC);
+}
+
+.cell-select__cancel {
+  margin-top: 8px;
+  height: 56px;
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--cell-brand, #1F7AEC);
+  background: linear-gradient(
+    180deg,
+    var(--cell-glass-control-a, rgba(255, 255, 255, .74)) 0%,
+    var(--cell-glass-control-b, rgba(255, 255, 255, .50)) 100%
+  );
+  border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
+  box-shadow:
+    inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
+    var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  -webkit-tap-highlight-color: transparent;
+}

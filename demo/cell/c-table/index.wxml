@@ -1,0 +1,32 @@
+<view class="cell-table cell-table--{{size}} {{border ? 'is-border' : ''}} custom-class">
+  <view class="cell-table__row cell-table__row--header">
+    <view
+      wx:for="{{cols}}"
+      wx:key="key"
+      class="cell-table__cell cell-table__cell--{{item.align}}"
+      style="{{item.style}}"
+    >
+      <text class="cell-table__text {{item.ellipsis ? 'is-ellipsis' : ''}}">{{item.title}}</text>
+    </view>
+  </view>
+  <view wx:if="{{!rows.length}}" class="cell-table__empty">{{emptyText}}</view>
+  <view
+    wx:for="{{rows}}"
+    wx:key="_key"
+    class="cell-table__row cell-table__row--body {{striped && index % 2 === 1 ? 'is-striped' : ''}}"
+    hover-class="{{clickable ? 'cell-table__row--hover' : 'none'}}"
+    data-index="{{index}}"
+    bindtap="onRowTap"
+  >
+    <view
+      wx:for="{{item.cells}}"
+      wx:for-item="cell"
+      wx:for-index="ci"
+      wx:key="key"
+      class="cell-table__cell cell-table__cell--{{cell.align}}"
+      style="{{cell.style}}"
+    >
+      <text class="cell-table__text {{cell.ellipsis ? 'is-ellipsis' : ''}}">{{cell.text}}</text>
+    </view>
+  </view>
+</view>

@@ -1,6 +1,8 @@
 # 快速开始
 
-Cell UI 是纯原生微信小程序组件库：没有构建步骤、没有运行时依赖。组件按「基础 / 表单 / 数据展示 / 反馈 / 导航 / 玻璃」六类组织，和 Element Plus 一样按需引入、组合使用。
+Cell UI 是纯原生微信小程序组件库：没有构建步骤、没有运行时依赖。组件按「基础 / 表单输入 / 数据展示 / 反馈 / 导航 / 液态玻璃」六类组织，共 36 个原子组件，和 Element Plus 一样按需引入、组合使用。
+
+> 在线交互文档：[https://njhtr.github.io/Cell/](https://njhtr.github.io/Cell/) —— 可切换每个组件的形态并查看对应 WXML / JS 源码。
 
 ## 目录
 
@@ -57,7 +59,7 @@ Cell UI 是纯原生微信小程序组件库：没有构建步骤、没有运行
 
 ```xml
 <c-cell-group title="项目信息">
-  <c-cell title="项目名称" value="滨江壹号院" icon="home" arrow clickable bind:click="onProjectTap" />
+  <c-cell title="当前项目" value="Cell UI" icon="home" arrow clickable bind:click="onProjectTap" />
   <c-cell title="状态" status="green" value="已归档" tone="green" border="{{false}}" />
 </c-cell-group>
 <c-button type="primary" block round bind:click="onSubmit">提交</c-button>
@@ -99,7 +101,7 @@ npm i @njhtr/cell
 ```css
 page,
 .cell-theme-light { /* 浅色 · 蓝图日光 */ }
-.cell-theme-dark  { /* 深色 · 暮色工地 */ }
+.cell-theme-dark  { /* 深色 · 暮色 */ }
 ```
 
 **在页面根节点（或任意祖先节点）加 `cell-theme-dark` 类即可整体切换**——CSS 变量沿 DOM 树继承，组件内部无需任何改动：

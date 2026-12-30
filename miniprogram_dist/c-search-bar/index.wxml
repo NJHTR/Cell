@@ -1,0 +1,26 @@
+<view class="cell-search {{focused ? 'is-focus' : ''}} {{disabled ? 'is-disabled' : ''}} {{readonly ? 'is-readonly' : ''}} custom-class">
+  <view class="cell-search__field">
+    <view class="cell-ic cell-ic--search cell-search__icon"></view>
+    <input
+      class="cell-search__inner"
+      value="{{inner}}"
+      placeholder="{{placeholder}}"
+      placeholder-class="cell-search__ph"
+      disabled="{{disabled}}"
+      read-only="{{readonly}}"
+      confirm-type="search"
+      bindinput="onInput"
+      bindconfirm="onConfirm"
+      bindfocus="onFocus"
+      bindblur="onBlur"
+    />
+    <view
+      wx:if="{{clearable && inner && !disabled && !readonly}}"
+      class="cell-ic cell-ic--close cell-search__clear"
+      aria-role="button"
+      aria-label="清空"
+      catchtap="onClear"
+    ></view>
+  </view>
+  <view wx:if="{{showCancel}}" class="cell-search__cancel" hover-class="cell-pressed" aria-role="button" bindtap="onCancel">{{cancelText}}</view>
+</view>

@@ -107,7 +107,7 @@ export const LIGHT = {
   'bubble-shadow': 'rgba(31, 122, 236, .22)',
 };
 
-/** 深色主题（暮色工地） */
+/** 深色主题（暮色） */
 export const DARK = {
   'ink-0': '#F3F8FF',
   'ink-1': 'rgba(214, 232, 255, .68)',

@@ -4,6 +4,41 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+通用化 + 组件扩充 + 在线展示站：示例小程序改为纯组件形态展厅（去除全部具体业务内容），补齐表格、抽屉、提示条与输入框家族，并新增 GitHub Pages 交互文档（形态切换 ↔ 源码联动 + 实时 WebGL 演示）。
+
+### 新增组件（8 个，总数 28 → 36）
+
+- **`c-textarea` 文本域**：多行输入、字数统计（`show-count`）、自动高度（`auto-height`）、最大长度（`-1` 不限）、禁用 / 只读。
+- **`c-code-input` 验证码输入**：分格玻璃格 + 透明原生输入框，任意 `length`、`mask` 掩码、`number` / `text` 类型、`auto-focus`，输满触发 `complete`。
+- **`c-search-bar` 搜索栏**：胶囊玻璃搜索框、`clearable`、`show-cancel`、`readonly` 跳转形态。
+- **`c-stepper` 步进器**：玻璃胶囊 `− 值 +`，`min` / `max` / `step`，边界 `overlimit` 事件。
+- **`c-select` 选择器**：玻璃输入框触发器 + 底部选项面板，支持字符串 / 对象选项、禁用项、标题，选中自动收起。
+- **`c-table` 表格**：`columns` + `data` 数据驱动，`flex` 权重 / `width` / `align` / `ellipsis`，斑马纹、小尺寸、外边框开关、可点击行（`rowclick`）、空状态。
+- **`c-drawer` 侧边抽屉**：`left` / `right` 滑出玻璃面板，标题 / 关闭按钮、可滚动内容区、`title` / `footer` 插槽。
+- **`c-alert` 提示条**：`primary` / `success` / `warning` / `danger` 四种语义，`closable`、`icon` 覆盖、默认插槽操作。
+
+### 通用化示例
+
+- 示例小程序改为**组件形态展厅**：首页改为组件库概览（分类索引 + 统计），各分类页直接罗列组件形态；移除所有具体业务 / 场景文案与示例数据，改为通用内容（存储概览、待办列表、城市 / 套餐选择等）。
+- 表单页新增 Textarea、CodeInput、SearchBar、Stepper、Select 演示；数据展示页新增 Table 演示；反馈页新增 Alert、Drawer 演示；首页分类与图标更新为 36 个组件。
+- 文档与示例同步去除场景化文案；`docs/components/*.md` 补齐 8 个新组件文档。
+
+### 新增：展示站（GitHub Pages）
+
+- 新增 `site/` 静态站点：[https://njhtr.github.io/Cell/](https://njhtr.github.io/Cell/)
+  - 宣传首页：产品特性、分类总览、三步快速开始，以及**在浏览器中实时运行的真实 WebGL 液态玻璃引擎**（拖动透镜 / 滑块 / Dock）。
+  - 交互式组件文档：33 个文档页覆盖全部 36 个组件；每个演示可切换类型 / 尺寸 / 状态等选项，**预览与 WXML / JS 源码同步更新**，支持「预览 / 源码」切换；附 Props / Events / Slots / Methods API 表。
+  - 组件样式由真实 WXSS 抽取生成（`scripts/build-site.mjs` → `runtime.css`），WebGL 演示直接打包 `miniprogram_dist/glass/*.js`，与小程序端同源。
+- 新增 `scripts/build-site.mjs`（构建站点运行时资源）、`scripts/test-site.mjs`（无头浏览器冒烟测试 60 项：全组件页渲染、变体→源码联动、弹窗 / 选择器 / 抽屉 / Toast / Slider / Tabs / Stepper / CodeInput 交互、WebGL 就绪、深浅主题、移动端侧栏）。
+
+### 脚本与自检
+
+- `check.mjs`：允许组件在自身 WXSS 内声明局部 `--cell-*` 自定义属性（如 `c-alert` 的 `--cell-alert-fg/bg`）。
+- `preview.mjs`：页面截图复刻同步新组件与新示例内容（通用文案、Table、Alert、输入框家族等）。
+- `package.json`：版本 0.4.0，新增 `build:site` / `test:site` 脚本。
+
 ## [0.3.0] - 2026-12-30
 
 视觉升级为 iOS 26 Liquid Glass 语言（参考 Apple HIG 与开源复刻项目的滑块 / 卡片 / 弹窗 / 按钮形态）。

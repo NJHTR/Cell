@@ -5,6 +5,10 @@
     "c-dialog": "../../cell/c-dialog/index",
     "c-popup": "../../cell/c-popup/index",
     "c-action-sheet": "../../cell/c-action-sheet/index",
+    "c-drawer": "../../cell/c-drawer/index",
+    "c-alert": "../../cell/c-alert/index",
+    "c-checkbox": "../../cell/c-checkbox/index",
+    "c-checkbox-group": "../../cell/c-checkbox-group/index",
     "c-toast": "../../cell/c-toast/index",
     "c-loading": "../../cell/c-loading/index",
     "c-icon": "../../cell/c-icon/index"

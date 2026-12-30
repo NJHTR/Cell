@@ -25,11 +25,37 @@
       </view>
     </view>
 
+    <!-- Drawer -->
+    <view class="section">
+      <view class="section__title">Drawer 侧边抽屉</view>
+      <view class="section__desc">从左侧或右侧滑出的玻璃面板；支持标题、关闭按钮与标题 / 默认 / 底部插槽</view>
+      <view class="demo-box row">
+        <c-button round bind:click="openDrawerRight">右侧抽屉</c-button>
+        <c-button round bind:click="openDrawerLeft">左侧抽屉</c-button>
+      </view>
+    </view>
+
     <!-- ActionSheet -->
     <view class="section">
       <view class="section__title">ActionSheet 动作面板</view>
       <view class="demo-box row">
         <c-button round bind:click="openSheet">选择操作方式</c-button>
+      </view>
+    </view>
+
+    <!-- Alert -->
+    <view class="section">
+      <view class="section__title">Alert 提示条</view>
+      <view class="section__desc">primary / success / warning / danger 四种语义；可关闭、可自定义图标，默认插槽可放操作</view>
+      <view class="demo-box col">
+        <c-alert type="primary" title="提示" description="这是一条默认提示信息。" />
+        <c-alert type="success" title="操作成功" description="更改已保存，将在下次启动时生效。" />
+        <c-alert type="warning" title="注意" description="当前网络不稳定，请检查连接后重试。" />
+        <c-alert type="danger" title="错误" description="请求失败，请稍后重试。" />
+        <c-alert type="success" icon="star" title="自定义图标" description="传入 icon=star 覆盖默认图标" />
+        <c-alert wx:if="{{alertShow}}" closable title="可关闭提示" description="点击右侧关闭按钮" bind:close="onAlertClose">
+          <view class="alert-action" bindtap="onAlertAction">查看详情</view>
+        </c-alert>
       </view>
     </view>
 
@@ -72,20 +98,20 @@
 
   <c-dialog
     show="{{dialogCustom}}"
-    title="确认创建隐患？"
-    confirm-text="确认创建"
+    title="确认发布内容？"
+    confirm-text="确认发布"
     bind:confirm="onCustomConfirm"
     bind:cancel="closeDialogCustom"
     bind:close="closeDialogCustom"
   >
     <view class="dialog-rich">
       <view class="dialog-rich__row">
-        <c-icon name="alert" size="18" color="#FF6B5E" />
-        <text>2号楼 3层东侧 · 临边防护缺失</text>
+        <c-icon name="edit" size="18" color="#1F7AEC" />
+        <text>标题：周末徒步计划</text>
       </view>
       <view class="dialog-rich__row">
         <c-icon name="image" size="18" color="#667689" />
-        <text>已附带 2 张现场取证照片</text>
+        <text>已附带 2 张图片</text>
       </view>
     </view>
   </c-dialog>
@@ -99,6 +125,24 @@
       </view>
     </view>
   </c-popup>
+
+  <c-drawer show="{{drawerShow}}" position="{{drawerPos}}" title="筛选" width="82%" bind:close="closeDrawer">
+    <view class="drawer-label">内容类型</view>
+    <view class="drawer-opts">
+      <c-checkbox-group value="{{drawerTypes}}" bind:change="onDrawerTypes">
+        <c-checkbox value="article" label="文章" />
+        <c-checkbox value="image" label="图片" />
+        <c-checkbox value="video" label="视频" />
+        <c-checkbox value="audio" label="音频" />
+      </c-checkbox-group>
+    </view>
+    <view class="drawer-label mt-16">说明</view>
+    <view class="muted">默认插槽放筛选内容，footer 插槽放操作按钮；点击遮罩或关闭按钮触发 close。</view>
+    <view slot="footer" class="drawer-footer">
+      <view class="drawer-footer__item"><c-button block round bind:click="resetDrawer">重置</c-button></view>
+      <view class="drawer-footer__item"><c-button type="primary" block round bind:click="closeDrawer">确定</c-button></view>
+    </view>
+  </c-drawer>
 
   <c-action-sheet
     show="{{sheetShow}}"

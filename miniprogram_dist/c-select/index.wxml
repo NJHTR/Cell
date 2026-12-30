@@ -1,0 +1,30 @@
+<view
+  class="cell-select {{disabled ? 'is-disabled' : ''}} {{open ? 'is-open' : ''}} custom-class"
+  aria-role="button"
+  bindtap="onTriggerTap"
+>
+  <text class="cell-select__value {{hasValue ? '' : 'is-placeholder'}}">{{hasValue ? currentLabel : placeholder}}</text>
+  <view class="cell-ic cell-ic--{{open ? 'arrow-up' : 'arrow-down'}} cell-select__caret"></view>
+</view>
+<view wx:if="{{open}}" class="cell-select__overlay" catchtouchmove="noop">
+  <view class="cell-select__mask" bindtap="onClose"></view>
+  <view class="cell-select__panel">
+    <view class="cell-select__card">
+      <view wx:if="{{title}}" class="cell-select__title">{{title}}</view>
+      <scroll-view scroll-y class="cell-select__list">
+        <view
+          wx:for="{{list}}"
+          wx:key="_key"
+          class="cell-select__option {{item.disabled ? 'is-disabled' : ''}} {{hasValue && item.value === currentValue ? 'is-selected' : ''}}"
+          hover-class="{{item.disabled ? 'none' : 'cell-pressed'}}"
+          data-index="{{index}}"
+          bindtap="onSelect"
+        >
+          <text class="cell-select__option-label">{{item.label}}</text>
+          <view wx:if="{{hasValue && item.value === currentValue}}" class="cell-ic cell-ic--check cell-select__check"></view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="cell-select__cancel" hover-class="cell-pressed" aria-role="button" bindtap="onClose">取消</view>
+  </view>
+</view>

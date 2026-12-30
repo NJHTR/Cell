@@ -1,0 +1,92 @@
+/* c-code-input · 验证码输入框（分格玻璃格）
+   每格一块玻璃输入框；当前格品牌色描边 + 柔光环 + 闪烁光标。 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-code {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.cell-code.is-disabled {
+  opacity: .5;
+}
+
+.cell-code__boxes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cell-code__box {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cell-input-bg, rgba(255, 255, 255, .58));
+  border: 1px solid var(--cell-input-border, rgba(255, 255, 255, .72));
+  box-shadow:
+    inset 0 1px 2px rgba(16, 40, 80, .06),
+    inset 0 0 0 .5px rgba(255, 255, 255, .6),
+    0 1px 2px rgba(31, 56, 102, .05);
+  backdrop-filter: blur(18px) saturate(175%);
+  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.cell-code__box.is-filled {
+  background: var(--cell-flat-card, #ffffff);
+  border-color: var(--cell-input-border, rgba(255, 255, 255, .72));
+}
+
+.cell-code__box.is-active {
+  border-color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-flat-card, #ffffff);
+  box-shadow: 0 0 0 3px var(--cell-brand-soft, rgba(31, 122, 236, .12)), inset 0 1px 2px rgba(16, 40, 80, .04);
+}
+
+.cell-code__char {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--cell-ink-0, #10151C);
+  font-variant-numeric: tabular-nums;
+}
+
+.cell-code__cursor {
+  width: 2px;
+  height: 22px;
+  border-radius: 1px;
+  background: var(--cell-brand, #1F7AEC);
+  animation: cell-code-blink 1s steps(2, start) infinite;
+}
+
+@keyframes cell-code-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.cell-code__input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+  color: transparent;
+  caret-color: transparent;
+  -webkit-tap-highlight-color: transparent;
+}

@@ -1,0 +1,2061 @@
+/* Cell UI · glass-engine.js（由 scripts/build-site.mjs 自动生成，来源 miniprogram_dist/glass） */
+(function () {
+  var modules = {}, cache = {};
+  function require(id) {
+    if (cache[id]) return cache[id].exports;
+    var m = { exports: {} };
+    cache[id] = m;
+    modules[id](m, m.exports, require);
+    return m.exports;
+  }
+modules["core"] = function (module, exports, require) {
+/**
+ * Cell UI · glass/core.js
+ * WebGL 玻璃引擎公共工具：着色器编译、弹簧积分、贴图加载。
+ */
+
+const VERT = `
+attribute vec2 a_pos;
+varying vec2 v_uv;
+void main() {
+  v_uv = a_pos * 0.5 + 0.5;
+  gl_Position = vec4(a_pos, 0.0, 1.0);
+}
+`;
+
+function compile(gl, type, src) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, src);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error('shader: ' + log);
+  }
+  return sh;
+}
+
+/** 创建并链接着色器程序，返回 { program, buffer } */
+function createProgram(gl, fragSrc) {
+  const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, fragSrc);
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    throw new Error('link: ' + gl.getProgramInfoLog(program));
+  }
+  gl.useProgram(program);
+  const buffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(program, 'a_pos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  gl.clearColor(0, 0, 0, 0);
+  gl.disable(gl.DEPTH_TEST);
+  return { program: program, buffer: buffer };
+}
+
+/** 加载图片到 WebGL 纹理（bg 纹理使用 mipmap，画面缩小后依然细腻） */
+function loadTexture(gl, canvas, src, unit, onLoad, onError) {
+  let img = null;
+  try {
+    img = canvas.createImage();
+  } catch (e) {
+    img = null;
+  }
+  if (!img) {
+    if (onError) onError('canvas.createImage 不可用');
+    return null;
+  }
+  const tex = gl.createTexture();
+  img.onload = function () {
+    try {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      if (onLoad) onLoad(tex);
+    } catch (e) {
+      // 纹理上传失败
+      if (onError) onError(e && e.message ? e.message : String(e));
+    }
+  };
+  img.onerror = function (err) {
+    if (onError) onError('背景纹理加载失败：' + JSON.stringify(err && err.detail ? err.detail : err));
+  };
+  img.src = src;
+  return { tex: tex, img: img };
+}
+
+/* ---------------- 弹簧物理（数值来自 bilalgursen/liquid-glass） ---------------- */
+
+function makeSpring(x) {
+  return { x: x || 0, v: 0 };
+}
+
+function clamp(v, low, high) {
+  return Math.max(low, Math.min(high, v));
+}
+
+function soft(x, low, high) {
+  const edge = clamp(x, low, high);
+  const tail = (high - low) / 3;
+  return tail > 0 ? edge + tail * Math.tanh((0.55 * (x - edge)) / tail) : edge;
+}
+
+/** 二阶弹簧积分，返回是否仍在运动 */
+function stepSpring(s, target, period, dt, unit, eps, vEps) {
+  const omega = (2 * Math.PI) / period.response;
+  const zeta = period.damping;
+  const sub = dt / 4;
+  for (let i = 0; i < 4; i++) {
+    const a = omega * omega * (target - s.x) - 2 * zeta * omega * s.v;
+    s.v += a * sub;
+    s.x += s.v * sub;
+  }
+  const u = unit === undefined ? 1 : unit;
+  const e = eps === undefined ? 0.01 : eps;
+  const ve = vEps === undefined ? 0.2 : vEps;
+  if (Math.abs(s.x - target) * u < e && Math.abs(s.v) * u < ve) {
+    s.x = target;
+    s.v = 0;
+    return false;
+  }
+  return true;
+}
+
+function getWindowInfo() {
+  try {
+    return wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+  } catch (e) {
+    return { windowWidth: 375, windowHeight: 667, pixelRatio: 2 };
+  }
+}
+
+module.exports = {
+  VERT: VERT,
+  compile: compile,
+  createProgram: createProgram,
+  loadTexture: loadTexture,
+  makeSpring: makeSpring,
+  clamp: clamp,
+  soft: soft,
+  stepSpring: stepSpring,
+  getWindowInfo: getWindowInfo,
+};
+
+};
+modules["icons"] = function (module, exports, require) {
+/**
+ * Cell UI · glass/icons.js
+ * WebGL 玻璃画布内部的图标绘制：把 24 网格的 SVG path 画到 Canvas 2D（离屏 UI 纹理）。
+ * 支持 M L H V C S Q T Z（绝对/相对），不支持圆弧 A —— 圆形用三次贝塞尔近似。
+ * 图标集合与 base.wxss 的单线图标风格一致（1.8px 描边、圆头端点）。
+ */
+
+const ICONS = {
+  home: ['M4 11l8-7 8 7v8q0 1-1 1h-4v-6H9v6H5q-1 0-1-1z'],
+  chat: ['M5 4h14q1 0 1 1v14l-4-3H5q-1 0-1-1V5q0-1 1-1z', 'M8 9h8M8 13h5'],
+  doc: ['M6 3h9l4 4v14H6z', 'M9 12h7M9 16h7M14 3v5h5'],
+  sparkle: ['M12 3l2.2 5.6L20 10l-5.8 1.4L12 17l-2.2-5.6L4 10l5.8-1.4z'],
+  book: ['M4 5q0-2 2-2h5v18H6q-2 0-2-2z', 'M13 3h5q2 0 2 2v14q0 2-2 2h-5z'],
+  user: [
+    'M12 12C9.79 12 8 10.21 8 8C8 5.79 9.79 4 12 4C14.21 4 16 5.79 16 8C16 10.21 14.21 12 12 12z',
+    'M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',
+  ],
+  bell: [
+    'M6 16V11C6 7.69 8.69 5 12 5C15.31 5 18 7.69 18 11V16l2 2H4z',
+    'M10 20C10.6 21.2 11.2 21.8 12 21.8C12.8 21.8 13.4 21.2 14 20',
+  ],
+  star: ['M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17.1 6.4 20l1.2-6.2L3 9.5l6.3-.8z'],
+  heart: ['M12 20c0 0-7-4.4-7-9.5C5 8 7 6.2 9 6.2C10.3 6.2 11.3 6.9 12 7.8C12.7 6.9 13.7 6.2 15 6.2C17 6.2 19 8 19 10.5C19 15.6 12 20 12 20z'],
+  grid: [
+    'M5.5 4h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5z',
+    'M14.5 4h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5z',
+    'M5.5 13h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5z',
+    'M14.5 13h4q1.5 0 1.5 1.5v4q0 1.5-1.5 1.5h-4q-1.5 0-1.5-1.5v-4q0-1.5 1.5-1.5z',
+  ],
+  search: [
+    'M18 11C18 14.87 14.87 18 11 18C7.13 18 4 14.87 4 11C4 7.13 7.13 4 11 4C14.87 4 18 7.13 18 11z',
+    'M20 20l-3.5-3.5',
+  ],
+  settings: [
+    'M15 12C15 13.66 13.66 15 12 15C10.34 15 9 13.66 9 12C9 10.34 10.34 9 12 9C13.66 9 15 10.34 15 12z',
+    'M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1',
+  ],
+  check: ['M5 12.5l4.5 4.5L19 6.5'],
+  plus: ['M12 5v14M5 12h14'],
+  mail: ['M5 5h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2z', 'M3 7l9 6 9-6'],
+  cal: ['M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3z', 'M8 3v4M16 3v4M3 10h18'],
+  clock: [
+    'M21 12C21 16.97 16.97 21 12 21C7.03 21 3 16.97 3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12z',
+    'M12 7v5l3.5 2',
+  ],
+  shield: ['M12 3l8 4v6c0 4.5-3 7.5-8 9-5-1.5-8-4.5-8-9V7z', 'M9 12l2 2 4-4'],
+  alert: ['M12 3l10 18H2z', 'M12 10v4M12 17.5h.01'],
+  cam: [
+    'M4 8h3l1.5-2h7L17 8h3q1 0 1 1v9q0 1-1 1H4q-1 0-1-1V9q0-1 1-1z',
+    'M15.2 13.5C15.2 15.27 13.77 16.7 12 16.7C10.23 16.7 8.8 15.27 8.8 13.5C8.8 11.73 10.23 10.3 12 10.3C13.77 10.3 15.2 11.73 15.2 13.5z',
+  ],
+  trash: ['M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'],
+  edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13.5 6.5l4 4'],
+  lock: ['M7 11h10q2 0 2 2v5q0 2-2 2H7q-2 0-2-2v-5q0-2 2-2z', 'M8 11V8C8 5.79 9.79 4 12 4C14.21 4 16 5.79 16 8v3'],
+  download: ['M12 4v11M7 11l5 5 5-5M5 20h14'],
+  upload: ['M12 16V5M7 10l5-5 5 5M5 20h14'],
+  refresh: ['M20 12C20 16.42 16.42 20 12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C14.5 4 16.74 5.14 18.2 6.9L20 9', 'M20 4v5h-5'],
+  more: ['M5 12h.01M12 12h.01M19 12h.01'],
+  image: ['M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2z', 'M21 16l-5-5-9 9', 'M10 9.5C10 10.33 9.33 11 8.5 11C7.67 11 7 10.33 7 9.5C7 8.67 7.67 8 8.5 8C9.33 8 10 8.67 10 9.5z'],
+  share: ['M8.5 12C8.5 13.38 7.38 14.5 6 14.5C4.62 14.5 3.5 13.38 3.5 12C3.5 10.62 4.62 9.5 6 9.5C7.38 9.5 8.5 10.62 8.5 12z', 'M20.5 6C20.5 7.38 19.38 8.5 18 8.5C16.62 8.5 15.5 7.38 15.5 6C15.5 4.62 16.62 3.5 18 3.5C19.38 3.5 20.5 4.62 20.5 6z', 'M20.5 18C20.5 19.38 19.38 20.5 18 20.5C16.62 20.5 15.5 19.38 15.5 18C15.5 16.62 16.62 15.5 18 15.5C19.38 15.5 20.5 16.62 20.5 18z', 'M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8'],
+};
+
+function tokenize(d) {
+  const out = [];
+  const re = /([a-zA-Z])|(-?\d*\.?\d+)/g;
+  let m;
+  while ((m = re.exec(d))) out.push(m[1] ? m[1] : parseFloat(m[2]));
+  return out;
+}
+
+const PARAM_COUNT = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, Z: 0 };
+
+/**
+ * 把 SVG path 画到 ctx（24 网格，缩放到 size，居中于 cx, cy）。
+ * 只构建路径，不描边 —— 返回后由调用方 restore 再统一 stroke，保证线宽不被缩放。
+ */
+function tracePath(ctx, d, cx, cy, size) {
+  const toks = tokenize(d);
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(s, s);
+  ctx.beginPath();
+
+  let i = 0;
+  let cmd = '';
+  let x = 0;
+  let y = 0;
+  let sx = 0;
+  let sy = 0;
+  let lcx = null;
+  let lcy = null;
+  let last = '';
+
+  const num = () => toks[i++];
+
+  while (i < toks.length) {
+    if (typeof toks[i] === 'string') {
+      cmd = toks[i];
+      i++;
+    }
+    const C = cmd.toUpperCase();
+    if (!(C in PARAM_COUNT)) break;
+    const rel = cmd !== C;
+
+    if (C === 'M') {
+      let nx = num();
+      let ny = num();
+      if (rel) { nx += x; ny += y; }
+      x = nx; y = ny; sx = x; sy = y;
+      ctx.moveTo(x, y);
+      lcx = lcy = null;
+      last = 'M';
+      cmd = rel ? 'l' : 'L';
+      continue;
+    } else if (C === 'L') {
+      let nx = num();
+      let ny = num();
+      if (rel) { nx += x; ny += y; }
+      x = nx; y = ny;
+      ctx.lineTo(x, y);
+      lcx = lcy = null;
+    } else if (C === 'H') {
+      let nx = num();
+      if (rel) nx += x;
+      x = nx;
+      ctx.lineTo(x, y);
+      lcx = lcy = null;
+    } else if (C === 'V') {
+      let ny = num();
+      if (rel) ny += y;
+      y = ny;
+      ctx.lineTo(x, y);
+      lcx = lcy = null;
+    } else if (C === 'C') {
+      const c1x = num() + (rel ? x : 0);
+      const c1y = num() + (rel ? y : 0);
+      const c2x = num() + (rel ? x : 0);
+      const c2y = num() + (rel ? y : 0);
+      const nx = num() + (rel ? x : 0);
+      const ny = num() + (rel ? y : 0);
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, nx, ny);
+      lcx = c2x; lcy = c2y;
+      x = nx; y = ny;
+    } else if (C === 'S') {
+      const c2x = num() + (rel ? x : 0);
+      const c2y = num() + (rel ? y : 0);
+      const nx = num() + (rel ? x : 0);
+      const ny = num() + (rel ? y : 0);
+      const c1x = last === 'C' || last === 'S' ? 2 * x - lcx : x;
+      const c1y = last === 'C' || last === 'S' ? 2 * y - lcy : y;
+      ctx.bezierCurveTo(c1x, c1y, c2x, c2y, nx, ny);
+      lcx = c2x; lcy = c2y;
+      x = nx; y = ny;
+    } else if (C === 'Q') {
+      const c1x = num() + (rel ? x : 0);
+      const c1y = num() + (rel ? y : 0);
+      const nx = num() + (rel ? x : 0);
+      const ny = num() + (rel ? y : 0);
+      ctx.quadraticCurveTo(c1x, c1y, nx, ny);
+      lcx = c1x; lcy = c1y;
+      x = nx; y = ny;
+    } else if (C === 'T') {
+      const nx = num() + (rel ? x : 0);
+      const ny = num() + (rel ? y : 0);
+      const c1x = last === 'Q' || last === 'T' ? 2 * x - lcx : x;
+      const c1y = last === 'Q' || last === 'T' ? 2 * y - lcy : y;
+      ctx.quadraticCurveTo(c1x, c1y, nx, ny);
+      lcx = c1x; lcy = c1y;
+      x = nx; y = ny;
+    } else if (C === 'Z') {
+      ctx.closePath();
+      x = sx; y = sy;
+      lcx = lcy = null;
+    }
+    last = C;
+  }
+  ctx.restore();
+}
+
+/** 在 ctx 上绘制内置图标（白色描边，供 UI 纹理使用） */
+function drawIcon(ctx, name, cx, cy, size, lineWidth) {
+  const paths = ICONS[name];
+  if (!paths) return false;
+  ctx.save();
+  for (let i = 0; i < paths.length; i++) {
+    tracePath(ctx, paths[i], cx, cy, size);
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+  }
+  ctx.restore();
+  return true;
+}
+
+module.exports = {
+  ICONS: ICONS,
+  drawIcon: drawIcon,
+};
+
+};
+modules["dock-engine"] = function (module, exports, require) {
+/**
+ * Cell UI · glass/dock-engine.js
+ * WebGL 液态玻璃 Dock 渲染器（移植自 experiments/webgl-glass v10，通用化为任意 N 项）。
+ *
+ * 能力：
+ *  - 4K 背景纹理采样 + 12 次多点模糊 + 乳白磨砂底座
+ *  - 选中项上方的液态玻璃凸透镜（真实折射 / 边缘高光 / 内阴影 / 投影）
+ *  - 按压：选中项「升起」为液态玻璃透镜（+16px 放大、折射增强）
+ *  - 拖动：透镜跟手（弹簧跟随），速度越快越被拉长压扁；松手吸附到最近项并落回扁平胶囊
+ *  - 图标与文字绘制到离屏 2D 画布作为 UI 纹理，被透镜一起放大折射
+ *
+ * 依赖：glass/core.js、glass/icons.js
+ */
+const core = require('core');
+const icons = require('icons');
+
+const FRAG = `
+precision highp float;
+varying vec2 v_uv;
+uniform sampler2D u_bg;
+uniform sampler2D u_ui;
+uniform vec2 u_screen;
+uniform vec4 u_canvas;
+uniform vec4 u_dock;
+uniform vec4 u_blob;
+uniform vec4 u_flat;
+uniform float u_up;
+uniform float u_lift;
+uniform float u_strength;
+uniform float u_slotW;
+uniform float u_dockPad;
+uniform float u_active;
+uniform float u_lightX;
+uniform float u_speed;
+uniform vec3 u_uiIdle;
+uniform vec3 u_uiActive;
+uniform vec3 u_frostTint;
+uniform float u_milk;
+uniform vec3 u_flatTint;
+uniform float u_flatMix;
+
+float sdRoundBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+float gauss(float x, float w) {
+  float t = x / max(w, 1e-4);
+  return exp(-t * t);
+}
+vec2 gradBox(vec2 p, vec2 b, float r) {
+  float e = 1.0;
+  float dx = sdRoundBox(p + vec2(e, 0.0), b, r) - sdRoundBox(p - vec2(e, 0.0), b, r);
+  float dy = sdRoundBox(p + vec2(0.0, e), b, r) - sdRoundBox(p - vec2(0.0, e), b, r);
+  vec2 g = vec2(dx, dy);
+  return g / max(length(g), 1e-5);
+}
+vec3 bgAt(vec2 pos) {
+  return texture2D(u_bg, pos / u_screen).rgb;
+}
+vec3 blurBg(vec2 pos, float rad) {
+  vec3 acc = bgAt(pos) * 0.16;
+  acc += (bgAt(pos + vec2(rad, 0.0)) + bgAt(pos - vec2(rad, 0.0))
+        + bgAt(pos + vec2(0.0, rad)) + bgAt(pos - vec2(0.0, rad))) * 0.10;
+  float r2 = rad * 1.8;
+  acc += (bgAt(pos + vec2(r2, 0.0)) + bgAt(pos - vec2(r2, 0.0))
+        + bgAt(pos + vec2(0.0, r2)) + bgAt(pos - vec2(0.0, r2))) * 0.04;
+  vec2 d = vec2(rad * 0.9);
+  acc += (bgAt(pos + d) + bgAt(pos - d)
+        + bgAt(pos + vec2(d.x, -d.y)) + bgAt(pos + vec2(-d.x, d.y))) * 0.07;
+  return acc;
+}
+
+// 磨砂玻璃底座（Dock 与透镜内折射共用）
+vec3 dockGlassAt(vec2 pos, float k, float blurRad, float milk) {
+  vec2 dC = u_dock.xy + u_dock.zw * 0.5;
+  vec2 dH = u_dock.zw * 0.5;
+  vec2 dp = pos - dC;
+  float dDock = sdRoundBox(dp, dH, dH.y);
+  float insetD = -dDock;
+  vec2 nD = gradBox(dp, dH, dH.y);
+  float nx = clamp(dp.x / dH.x, -1.0, 1.0);
+  float ny = clamp(dp.y / dH.y * 0.5 + 0.5, 0.0, 1.0);
+
+  vec3 bgBlur = blurBg(pos, blurRad);
+  float lum = dot(bgBlur, vec3(0.299, 0.587, 0.114));
+  vec3 frost = mix(vec3(lum), bgBlur, 1.15);
+  vec3 col = mix(frost, u_frostTint, milk);
+  col += vec3(0.018, 0.022, 0.028) * (1.0 - smoothstep(0.0, 0.60, ny));
+  col += vec3(0.022, 0.026, 0.032) * gauss(nx - u_lightX * 0.30, 0.62) * (1.0 - smoothstep(0.0, 0.5, ny));
+  col = mix(col, col * vec3(0.87, 0.91, 0.97), smoothstep(0.50, 1.0, ny) * 0.9);
+
+  float ridge = gauss(insetD - 0.95 * k, 0.42 * k);
+  float soften = exp(-max(insetD, 0.0) / (1.35 * k));
+  float topDir = smoothstep(0.18, 0.96, -nD.y);
+  float centerW = gauss(nx - u_lightX * 0.55, 0.72);
+  float topW = topDir * (0.30 + 0.70 * centerW);
+  float sideW = pow(abs(nD.x), 1.8) * smoothstep(0.55, 0.0, ny);
+  float topSpec = ridge * topW * 0.55 + soften * topW * 0.055;
+  float sideSpec = ridge * sideW * 0.022;
+  col += vec3(0.88, 0.90, 0.93) * (topSpec + sideSpec);
+  float botDir = smoothstep(0.15, 0.95, nD.y);
+  float botRim = botDir * (ridge * 0.35 + soften * 0.10);
+  col = mix(col, col * vec3(0.80, 0.85, 0.94), clamp(botRim, 0.0, 1.0) * 0.40);
+  col *= 1.0 - 0.025 * gauss(insetD - 2.6 * k, 0.65 * k) * smoothstep(0.0, 0.5, ny);
+  return col;
+}
+
+void applyFlat(inout vec3 col, vec2 pos, float k, float flatAlpha) {
+  if (u_flat.z > 0.0 && flatAlpha > 0.002) {
+    vec2 fC = u_flat.xy + u_flat.zw * 0.5;
+    vec2 fH = u_flat.zw * 0.5;
+    vec2 fp = pos - fC;
+    float dF = sdRoundBox(fp, fH, fH.y);
+    float aF = (1.0 - smoothstep(-0.7, 0.7, dF)) * flatAlpha;
+    float fin = -dF;
+    vec2 nF = gradBox(fp, fH, fH.y);
+    float fny = clamp(fp.y / fH.y * 0.5 + 0.5, 0.0, 1.0);
+    float fcx = clamp(fp.x / fH.x, -1.0, 1.0);
+    vec3 flatCol = mix(col, u_flatTint, u_flatMix * (1.05 - 0.18 * fny));
+    col = mix(col, flatCol, aF);
+    float fRidge = gauss(fin - 0.85 * k, 0.42 * k);
+    float fSoft = exp(-max(fin, 0.0) / (1.4 * k));
+    float fTop = smoothstep(0.18, 0.96, -nF.y) * (0.30 + 0.70 * gauss(fcx, 0.75));
+    col += vec3(0.92, 0.94, 0.96) * (fRidge * fTop * 0.17 + fSoft * fTop * 0.025) * aF;
+    float fBot = smoothstep(0.15, 0.95, nF.y) * (fRidge * 0.14 + fSoft * 0.06) * aF;
+    col = mix(col, col * vec3(0.85, 0.90, 0.97), clamp(fBot, 0.0, 1.0) * 0.30);
+  }
+}
+
+vec3 applyUi(vec3 col, vec2 pos) {
+  vec2 uv = (pos - u_canvas.xy) / u_canvas.zw;
+  vec4 ui = texture2D(u_ui, uv);
+  float localX = pos.x - u_dock.x;
+  float idx = floor((localX - u_dockPad) / u_slotW);
+  float isActive = step(abs(idx - u_active), 0.5);
+  vec3 uiColor = mix(u_uiIdle, u_uiActive, isActive);
+  float uiAlpha = ui.a * mix(0.80, 1.0, isActive) * 0.96;
+  return mix(col, uiColor, uiAlpha);
+}
+
+vec3 baseSceneAt(vec2 pos, float k, float flatAlpha) {
+  vec3 col = dockGlassAt(pos, k, 7.5 * k, u_milk);
+  applyFlat(col, pos, k, flatAlpha);
+  return applyUi(col, pos);
+}
+
+vec3 lensSceneAt(vec2 pos, float k, float flatAlpha) {
+  vec2 dC = u_dock.xy + u_dock.zw * 0.5;
+  vec2 dH = u_dock.zw * 0.5;
+  float dDock = sdRoundBox(pos - dC, dH, dH.y);
+  float inside = 1.0 - smoothstep(-0.8, 0.8, dDock);
+
+  vec3 bgCol = blurBg(pos, 0.35 * k);
+  float bl = dot(bgCol, vec3(0.299, 0.587, 0.114));
+  bgCol = mix(vec3(bl), bgCol, 1.10);
+  bgCol = mix(bgCol, vec3(0.90, 0.96, 1.0), 0.02);
+
+  vec3 inCol = dockGlassAt(pos, k, 1.6 * k, u_milk * 0.67);
+  float il = dot(inCol, vec3(0.299, 0.587, 0.114));
+  inCol = mix(vec3(il), inCol, 1.08);
+  inCol = mix(inCol, vec3(0.90, 0.96, 1.0), 0.025);
+  applyFlat(inCol, pos, k, flatAlpha * 0.3);
+  inCol = applyUi(inCol, pos);
+
+  return mix(bgCol, inCol, inside);
+}
+
+void main() {
+  vec2 inner = vec2(v_uv.x, 1.0 - v_uv.y);
+  vec2 frag = u_canvas.xy + inner * u_canvas.zw;
+  float k = u_dock.w / 58.0;
+
+  vec2 dC = u_dock.xy + u_dock.zw * 0.5;
+  vec2 dH = u_dock.zw * 0.5;
+  vec2 dp = frag - dC;
+  float dDock = sdRoundBox(dp, dH, dH.y);
+  float aDock = 1.0 - smoothstep(-0.6, 0.6, dDock);
+
+  vec2 shP = frag - (dC + vec2(0.0, 4.0 * k));
+  float dSh = sdRoundBox(shP, dH, dH.y);
+  float shadowA = 0.15 * exp(-max(dSh, 0.0) / (4.6 * k));
+  shadowA *= 1.0 - smoothstep(10.0 * k, 21.0 * k, dSh);
+
+  float lensA = 0.0;
+  float lensMask = 0.0;
+  vec3 lensCol = vec3(0.0);
+  if (u_blob.z > 1.0 && u_up > 0.002) {
+    vec2 bC = u_blob.xy + u_blob.zw * 0.5;
+    vec2 bH = u_blob.zw * 0.5;
+    vec2 bp = frag - bC;
+    float dB = sdRoundBox(bp, bH, bH.y);
+    float aBlob = 1.0 - smoothstep(-0.7, 0.7, dB);
+    lensA = aBlob * clamp(u_up, 0.0, 1.0);
+    lensMask = aBlob;
+    if (lensA > 0.002) {
+      float inset = -dB;
+      float bezel = 20.0 * k;
+      vec2 n = gradBox(bp, bH, bH.y);
+      float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
+      float s = t * t * (3.0 - 2.0 * t);
+      float zoom = 1.0 + 0.22 * u_lift;
+      vec2 zoomed = bC + bp / zoom;
+      vec2 off = n * s * u_strength;
+      vec2 src = zoomed + off;
+      float flatAlpha = clamp(1.0 - u_up, 0.0, 1.0);
+      vec3 liquid = lensSceneAt(src, k, flatAlpha);
+
+      float bny = clamp(bp.y / bH.y * 0.5 + 0.5, 0.0, 1.0);
+      float topB = smoothstep(0.15, 0.96, -n.y);
+      float edgeShade = gauss(inset - 1.9 * k, 0.8 * k) * (0.25 + 0.75 * smoothstep(-0.4, 0.8, n.y)) * (1.0 - 0.85 * topB);
+      liquid = mix(liquid, liquid * vec3(0.74, 0.80, 0.90), clamp(edgeShade, 0.0, 1.0) * 0.30);
+
+      float rimRidge = gauss(inset - 0.95 * k, 0.45 * k);
+      float rimSoft = 1.0 - smoothstep(0.0, 1.35 * k, inset);
+      float topBias = 0.30 + 0.70 * clamp(dot(n, normalize(vec2(-0.32 + u_lightX * 0.35, -1.0))), 0.0, 1.0);
+      float specTop = topB * topBias;
+      liquid += vec3(0.96, 0.98, 1.0) * (rimRidge * specTop * 0.88 + rimSoft * specTop * 0.07);
+      liquid += vec3(0.80, 0.90, 1.0) * (rimRidge * 0.03 + rimSoft * 0.008) * (0.35 + 0.65 * abs(n.x)) * (1.0 - smoothstep(0.35, 0.85, bny));
+      float botB = smoothstep(0.20, 0.95, n.y);
+      liquid = mix(liquid, liquid * vec3(0.74, 0.81, 0.92), clamp(rimRidge * 0.42 + rimSoft * 0.12, 0.0, 1.0) * botB * 0.75);
+      float botGlint = gauss(inset - 1.4 * k, 0.6 * k) * smoothstep(0.45, 0.95, n.y) * gauss(bp.x / bH.x + u_lightX * 0.25, 0.5);
+      liquid += vec3(0.92, 0.97, 1.0) * botGlint * 0.06;
+      liquid += vec3(0.025, 0.032, 0.040) * (1.0 - smoothstep(0.0, 0.35, bny)) * (0.4 + 0.6 * u_lift);
+      lensCol = liquid;
+    }
+  }
+
+  float glassMask = max(aDock, lensMask);
+  vec3 premul = vec3(0.0);
+  float outA = 0.0;
+  if (glassMask > 0.002) {
+    float flatAlpha = clamp(1.0 - u_up, 0.0, 1.0);
+    vec3 colPremul = vec3(0.0);
+    float baseA = 0.0;
+    if (aDock > 0.002) {
+      colPremul = baseSceneAt(frag, k, flatAlpha) * aDock;
+      baseA = aDock;
+    }
+    if (lensA > 0.002) {
+      colPremul = colPremul * (1.0 - lensA) + lensCol * lensA;
+      baseA = baseA + lensA * (1.0 - baseA);
+    }
+    premul = colPremul;
+    outA = baseA;
+  }
+
+  float shadowOut = shadowA * (1.0 - outA);
+  premul += vec3(0.20, 0.28, 0.40) * shadowOut;
+  outA += shadowOut;
+  gl_FragColor = vec4(premul, outA);
+}
+`;
+
+// 运动曲线（来自 bilalgursen/liquid-glass GlassTabBar 的数值）
+const MOTION = {
+  settle: { response: 0.4, damping: 0.85 },
+  follow: { response: 0.2, damping: 0.85 },
+  size: { response: 0.25, damping: 1 },
+  lift: 16,
+  magnify: 0.16,
+  rise: { response: 0.25, damping: 1 },
+  fade: { response: 0.4, damping: 1 },
+  hang: 0.22,
+  near: 8,
+  pull: 32,
+};
+
+const THEMES = {
+  light: {
+    uiIdle: [0.38, 0.45, 0.55],
+    uiActive: [0.075, 0.43, 0.92],
+    frostTint: [0.965, 0.982, 1.0],
+    milk: 0.18,
+    flatTint: [0.995, 0.998, 1.0],
+    flatMix: 0.30,
+  },
+  dark: {
+    uiIdle: [0.62, 0.72, 0.86],
+    uiActive: [0.66, 0.82, 1.0],
+    frostTint: [0.07, 0.14, 0.26],
+    milk: 0.12,
+    flatTint: [0.55, 0.68, 0.86],
+    flatMix: 0.22,
+  },
+};
+
+function normalizeItems(items) {
+  return (items || []).map(function (item, i) {
+    const it = item || {};
+    return {
+      key: it.key !== undefined && it.key !== null ? String(it.key) : String(i),
+      label: it.label === undefined || it.label === null ? '' : String(it.label),
+      icon: it.icon || '',
+      image: it.iconImage || '',
+    };
+  });
+}
+
+function DockRenderer(opts) {
+  this.canvas = opts.canvas;
+  this.rect = opts.rect; // 画布在屏幕中的位置：{ left, top, width, height }（css px）
+  this.win = {
+    width: opts.windowWidth || 375,
+    height: opts.windowHeight || 667,
+    dpr: opts.pixelRatio || 2,
+  };
+  this.src = opts.src || '';
+  this.items = normalizeItems(opts.items);
+  this.count = Math.max(1, this.items.length);
+  this.active = core.clamp(opts.active || 0, 0, this.count - 1);
+  this.theme = opts.theme === 'dark' ? 'dark' : 'light';
+  this.onChange = opts.onChange || function () {};
+  this.onReady = opts.onReady || function () {};
+  this.onError = opts.onError || function () {};
+  this.gl = null;
+  this.program = null;
+  this.ready = false;
+  this.timer = null;
+  this.hold = null;
+  this.selected = this.active;
+  this.raised = false;
+  this.raisedFor = 0;
+  this.loweredPending = false;
+  this.arriving = false;
+  this.s = null;
+  this.to = { grow: 1, x: 0, y: 0, strain: 0 };
+  this.flex = null;
+  this.destroyed = false;
+  this._init();
+}
+
+DockRenderer.prototype._init = function () {
+  const canvas = this.canvas;
+  let gl = null;
+  try {
+    gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  } catch (e) {
+    gl = null;
+  }
+  if (!gl) {
+    this.onError('WebGL 不可用');
+    return;
+  }
+  this.gl = gl;
+
+  const dpr = (this.win.dpr || 2) * 1.5;
+  const cssW = this.rect.width;
+  const cssH = this.rect.height;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+
+  const rpx = this.win.width / 750;
+  const padX = 20 * rpx; // canvas 左右外扩（Dock 左侧 32rpx - canvas 左侧 12rpx）
+  const padY = 40 * rpx; // canvas 上下外扩
+  const dockW = cssW - padX * 2;
+  const dockH = cssH - padY * 2;
+  const pad = 6 * rpx;
+  const slotW = (dockW - pad * 2) / this.count;
+  const blobH = dockH - pad * 2;
+
+  this.dpr = dpr;
+  this.padX = padX;
+  this.padY = padY;
+  this.pad = pad;
+  this.dockW = dockW;
+  this.dockH = dockH;
+  this.slotW = slotW;
+  this.blobH = blobH;
+  this.canvasRect = { left: this.rect.left, top: this.rect.top, width: cssW, height: cssH };
+  this.dockRect = { left: this.rect.left + padX, top: this.rect.top + padY, width: dockW, height: dockH };
+  this.screen = { w: this.win.width, h: this.win.height };
+  this.weight = this._weigh(dockW, dockH);
+
+  try {
+    this._setupGL(gl);
+  } catch (e) {
+    this.onError(e && e.message ? e.message : String(e));
+    return;
+  }
+  this._loadBackground(gl, canvas, this.src);
+};
+
+DockRenderer.prototype.setSource = function (src) {
+  if (!this.gl || !this.canvas) return;
+  this._loadBackground(this.gl, this.canvas, src);
+};
+
+DockRenderer.prototype._loadBackground = function (gl, canvas, src) {
+  const self = this;
+  core.loadTexture(
+    gl,
+    canvas,
+    src,
+    0,
+    function (tex) {
+      if (self.destroyed) return;
+      self.bgTex = tex;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(self.u.bg, 0);
+      self._buildUiTexture();
+      self.ready = true;
+      self._resetMotion();
+      self._applyThemeUniforms();
+      self._draw();
+      self.onReady();
+    },
+    function (msg) {
+      if (!self.destroyed) self.onError(msg);
+    }
+  );
+};
+
+DockRenderer.prototype._weigh = function (w, h) {
+  const long = Math.max(w, h);
+  const small = long < 120;
+  const t = small ? 0 : core.clamp((Math.min(w, h) - 44) / 116, 0, 1);
+  const s = small ? 0 : core.clamp((long - 44) / 116, 0, 1);
+  return {
+    scale: long > 0 ? 1 + (16 - 12 * t) / long : 1,
+    threshold: small ? 2000 : 6000 + 18000 * t,
+    hold: { response: 0.262 + 0.052 * s, damping: 0.625 },
+    release: { response: 0.4 - 0.04 * s, damping: 0.375 + 0.225 * s },
+  };
+};
+
+DockRenderer.prototype._setupGL = function (gl) {
+  const built = core.createProgram(gl, FRAG);
+  this.program = built.program;
+  const p = built.program;
+  const loc = function (name) {
+    return gl.getUniformLocation(p, name);
+  };
+  this.u = {
+    bg: loc('u_bg'),
+    ui: loc('u_ui'),
+    screen: loc('u_screen'),
+    canvas: loc('u_canvas'),
+    dock: loc('u_dock'),
+    blob: loc('u_blob'),
+    flat: loc('u_flat'),
+    up: loc('u_up'),
+    strength: loc('u_strength'),
+    slotW: loc('u_slotW'),
+    dockPad: loc('u_dockPad'),
+    active: loc('u_active'),
+    lift: loc('u_lift'),
+    lightX: loc('u_lightX'),
+    speed: loc('u_speed'),
+    uiIdle: loc('u_uiIdle'),
+    uiActive: loc('u_uiActive'),
+    frostTint: loc('u_frostTint'),
+    milk: loc('u_milk'),
+    flatTint: loc('u_flatTint'),
+    flatMix: loc('u_flatMix'),
+  };
+  this.uiTex = gl.createTexture();
+  this.bgTex = null;
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, this.uiTex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.uniform1i(this.u.ui, 1);
+  gl.activeTexture(gl.TEXTURE0);
+  this.uiReady = false;
+};
+
+DockRenderer.prototype._applyThemeUniforms = function () {
+  const gl = this.gl;
+  const t = THEMES[this.theme] || THEMES.light;
+  gl.uniform3fv(this.u.uiIdle, t.uiIdle);
+  gl.uniform3fv(this.u.uiActive, t.uiActive);
+  gl.uniform3fv(this.u.frostTint, t.frostTint);
+  gl.uniform1f(this.u.milk, t.milk);
+  gl.uniform3fv(this.u.flatTint, t.flatTint);
+  gl.uniform1f(this.u.flatMix, t.flatMix);
+};
+
+/* ---------------- UI 纹理（图标 + 文字，被透镜放大折射） ---------------- */
+DockRenderer.prototype._buildUiTexture = function () {
+  const gl = this.gl;
+  if (!gl) return;
+  const W = this.canvas.width;
+  const H = this.canvas.height;
+  let oc = null;
+  try {
+    oc = wx.createOffscreenCanvas({ type: '2d', width: W, height: H });
+  } catch (e) {
+    oc = null;
+  }
+  if (!oc) return;
+  const ctx = oc.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff';
+  ctx.strokeStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const dpr = this.dpr;
+  const scale = this.dockH / 58;
+  const slotPx = this.slotW * dpr;
+  const originX = (this.padX + this.pad) * dpr;
+  const originY = this.padY * dpr;
+  const iconY = originY + 21 * dpr * scale;
+  const labelY = originY + 42 * dpr * scale;
+  const fontPx = Math.round(10.5 * dpr * scale);
+  const iconSize = 20 * dpr * scale;
+  ctx.font = '600 ' + fontPx + 'px sans-serif';
+  for (let i = 0; i < this.count; i++) {
+    const item = this.items[i];
+    const cx = originX + slotPx * (i + 0.5);
+    icons.drawIcon(ctx, item.icon, cx, iconY, iconSize, 1.8 * dpr * scale);
+    if (item.label) ctx.fillText(item.label, cx, labelY);
+  }
+  this._uiCtx = ctx;
+  this._uiCanvas = oc;
+  this._uploadUi(oc);
+  this._loadCustomIcons();
+};
+
+/** 把离屏画布上传为 UI 纹理 */
+DockRenderer.prototype._uploadUi = function (oc) {
+  const gl = this.gl;
+  if (!gl) return;
+  try {
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this.uiTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, oc);
+    this.uiReady = true;
+  } catch (e) {
+    this.uiReady = false;
+  }
+};
+
+/** 可选：item.iconImage 图片图标（按 alpha 作为蒙版）异步加载后补画到 UI 纹理 */
+DockRenderer.prototype._loadCustomIcons = function () {
+  const self = this;
+  const ctx = this._uiCtx;
+  const oc = this._uiCanvas;
+  if (!ctx || !oc) return;
+  const dpr = this.dpr;
+  const scale = this.dockH / 58;
+  const slotPx = this.slotW * dpr;
+  const originX = (this.padX + this.pad) * dpr;
+  const originY = this.padY * dpr;
+  const iconY = originY + 21 * dpr * scale;
+  const iconSize = 20 * dpr * scale;
+  let pending = 0;
+  this.items.forEach(function (item, i) {
+    if (!item.image) return;
+    let img = null;
+    try {
+      img = oc.createImage();
+    } catch (e) {
+      img = null;
+    }
+    if (!img) return;
+    pending++;
+    img.onload = function () {
+      if (self.destroyed) return;
+      const cx = originX + slotPx * (i + 0.5);
+      try {
+        ctx.drawImage(img, cx - iconSize / 2, iconY - iconSize / 2, iconSize, iconSize);
+      } catch (e) {
+        // 忽略单张图片绘制失败
+      }
+      if (--pending <= 0) self._uploadUi(oc);
+    };
+    img.onerror = function () {
+      if (--pending <= 0) self._uploadUi(oc);
+    };
+    img.src = item.image;
+  });
+};
+
+/* ---------------- 运动状态 ---------------- */
+DockRenderer.prototype._centre = function (i) {
+  return this.pad + this.slotW * (i + 0.5);
+};
+DockRenderer.prototype._tabAt = function (px) {
+  if (px < this.pad || px >= this.pad + this.slotW * this.count) return -1;
+  return core.clamp(Math.floor((px - this.pad) / this.slotW), 0, this.count - 1);
+};
+DockRenderer.prototype._nearest = function (px) {
+  let best = 0;
+  let bestD = Infinity;
+  for (let i = 0; i < this.count; i++) {
+    const d = Math.abs(this._centre(i) - px);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return best;
+};
+DockRenderer.prototype._resetMotion = function () {
+  this.selected = core.clamp(this.active, 0, this.count - 1);
+  const c = this._centre(this.selected);
+  this.s = {
+    x: core.makeSpring(c),
+    w: core.makeSpring(this.slotW),
+    lift: core.makeSpring(0),
+    clear: core.makeSpring(0),
+    grow: core.makeSpring(1),
+    pullX: core.makeSpring(0),
+    pullY: core.makeSpring(0),
+    strain: core.makeSpring(0),
+  };
+  this.goal = c;
+  this.wide = this.slotW;
+  this.how = MOTION.settle;
+  this.raised = false;
+  this.raisedFor = 0;
+  this.loweredPending = false;
+  this.arriving = false;
+  this.hold = null;
+  this.to = { grow: 1, x: 0, y: 0, strain: 0 };
+  this.flex = {
+    w: core.makeSpring(1),
+    h: core.makeSpring(1),
+    speed: 0,
+    change: 0,
+    lastSpeed: 0,
+    lastX: c,
+    sampled: false,
+  };
+};
+DockRenderer.prototype._travel = function (i, target, by) {
+  this.goal = target;
+  this.wide = this.slotW;
+  this.how = by;
+};
+
+/* ---------------- 触摸：按下 / 拖动 / 松手（入参为相对画布的坐标） ---------------- */
+DockRenderer.prototype._toDock = function (p) {
+  if (!p) return null;
+  return { x: p.x - this.padX, y: p.y - this.padY };
+};
+
+DockRenderer.prototype.touchStart = function (point) {
+  if (!this.ready || !this.s || this.hold) return;
+  const p = this._toDock(point);
+  if (!p) return;
+  if (p.y < -6 || p.y > this.dockH + 6) return;
+  const i = this._tabAt(p.x);
+  if (i < 0) return;
+  this.arriving = false;
+  this.loweredPending = false;
+  this.hold = { index: i, from: p, over: i, dragged: false };
+  this._travel(i, this._centre(i), MOTION.settle);
+  this.raised = true;
+  this.raisedFor = 0;
+  this.flex.lastX = this.s.x.x;
+  this.flex.sampled = true;
+  this._kick();
+};
+
+DockRenderer.prototype.touchMove = function (point) {
+  if (!this.hold) return;
+  const p = this._toDock(point);
+  if (!p) return;
+  const hold = this.hold;
+  const way = p.x - hold.from.x;
+  const next = this._tabAt(p.x);
+  hold.over = next >= 0 ? next : this._nearest(p.x);
+  if (way === 0 && !hold.dragged) return;
+  hold.dragged = true;
+  const half = this.slotW / 2;
+  this._travel(
+    hold.over,
+    core.clamp(this._centre(hold.index) + way, half, Math.max(half, this.dockW - half)),
+    MOTION.follow
+  );
+  this._kick();
+};
+
+DockRenderer.prototype.touchEnd = function () {
+  if (!this.hold) return;
+  const over = this.hold.over;
+  this.hold = null;
+  this.to = { grow: 1, x: 0, y: 0, strain: 0 };
+  if (over >= 0 && over < this.count) {
+    const changed = over !== this.selected;
+    this.selected = over;
+    this.active = over;
+    if (changed) {
+      const item = this.items[over];
+      this.onChange(over, item);
+    }
+  }
+  this._travel(this.selected, this._centre(this.selected), MOTION.settle);
+  this.arriving = Math.abs(this.s.x.x - this.goal) >= MOTION.near;
+  this.loweredPending = !this.arriving;
+  this._kick();
+};
+
+/* ---------------- 外部接口 ---------------- */
+DockRenderer.prototype.setActive = function (index, force) {
+  if (!this.s || this.hold) return;
+  const idx = core.clamp(index, 0, this.count - 1);
+  if (!force && idx === this.selected) return;
+  this.active = idx;
+  this._resetMotion();
+  this._draw();
+};
+
+DockRenderer.prototype.setItems = function (items) {
+  this.items = normalizeItems(items);
+  this.count = Math.max(1, this.items.length);
+  this.active = core.clamp(this.active, 0, this.count - 1);
+  if (this.gl && this.rect) {
+    const slotW = (this.dockW - this.pad * 2) / this.count;
+    this.slotW = slotW;
+    this.weight = this._weigh(this.dockW, this.dockH);
+    if (this.ready) {
+      this._buildUiTexture();
+      this._resetMotion();
+      this._draw();
+    }
+  }
+};
+
+DockRenderer.prototype.setTheme = function (theme) {
+  this.theme = theme === 'dark' ? 'dark' : 'light';
+  if (this.ready && this.gl) {
+    this._applyThemeUniforms();
+    this._draw();
+  }
+};
+
+DockRenderer.prototype.destroy = function () {
+  this.destroyed = true;
+  if (this.timer) {
+    clearTimeout(this.timer);
+    this.timer = null;
+  }
+  this.hold = null;
+};
+
+/* ---------------- 动画循环 ---------------- */
+DockRenderer.prototype._kick = function () {
+  if (this.timer) return;
+  this._tick();
+};
+DockRenderer.prototype._tick = function () {
+  this.timer = null;
+  if (!this.ready || !this.s || this.destroyed) return;
+  this._stepMotion(1 / 60);
+  this._draw();
+  if (!this._isSettled()) {
+    const self = this;
+    this.timer = setTimeout(function () {
+      self._tick();
+    }, 16);
+  }
+};
+DockRenderer.prototype._stepMotion = function (dt) {
+  const s = this.s;
+  const step = core.stepSpring;
+  const clamp = core.clamp;
+  const soft = core.soft;
+  step(s.x, this.goal, this.how, dt);
+  step(s.w, this.wide, MOTION.size, dt);
+
+  if (this.arriving && Math.abs(s.x.x - this.goal) < MOTION.near) {
+    this.arriving = false;
+    this.loweredPending = true;
+  }
+  this.raisedFor += dt;
+  if (this.loweredPending && this.raisedFor >= MOTION.hang) {
+    this.raised = false;
+    this.loweredPending = false;
+  }
+  step(s.lift, this.raised ? 1 : 0, MOTION.rise, dt, MOTION.lift);
+  step(s.clear, this.raised ? 1 : 0, this.raised ? MOTION.rise : MOTION.fade, dt, 2);
+
+  const by = this.hold ? this.weight.hold : this.weight.release;
+  step(s.grow, this.to.grow, by, dt, this.dockW);
+  step(s.pullX, this.to.x, by, dt);
+  step(s.pullY, this.to.y, by, dt);
+  step(s.strain, this.to.strain, by, dt, this.dockW);
+
+  // 速度让透镜变长变薄（flex）
+  const flex = this.flex;
+  const wInput = Math.max(1, s.w.x + MOTION.lift * s.lift.x);
+  const hInput = Math.max(1, this.blobH + MOTION.lift * s.lift.x);
+  const bending = this.raised || s.lift.x > 0.01 || s.clear.x > 0.01;
+  if (bending) {
+    const inst = (s.x.x - flex.lastX) / dt;
+    flex.lastX = s.x.x;
+    if (!flex.sampled) {
+      flex.speed = inst;
+      flex.sampled = true;
+    } else {
+      flex.speed += 0.35 * (inst - flex.speed);
+    }
+    const accel = (Math.abs(flex.speed) - Math.abs(flex.lastSpeed)) / dt;
+    flex.change += 0.35 * (accel - flex.change);
+    flex.lastSpeed = flex.speed;
+
+    const t = clamp((Math.min(wInput, hInput) - 37) / 33, 0, 1);
+    const room = 6 + 18 * t;
+    const low = 0.94 - 0.02 * t;
+    const high = 1.06 + 0.02 * t;
+    const push = clamp(flex.change / (2000 + 500 * t), -1.5, 2);
+    const widest = Math.min(high, 1 + room / wInput);
+    const thinnest = Math.max(low, 1 - room / hInput);
+    const sxTarget = soft(1 + push * (widest - 1), Math.max(low, 1 - room / wInput), widest);
+    const syTarget = soft(1 + push * (thinnest - 1), thinnest, Math.min(high, 1 + room / hInput));
+    const flexBy = { response: 0.444 + 0.056 * t, damping: 0.56 + 0.34 * t };
+    step(flex.w, sxTarget, flexBy, dt, wInput);
+    step(flex.h, syTarget, flexBy, dt, hInput);
+  } else if (Math.abs(flex.w.x - 1) > 0.0005 || Math.abs(flex.h.x - 1) > 0.0005 || Math.abs(flex.w.v) + Math.abs(flex.h.v) > 0.005) {
+    flex.speed = flex.change = flex.lastSpeed = 0;
+    flex.lastX = s.x.x;
+    step(flex.w, 1, { response: 0.3, damping: 0.9 }, dt);
+    step(flex.h, 1, { response: 0.3, damping: 0.9 }, dt);
+  }
+};
+DockRenderer.prototype._isSettled = function () {
+  const s = this.s;
+  if (this.hold || this.arriving || this.loweredPending || this.raised) return false;
+  return (
+    Math.abs(s.x.x - this.goal) < 0.06 && Math.abs(s.x.v) < 0.6 &&
+    Math.abs(s.w.x - this.wide) < 0.02 &&
+    Math.abs(s.lift.x) < 0.002 && Math.abs(s.lift.v) < 0.02 &&
+    Math.abs(s.clear.x) < 0.002 && Math.abs(s.clear.v) < 0.02 &&
+    Math.abs(s.grow.x - this.to.grow) < 0.0004 && Math.abs(s.grow.v) < 0.004 &&
+    Math.abs(s.pullX.x - this.to.x) < 0.03 && Math.abs(s.pullX.v) < 0.3 &&
+    Math.abs(s.pullY.x - this.to.y) < 0.03 && Math.abs(s.pullY.v) < 0.3 &&
+    Math.abs(s.strain.x - this.to.strain) < 0.0003 &&
+    Math.abs(this.flex.w.x - 1) < 0.001 && Math.abs(this.flex.h.x - 1) < 0.001
+  );
+};
+
+/* ---------------- 绘制 ---------------- */
+DockRenderer.prototype._draw = function () {
+  if (!this.ready || !this.gl || !this.s) return;
+  const gl = this.gl;
+  const s = this.s;
+  const d = this.dockRect;
+  const cRect = this.canvasRect;
+  const clamp = core.clamp;
+
+  const up = clamp(s.clear.x, 0, 1);
+  const lift = s.lift.x;
+  const shownIdx = this.hold ? this.hold.over : this.selected;
+
+  const lensBarX = s.x.x;
+  const lensWBar = (s.w.x + MOTION.lift * lift) * this.flex.w.x;
+  const lensHBar = (this.blobH + MOTION.lift * lift) * this.flex.h.x;
+  const lensCx = d.left + lensBarX;
+  const lensCy = d.top + d.height / 2;
+
+  const flatCx = d.left + this._centre(shownIdx);
+  const flatCy = d.top + d.height / 2;
+  const flatW = this.slotW;
+  const flatH = this.blobH;
+
+  const posN = (lensBarX - this.dockW / 2) / (this.dockW / 2);
+  const velN = clamp(s.x.v * 0.00045, -0.35, 0.35);
+  const lightX = clamp(posN * 0.6 + velN, -1, 1);
+  const speedN = clamp(Math.abs(s.x.v) / 1200, 0, 1);
+
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(this.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, this.uiTex);
+  gl.uniform2f(this.u.screen, this.screen.w, this.screen.h);
+  gl.uniform4f(this.u.canvas, cRect.left, cRect.top, cRect.width, cRect.height);
+  gl.uniform4f(this.u.dock, d.left, d.top, d.width, d.height);
+  gl.uniform4f(this.u.blob, lensCx - lensWBar / 2, lensCy - lensHBar / 2, lensWBar, lensHBar);
+  gl.uniform4f(this.u.flat, flatCx - flatW / 2, flatCy - flatH / 2, flatW, flatH);
+  gl.uniform1f(this.u.up, up);
+  gl.uniform1f(this.u.lift, lift);
+  gl.uniform1f(this.u.strength, 4.8 * (1 + 0.10 * lift) * (d.height / 58));
+  gl.uniform1f(this.u.slotW, this.slotW);
+  gl.uniform1f(this.u.dockPad, this.pad);
+  gl.uniform1f(this.u.active, shownIdx);
+  gl.uniform1f(this.u.lightX, lightX);
+  gl.uniform1f(this.u.speed, speedN);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+
+module.exports = {
+  DockRenderer: DockRenderer,
+  MOTION: MOTION,
+  THEMES: THEMES,
+};
+
+};
+modules["surface-engine"] = function (module, exports, require) {
+/**
+ * Cell UI · glass/surface-engine.js
+ * 通用 WebGL 液态玻璃表面渲染器（供 c-liquid-glass 使用）。
+ *
+ * 能力：
+ *  - 任意圆角矩形玻璃面板：背景多点模糊 + 边缘折射（色散：R/G/B 不同位移）+ 乳白染色 + 高光边 + 投影
+ *  - 可选交互透镜：手指拖动玻璃凸透镜，放大 / 折射下方背景，带弹簧跟随
+ *  - 背景纹理来自页面全屏背景图（与 <image mode="scaleToFill"> 保持一致）
+ *
+ * 依赖：glass/core.js
+ */
+const core = require('core');
+
+const FRAG = `
+precision highp float;
+varying vec2 v_uv;
+uniform sampler2D u_bg;
+uniform vec2 u_screen;
+uniform vec4 u_canvas;
+uniform vec4 u_rect;
+uniform float u_radius;
+uniform float u_blur;
+uniform float u_refract;
+uniform float u_tintAlpha;
+uniform vec4 u_lens;
+uniform float u_lensOn;
+uniform float u_lensZoom;
+uniform float u_lensRefract;
+
+float sdRoundBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+vec2 gradBox(vec2 p, vec2 b, float r) {
+  float e = 1.0;
+  float dx = sdRoundBox(p + vec2(e, 0.0), b, r) - sdRoundBox(p - vec2(e, 0.0), b, r);
+  float dy = sdRoundBox(p + vec2(0.0, e), b, r) - sdRoundBox(p - vec2(0.0, e), b, r);
+  vec2 g = vec2(dx, dy);
+  return g / max(length(g), 1e-5);
+}
+vec3 bgAt(vec2 pos) {
+  return texture2D(u_bg, clamp(pos / u_screen, 0.0, 1.0)).rgb;
+}
+vec3 blurBg(vec2 pos, float rad) {
+  if (rad < 0.05) return bgAt(pos);
+  vec3 acc = bgAt(pos) * 0.16;
+  acc += (bgAt(pos + vec2(rad, 0.0)) + bgAt(pos - vec2(rad, 0.0))
+        + bgAt(pos + vec2(0.0, rad)) + bgAt(pos - vec2(0.0, rad))) * 0.10;
+  float r2 = rad * 1.8;
+  acc += (bgAt(pos + vec2(r2, 0.0)) + bgAt(pos - vec2(r2, 0.0))
+        + bgAt(pos + vec2(0.0, r2)) + bgAt(pos - vec2(0.0, r2))) * 0.04;
+  vec2 d = vec2(rad * 0.9);
+  acc += (bgAt(pos + d) + bgAt(pos - d)
+        + bgAt(pos + vec2(d.x, -d.y)) + bgAt(pos + vec2(-d.x, d.y))) * 0.07;
+  return acc;
+}
+
+// 边缘折射采样：越靠近边缘，采样越向中心推；R/G/B 轻微错位产生色散
+vec3 refractSample(vec2 pos, vec2 n, float s, float refractPx, float blurRad) {
+  vec2 off = -n * s * refractPx;
+  float disp = 0.045 * s * refractPx;
+  vec3 R = blurBg(pos + off + n * disp, blurRad);
+  vec3 G = blurBg(pos + off, blurRad);
+  vec3 B = blurBg(pos + off - n * disp, blurRad);
+  return vec3(R.r, G.g, B.b);
+}
+
+void main() {
+  vec2 inner = vec2(v_uv.x, 1.0 - v_uv.y);
+  vec2 frag = u_canvas.xy + inner * u_canvas.zw;
+
+  // ---------- 玻璃面板 ----------
+  vec2 sc = u_rect.xy + u_rect.zw * 0.5;
+  vec2 shs = u_rect.zw * 0.5;
+  float sr = min(u_radius, min(shs.x, shs.y));
+  vec2 sp = frag - sc;
+  float dS = sdRoundBox(sp, shs, sr);
+  float aS = 1.0 - smoothstep(-0.6, 0.6, dS);
+  float insetS = -dS;
+  vec2 nS = gradBox(sp, shs, sr);
+  float bezelS = max(1.0, min(shs.x, shs.y) * 0.55);
+  float tS = clamp(1.0 - insetS / bezelS, 0.0, 1.0);
+  float sS = tS * tS * (3.0 - 2.0 * tS);
+  vec3 col = refractSample(frag, nS, sS, u_refract, u_blur);
+  col = mix(col, vec3(1.0), 0.05);
+  col = mix(col, vec3(0.965, 0.982, 1.0), u_tintAlpha);
+  // 顶部高光边
+  float rimS = 1.0 - smoothstep(0.0, 2.6, insetS);
+  float lightS = clamp(dot(nS, normalize(vec2(-0.35, -1.0))), 0.0, 1.0);
+  col += rimS * (0.07 + 0.42 * lightS) * vec3(1.0);
+  // 顶部柔光
+  float topSoft = (1.0 - smoothstep(0.0, 12.0, insetS)) * smoothstep(0.05, 0.95, -nS.y);
+  col += topSoft * 0.08;
+  // 底部内阴影
+  float botS = smoothstep(0.10, 0.95, nS.y) * exp(-max(insetS, 0.0) / (6.0 + 0.2 * min(shs.x, shs.y)));
+  col = mix(col, col * vec3(0.80, 0.86, 0.96), clamp(botS, 0.0, 1.0) * 0.45);
+  // 边缘细暗线
+  col *= 1.0 - 0.05 * exp(-abs(insetS - 2.0) / 1.4) * smoothstep(0.0, 0.5, nS.y);
+
+  // ---------- 交互透镜 ----------
+  float aL = 0.0;
+  vec3 lensCol = vec3(0.0);
+  if (u_lensOn > 0.002 && u_lens.z > 1.0) {
+    vec2 lc = u_lens.xy + u_lens.zw * 0.5;
+    vec2 lhs = u_lens.zw * 0.5;
+    float lr = min(lhs.x, lhs.y);
+    vec2 lp = frag - lc;
+    float dL = sdRoundBox(lp, lhs, lr);
+    aL = (1.0 - smoothstep(-0.7, 0.7, dL)) * u_lensOn;
+    if (aL > 0.002) {
+      float insetL = -dL;
+      vec2 nL = gradBox(lp, lhs, lr);
+      float bezelL = max(1.0, min(lhs.x, lhs.y) * 0.70);
+      float tL = clamp(1.0 - insetL / bezelL, 0.0, 1.0);
+      float sL = tL * tL * (3.0 - 2.0 * tL);
+      // 放大：以透镜中心为基准采样更小的区域
+      vec2 zoomed = lc + lp / u_lensZoom;
+      lensCol = refractSample(zoomed, nL, sL, u_lensRefract, 0.5);
+      lensCol = mix(lensCol, vec3(1.0), 0.03);
+      // 透镜边缘高光与底部暗边
+      float rimL = 1.0 - smoothstep(0.0, 2.4, insetL);
+      float lightL = clamp(dot(nL, normalize(vec2(-0.35, -1.0))), 0.0, 1.0);
+      lensCol += rimL * (0.10 + 0.55 * lightL) * vec3(1.0);
+      float botL = smoothstep(0.15, 0.95, nL.y) * (rimL * 0.40 + exp(-max(insetL, 0.0) / (5.0 + 0.12 * lr)) * 0.10);
+      lensCol = mix(lensCol, lensCol * vec3(0.76, 0.82, 0.93), clamp(botL, 0.0, 1.0) * 0.55);
+      // 透镜内顶部轻微暗角
+      lensCol *= 1.0 - 0.04 * (1.0 - smoothstep(0.0, lr * 0.9, insetL)) * smoothstep(0.2, 0.9, -nL.y);
+    }
+  }
+
+  // ---------- 合成（预乘 alpha） ----------
+  vec3 premul = col * aS;
+  float outA = aS;
+  if (aL > 0.002) {
+    premul = premul * (1.0 - aL) + lensCol * aL;
+    outA = outA + aL * (1.0 - outA);
+  }
+
+  // 投影：面板 + 透镜
+  vec2 shP = frag - (sc + vec2(0.0, 6.0));
+  float dSh = sdRoundBox(shP, shs, sr);
+  float shadowA = 0.15 * exp(-max(dSh, 0.0) / 6.0) * (1.0 - smoothstep(16.0, 34.0, dSh));
+  if (u_lensOn > 0.002 && u_lens.z > 1.0) {
+    vec2 lc = u_lens.xy + u_lens.zw * 0.5;
+    vec2 lhs = u_lens.zw * 0.5;
+    float dLsh = sdRoundBox(frag - (lc + vec2(0.0, 7.0)), lhs, min(lhs.x, lhs.y));
+    float lSh = 0.22 * exp(-max(dLsh, 0.0) / 5.0) * (1.0 - smoothstep(12.0, 28.0, dLsh)) * u_lensOn;
+    shadowA = max(shadowA, lSh);
+  }
+  float shadowOut = shadowA * (1.0 - outA);
+  premul += vec3(0.20, 0.28, 0.40) * shadowOut;
+  outA += shadowOut;
+  gl_FragColor = vec4(premul, outA);
+}
+`;
+
+function SurfaceRenderer(opts) {
+  this.canvas = opts.canvas;
+  this.rect = opts.rect; // 画布在屏幕中的位置（含外扩 padding）：{ left, top, width, height }
+  this.pad = opts.pad === undefined ? 18 : opts.pad;
+  this.win = {
+    width: opts.windowWidth || 375,
+    height: opts.windowHeight || 667,
+    dpr: opts.pixelRatio || 2,
+  };
+  this.src = opts.src || '';
+  this.radius = opts.radius === undefined ? 24 : opts.radius;
+  this.blur = opts.blur === undefined ? 6 : opts.blur;
+  this.refraction = opts.refraction === undefined ? 16 : opts.refraction;
+  this.tintAlpha = opts.tintAlpha === undefined ? 0.06 : opts.tintAlpha;
+  this.lensEnabled = !!opts.lens;
+  this.lensSize = opts.lensSize || 96;
+  this.lensZoom = opts.lensZoom || 1.18;
+  this.lensRefract = opts.lensRefract || 14;
+  this.onReady = opts.onReady || function () {};
+  this.onError = opts.onError || function () {};
+  this.ready = false;
+  this.destroyed = false;
+  this.timeout = null;
+  this.gl = null;
+
+  // 玻璃面板 = 画布内缩 pad
+  this.glassRect = {
+    left: this.rect.left + this.pad,
+    top: this.rect.top + this.pad,
+    width: Math.max(1, this.rect.width - this.pad * 2),
+    height: Math.max(1, this.rect.height - this.pad * 2),
+  };
+  const cx = this.glassRect.left + this.glassRect.width / 2;
+  const cy = this.glassRect.top + this.glassRect.height / 2;
+  this.lens = {
+    x: core.makeSpring(cx),
+    y: core.makeSpring(cy),
+    tx: cx,
+    ty: cy,
+    on: this.lensEnabled ? 1 : 0,
+  };
+  this._init();
+}
+
+SurfaceRenderer.prototype._init = function () {
+  let gl = null;
+  try {
+    gl = this.canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  } catch (e) {
+    gl = null;
+  }
+  if (!gl) {
+    this.onError('WebGL 不可用');
+    return;
+  }
+  this.gl = gl;
+  const dpr = (this.win.dpr || 2) * 1.25;
+  this.dpr = dpr;
+  this.canvas.width = Math.round(this.rect.width * dpr);
+  this.canvas.height = Math.round(this.rect.height * dpr);
+  gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+  try {
+    const built = core.createProgram(gl, FRAG);
+    this.program = built.program;
+    const p = built.program;
+    const loc = function (name) {
+      return gl.getUniformLocation(p, name);
+    };
+    this.u = {
+      bg: loc('u_bg'),
+      screen: loc('u_screen'),
+      canvas: loc('u_canvas'),
+      rect: loc('u_rect'),
+      radius: loc('u_radius'),
+      blur: loc('u_blur'),
+      refract: loc('u_refract'),
+      tintAlpha: loc('u_tintAlpha'),
+      lens: loc('u_lens'),
+      lensOn: loc('u_lensOn'),
+      lensZoom: loc('u_lensZoom'),
+      lensRefract: loc('u_lensRefract'),
+    };
+  } catch (e) {
+    this.onError(e && e.message ? e.message : String(e));
+    return;
+  }
+  this._loadBackground(gl, this.canvas, this.src);
+};
+
+SurfaceRenderer.prototype._loadBackground = function (gl, canvas, src) {
+  const self = this;
+  if (!src) {
+    this.onError('缺少背景图 src（WebGL 液态玻璃需要对背景图采样）');
+    return;
+  }
+  core.loadTexture(
+    gl,
+    canvas,
+    src,
+    0,
+    function (tex) {
+      if (self.destroyed) return;
+      self.bgTex = tex;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(self.u.bg, 0);
+      self.ready = true;
+      self._draw();
+      self.onReady();
+      if (self.lensEnabled) self._kick();
+    },
+    function (msg) {
+      if (!self.destroyed) self.onError(msg);
+    }
+  );
+};
+
+SurfaceRenderer.prototype._clampTarget = function (x, y) {
+  const g = this.glassRect;
+  return {
+    x: core.clamp(x, g.left, g.left + g.width),
+    y: core.clamp(y, g.top, g.top + g.height),
+  };
+};
+
+/** 手指按下：透镜立即跳到手指位置 */
+SurfaceRenderer.prototype.touchStart = function (clientX, clientY) {
+  if (!this.lensEnabled || !this.ready) return;
+  const p = this._clampTarget(clientX, clientY);
+  this.lens.x.x = p.x;
+  this.lens.x.v = 0;
+  this.lens.y.x = p.y;
+  this.lens.y.v = 0;
+  this.lens.tx = p.x;
+  this.lens.ty = p.y;
+  this._kick();
+};
+
+/** 手指拖动：透镜弹簧跟随 */
+SurfaceRenderer.prototype.touchMove = function (clientX, clientY) {
+  if (!this.lensEnabled || !this.ready) return;
+  const p = this._clampTarget(clientX, clientY);
+  this.lens.tx = p.x;
+  this.lens.ty = p.y;
+  this._kick();
+};
+
+SurfaceRenderer.prototype._kick = function () {
+  if (this.timeout || this.destroyed) return;
+  const self = this;
+  this.timeout = setTimeout(function () {
+    self.timeout = null;
+    self._tick();
+  }, 16);
+};
+
+SurfaceRenderer.prototype._tick = function () {
+  if (!this.ready || this.destroyed) return;
+  const follow = { response: 0.22, damping: 0.85 };
+  const moving =
+    core.stepSpring(this.lens.x, this.lens.tx, follow, 1 / 60, 1, 0.2) |
+    core.stepSpring(this.lens.y, this.lens.ty, follow, 1 / 60, 1, 0.2);
+  this._draw();
+  if (moving) this._kick();
+};
+
+SurfaceRenderer.prototype._draw = function () {
+  if (!this.ready || !this.gl) return;
+  const gl = this.gl;
+  const g = this.glassRect;
+  const c = this.rect;
+  const lsize = this.lensSize * (this.lens.on ? 1 : 0);
+  const lx = this.lens.x.x - lsize / 2;
+  const ly = this.lens.y.x - lsize / 2;
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(this.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+  gl.uniform2f(this.u.screen, this.win.width, this.win.height);
+  gl.uniform4f(this.u.canvas, c.left, c.top, c.width, c.height);
+  gl.uniform4f(this.u.rect, g.left, g.top, g.width, g.height);
+  gl.uniform1f(this.u.radius, this.radius);
+  gl.uniform1f(this.u.blur, this.blur);
+  gl.uniform1f(this.u.refract, this.refraction);
+  gl.uniform1f(this.u.tintAlpha, this.tintAlpha);
+  gl.uniform4f(this.u.lens, lx, ly, lsize, lsize);
+  gl.uniform1f(this.u.lensOn, this.lensEnabled && this.lens.on ? 1 : 0);
+  gl.uniform1f(this.u.lensZoom, this.lensZoom);
+  gl.uniform1f(this.u.lensRefract, this.lensRefract);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+
+SurfaceRenderer.prototype.destroy = function () {
+  this.destroyed = true;
+  if (this.timeout) {
+    clearTimeout(this.timeout);
+    this.timeout = null;
+  }
+};
+
+module.exports = {
+  SurfaceRenderer: SurfaceRenderer,
+};
+
+};
+modules["slider-engine"] = function (module, exports, require) {
+/**
+ * Cell UI · glass/slider-engine.js
+ * WebGL 液态玻璃滑块渲染器（供 c-slider 在传入 src 时使用）。
+ *
+ * 视觉参考 iOS 26 Liquid Glass Slider：
+ *  - 细轨道：磨砂玻璃胶囊（背景采样提白 + 填充段用强调色渐变 + 顶部高光 / 底部暗边）
+ *  - 滑块：静止时是白色玻璃胶囊；按住 / 拖动时「升起」为透明凸透镜（放大 + 边缘折射 + 色散 + 高光 + 投影）
+ *  - 触摸：按在滑块附近（±24px）抓起并相对拖动不跳变；点轨道任意位置滑块弹簧滑过去
+ *
+ * 依赖：glass/core.js
+ */
+const core = require('core');
+
+const FRAG = `
+precision highp float;
+varying vec2 v_uv;
+uniform sampler2D u_bg;
+uniform vec2 u_screen;
+uniform vec4 u_canvas;
+uniform vec4 u_track;
+uniform float u_fill;
+uniform vec4 u_thumb;
+uniform float u_active;
+uniform float u_lift;
+uniform vec3 u_accent;
+uniform float u_dark;
+
+float sdRoundBox(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+vec2 gradBox(vec2 p, vec2 b, float r) {
+  float e = 1.0;
+  float dx = sdRoundBox(p + vec2(e, 0.0), b, r) - sdRoundBox(p - vec2(e, 0.0), b, r);
+  float dy = sdRoundBox(p + vec2(0.0, e), b, r) - sdRoundBox(p - vec2(0.0, e), b, r);
+  vec2 g = vec2(dx, dy);
+  return g / max(length(g), 1e-5);
+}
+vec3 bgAt(vec2 pos) {
+  return texture2D(u_bg, clamp(pos / u_screen, 0.0, 1.0)).rgb;
+}
+
+// 轨道 + 填充的颜色（pos 处，无论是否在轨道内）
+vec3 railColor(vec2 pos) {
+  vec2 tc = u_track.xy + u_track.zw * 0.5;
+  vec2 th = u_track.zw * 0.5;
+  vec2 tp = pos - tc;
+  float dT = sdRoundBox(tp, th, th.y);
+  float ny = clamp(tp.y / th.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 bg = bgAt(pos);
+  vec3 milk = mix(vec3(0.97, 0.985, 1.0), vec3(0.20, 0.28, 0.42), u_dark);
+  vec3 rail = mix(bg, milk, mix(0.44, 0.34, u_dark));
+  float fillX = u_track.x + u_track.z * clamp(u_fill, 0.0, 1.0);
+  float aFill = 1.0 - smoothstep(fillX - 0.7, fillX + 0.7, pos.x);
+  vec3 fillCol = mix(u_accent * 1.15 + vec3(0.04), u_accent * 0.86, smoothstep(0.0, 1.0, ny));
+  rail = mix(rail, fillCol, aFill * 0.95);
+  vec2 tn = gradBox(tp, th, th.y);
+  float inset = -dT;
+  float rim = 1.0 - smoothstep(0.0, 1.7, inset);
+  float topL = clamp(-tn.y, 0.0, 1.0);
+  float botL = clamp(tn.y, 0.0, 1.0);
+  rail += rim * (0.08 + 0.38 * topL) * (1.0 - 0.45 * u_dark);
+  rail = mix(rail, rail * vec3(0.80, 0.86, 0.96), clamp(rim * botL * 0.55 + (1.0 - smoothstep(0.0, th.y * 0.6, inset)) * 0.10 * (1.0 - topL), 0.0, 1.0) * 0.6);
+  rail *= 1.0 - 0.10 * smoothstep(0.2, 0.95, topL) * (1.0 - aFill) * (1.0 - 0.5 * u_dark);
+  return rail;
+}
+
+// 场景采样：背景 + 轨道（透镜折射时轨道也被一起弯折放大）
+vec3 sceneAt(vec2 pos) {
+  vec2 tc = u_track.xy + u_track.zw * 0.5;
+  vec2 th = u_track.zw * 0.5;
+  float dT = sdRoundBox(pos - tc, th, th.y);
+  if (dT < 0.0) return railColor(pos);
+  return bgAt(pos);
+}
+
+void main() {
+  vec2 inner = vec2(v_uv.x, 1.0 - v_uv.y);
+  vec2 frag = u_canvas.xy + inner * u_canvas.zw;
+
+  // ---------- 轨道 ----------
+  vec2 tc = u_track.xy + u_track.zw * 0.5;
+  vec2 th = u_track.zw * 0.5;
+  float dT = sdRoundBox(frag - tc, th, th.y);
+  float aT = 1.0 - smoothstep(-0.6, 0.6, dT);
+  vec3 tCol = railColor(frag);
+
+  float dSh = sdRoundBox(frag - (tc + vec2(0.0, 3.0)), th + 1.4, th.y + 1.4);
+  float shT = 0.16 * exp(-max(dSh, 0.0) / 3.2) * (1.0 - smoothstep(2.0, 11.0, dSh));
+
+  // ---------- 滑块（透镜） ----------
+  vec2 bc = u_thumb.xy + u_thumb.zw * 0.5;
+  vec2 bh = u_thumb.zw * 0.5;
+  vec2 bp = frag - bc;
+  float dB = sdRoundBox(bp, bh, bh.y);
+  float aB = 1.0 - smoothstep(-0.7, 0.7, dB);
+
+  float dSB = sdRoundBox(frag - (bc + vec2(0.0, 5.0 + 3.0 * u_active)), bh + 0.6, bh.y + 0.6);
+  float shB = (0.20 + 0.12 * u_active) * exp(-max(dSB, 0.0) / (3.6 + 2.4 * u_active)) * (1.0 - smoothstep(5.0, 16.0 + 8.0 * u_active, dSB));
+
+  vec3 lensCol = vec3(0.0);
+  if (aB > 0.002) {
+    float inset = -dB;
+    vec2 n = gradBox(bp, bh, bh.y);
+    float bezel = max(1.0, min(bh.x, bh.y) * 0.85);
+    float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
+    float s = t * t * (3.0 - 2.0 * t);
+    float zoom = 1.0 + 0.20 * u_lift;
+    vec2 zoomed = bc + bp / zoom;
+    vec2 off = -n * s * (10.0 * u_lift);
+    float disp = 0.05 * s * 10.0 * u_lift;
+    vec3 R = sceneAt(zoomed + off + n * disp);
+    vec3 G = sceneAt(zoomed + off);
+    vec3 B = sceneAt(zoomed + off - n * disp);
+    vec3 clearGlass = vec3(R.r, G.g, B.b);
+
+    // 静止：白色玻璃胶囊
+    float ny = clamp(bp.y / bh.y * 0.5 + 0.5, 0.0, 1.0);
+    vec3 pillTop = mix(vec3(1.0), vec3(0.85, 0.91, 0.98), u_dark);
+    vec3 pillBot = mix(vec3(0.90, 0.94, 0.99), vec3(0.68, 0.77, 0.90), u_dark);
+    vec3 whitePill = mix(pillTop, pillBot, ny);
+    whitePill += vec3(0.9, 0.95, 1.0) * (1.0 - smoothstep(0.0, 1.8, inset)) * (0.25 + 0.35 * clamp(-n.y, 0.0, 1.0));
+    lensCol = mix(whitePill, clearGlass, clamp(u_lift * 0.95, 0.0, 1.0));
+
+    // 边缘高光 / 底部暗边 / 内阴影
+    float rim = 1.0 - smoothstep(0.0, 2.2, inset);
+    float light = clamp(dot(n, normalize(vec2(-0.3, -1.0))), 0.0, 1.0);
+    lensCol += rim * (0.10 + 0.48 * light) * vec3(1.0);
+    float bot = smoothstep(0.1, 0.95, n.y) * (rim * 0.38 + exp(-max(inset, 0.0) / 5.0) * 0.10);
+    lensCol = mix(lensCol, lensCol * vec3(0.76, 0.82, 0.93), clamp(bot, 0.0, 1.0) * mix(0.55, 0.40, u_lift));
+    lensCol += vec3(0.02, 0.03, 0.05) * (1.0 - smoothstep(0.0, 0.35, 1.0 - ny)) * u_active;
+  }
+
+  // ---------- 合成（预乘 alpha）：阴影 → 轨道 → 透镜 ----------
+  float shadowA = max(shT, shB);
+  vec3 premul = vec3(0.16, 0.22, 0.34) * shadowA;
+  float outA = shadowA;
+
+  premul = premul * (1.0 - aT) + tCol * aT;
+  outA = outA + aT * (1.0 - outA);
+
+  if (aB > 0.002) {
+    premul = premul * (1.0 - aB) + lensCol * aB;
+    outA = outA + aB * (1.0 - outA);
+  }
+
+  gl_FragColor = vec4(premul, outA);
+}
+`;
+
+const PAD_X = 26;
+const TRACK_H = 8;
+const THUMB_REST = 28;
+const THUMB_ACTIVE_W = 46;
+const THUMB_ACTIVE_H = 34;
+
+function hexToRgb(hex) {
+  if (!hex) return null;
+  const m = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(String(hex).trim());
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
+}
+
+function SliderRenderer(opts) {
+  this.canvas = opts.canvas;
+  this.rect = opts.rect;
+  this.win = {
+    width: opts.windowWidth || 375,
+    height: opts.windowHeight || 667,
+    dpr: opts.pixelRatio || 2,
+  };
+  this.src = opts.src || '';
+  this.min = Number(opts.min) || 0;
+  this.max = opts.max === undefined ? 100 : Number(opts.max);
+  this.step = Number(opts.step) > 0 ? Number(opts.step) : 1;
+  this.value = opts.value === undefined ? this.min : Number(opts.value);
+  this.theme = opts.theme === 'dark' ? 'dark' : 'light';
+  this.accentHex = opts.accent || '';
+  this.onInput = opts.onInput || function () {};
+  this.onChange = opts.onChange || function () {};
+  this.onReady = opts.onReady || function () {};
+  this.onError = opts.onError || function () {};
+  this.ready = false;
+  this.destroyed = false;
+  this.timer = null;
+  this.dragging = false;
+  this.grabOffset = 0;
+  this.gl = null;
+
+  this.trackX0 = this.rect.left + PAD_X;
+  this.trackX1 = this.rect.left + this.rect.width - PAD_X;
+  this.cy = this.rect.top + this.rect.height / 2;
+  this.accentRgb = this._resolveAccent();
+
+  const x0 = this._xOf(this._normalize(this.value));
+  this.thumb = { x: core.makeSpring(x0), goal: x0 };
+  this.active = core.makeSpring(0);
+  this._init();
+}
+
+SliderRenderer.prototype._resolveAccent = function () {
+  const custom = hexToRgb(this.accentHex);
+  if (custom) return custom;
+  return this.theme === 'dark' ? [0.231, 0.608, 1.0] : [0.078, 0.467, 0.937];
+};
+
+SliderRenderer.prototype._ratioOf = function (v) {
+  const span = this.max - this.min;
+  if (!(span > 0)) return 0;
+  return core.clamp((v - this.min) / span, 0, 1);
+};
+
+SliderRenderer.prototype._xOf = function (v) {
+  return this.trackX0 + this._ratioOf(v) * (this.trackX1 - this.trackX0);
+};
+
+SliderRenderer.prototype._normalize = function (raw) {
+  let val = Number(raw);
+  if (isNaN(val)) val = this.min;
+  val = core.clamp(val, this.min, Math.max(this.min, this.max));
+  if (this.step > 0) {
+    val = this.min + Math.round((val - this.min) / this.step) * this.step;
+    val = core.clamp(parseFloat(val.toFixed(6)), this.min, Math.max(this.min, this.max));
+  }
+  return val;
+};
+
+SliderRenderer.prototype._valueFromX = function (x) {
+  const w = this.trackX1 - this.trackX0;
+  const ratio = w > 0 ? core.clamp((x - this.trackX0) / w, 0, 1) : 0;
+  return this._normalize(this.min + ratio * (this.max - this.min));
+};
+
+SliderRenderer.prototype._init = function () {
+  let gl = null;
+  try {
+    gl = this.canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  } catch (e) {
+    gl = null;
+  }
+  if (!gl) {
+    this.onError('WebGL 不可用');
+    return;
+  }
+  this.gl = gl;
+  const dpr = (this.win.dpr || 2) * 1.5;
+  this.canvas.width = Math.round(this.rect.width * dpr);
+  this.canvas.height = Math.round(this.rect.height * dpr);
+  gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+  try {
+    const built = core.createProgram(gl, FRAG);
+    this.program = built.program;
+    const p = built.program;
+    const loc = function (name) {
+      return gl.getUniformLocation(p, name);
+    };
+    this.u = {
+      bg: loc('u_bg'),
+      screen: loc('u_screen'),
+      canvas: loc('u_canvas'),
+      track: loc('u_track'),
+      fill: loc('u_fill'),
+      thumb: loc('u_thumb'),
+      active: loc('u_active'),
+      lift: loc('u_lift'),
+      accent: loc('u_accent'),
+      dark: loc('u_dark'),
+    };
+  } catch (e) {
+    this.onError(e && e.message ? e.message : String(e));
+    return;
+  }
+  this._loadBackground();
+};
+
+SliderRenderer.prototype._loadBackground = function () {
+  const self = this;
+  const gl = this.gl;
+  if (!this.src) {
+    this.onError('缺少背景图 src');
+    return;
+  }
+  core.loadTexture(
+    gl,
+    this.canvas,
+    this.src,
+    0,
+    function (tex) {
+      if (self.destroyed) return;
+      self.bgTex = tex;
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(self.u.bg, 0);
+      self.ready = true;
+      self._draw();
+      self.onReady();
+      self._kick();
+    },
+    function (msg) {
+      if (!self.destroyed) self.onError(msg);
+    }
+  );
+};
+
+SliderRenderer.prototype.setValue = function (v, animate) {
+  const val = this._normalize(v);
+  if (val !== this.value) this.value = val;
+  this.thumb.goal = this._xOf(val);
+  if (!animate || !this.ready) {
+    this.thumb.x.x = this.thumb.goal;
+    this.thumb.x.v = 0;
+    if (this.ready) this._draw();
+  } else {
+    this._kick();
+  }
+};
+
+SliderRenderer.prototype.setRange = function (min, max, step, value) {
+  this.min = Number(min) || 0;
+  this.max = max === undefined ? 100 : Number(max);
+  this.step = Number(step) > 0 ? Number(step) : 1;
+  this.setValue(value === undefined ? this.value : value, false);
+};
+
+SliderRenderer.prototype.setAccent = function (hex) {
+  this.accentHex = hex || '';
+  this.accentRgb = this._resolveAccent();
+  if (this.ready) this._draw();
+};
+
+SliderRenderer.prototype.setTheme = function (theme) {
+  this.theme = theme === 'dark' ? 'dark' : 'light';
+  this.accentRgb = this._resolveAccent();
+  if (this.ready) this._draw();
+};
+
+/* ---------------- 触摸（入参 point 为相对画布的坐标） ---------------- */
+SliderRenderer.prototype.touchStart = function (point) {
+  if (!this.ready || !point) return;
+  const screenX = this.rect.left + point.x;
+  const curX = this.thumb.x.x;
+  // 按在滑块附近：抓起并相对拖动（不跳变）；点在轨道其他位置：滑块滑过去
+  if (Math.abs(screenX - curX) <= 24) {
+    this.grabOffset = curX - screenX;
+  } else {
+    this.grabOffset = 0;
+  }
+  this.dragging = true;
+  this._dragTo(screenX);
+  this._kick();
+};
+
+SliderRenderer.prototype.touchMove = function (point) {
+  if (!this.dragging || !point) return;
+  this._dragTo(this.rect.left + point.x);
+  this._kick();
+};
+
+SliderRenderer.prototype.touchEnd = function () {
+  if (!this.dragging) return;
+  this.dragging = false;
+  this._kick();
+  this.onChange(this.value);
+};
+
+SliderRenderer.prototype._dragTo = function (screenX) {
+  const x = core.clamp(screenX + this.grabOffset, this.trackX0, this.trackX1);
+  const val = this._valueFromX(x);
+  if (val !== this.value) {
+    this.value = val;
+    this.thumb.goal = this._xOf(val);
+    this.onInput(val);
+  }
+};
+
+/* ---------------- 动画循环 ---------------- */
+SliderRenderer.prototype._kick = function () {
+  if (this.timer || this.destroyed) return;
+  const self = this;
+  this.timer = setTimeout(function () {
+    self.timer = null;
+    self._tick();
+  }, 16);
+};
+
+SliderRenderer.prototype._tick = function () {
+  if (!this.ready || this.destroyed) return;
+  const follow = { response: 0.24, damping: 0.86 };
+  const rise = { response: 0.22, damping: 0.9 };
+  const m1 = core.stepSpring(this.thumb.x, this.thumb.goal, follow, 1 / 60, 1, 0.08);
+  const m2 = core.stepSpring(this.active, this.dragging ? 1 : 0, rise, 1 / 60, 1, 0.002);
+  this._draw();
+  if (m1 || m2) this._kick();
+};
+
+SliderRenderer.prototype._draw = function () {
+  if (!this.ready || !this.gl) return;
+  const gl = this.gl;
+  const c = this.rect;
+  const active = core.clamp(this.active.x, 0, 1);
+  const w = THUMB_REST + (THUMB_ACTIVE_W - THUMB_REST) * active;
+  const h = THUMB_REST + (THUMB_ACTIVE_H - THUMB_REST) * active;
+  const cx = this.thumb.x.x;
+  const ratio = this._ratioOf(this.value);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(this.program);
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, this.bgTex);
+  gl.uniform2f(this.u.screen, this.win.width, this.win.height);
+  gl.uniform4f(this.u.canvas, c.left, c.top, c.width, c.height);
+  gl.uniform4f(this.u.track, this.trackX0, this.cy - TRACK_H / 2, this.trackX1 - this.trackX0, TRACK_H);
+  gl.uniform1f(this.u.fill, ratio);
+  gl.uniform4f(this.u.thumb, cx - w / 2, this.cy - h / 2, w, h);
+  gl.uniform1f(this.u.active, active);
+  gl.uniform1f(this.u.lift, active);
+  gl.uniform3fv(this.u.accent, this.accentRgb);
+  gl.uniform1f(this.u.dark, this.theme === 'dark' ? 1 : 0);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+};
+
+SliderRenderer.prototype.destroy = function () {
+  this.destroyed = true;
+  if (this.timer) {
+    clearTimeout(this.timer);
+    this.timer = null;
+  }
+};
+
+module.exports = {
+  SliderRenderer: SliderRenderer,
+};
+
+};
+  window.__glass = {
+    core: require('core'),
+    DockRenderer: require('dock-engine').DockRenderer,
+    SurfaceRenderer: require('surface-engine').SurfaceRenderer,
+    SliderRenderer: require('slider-engine').SliderRenderer
+  };
+})();

@@ -30,13 +30,94 @@
 
     <!-- Input -->
     <view class="section">
-      <view class="section__title">Input 输入框</view>
+      <view class="section__title">Input 输入框 · 基础形态</view>
+      <view class="section__desc">文本 / 密码 / 数字 · 前缀图标 / 清空 / 对齐 / 尺寸 / 禁用 / 只读</view>
       <view class="col">
         <c-input placeholder="基础输入" prefix-icon="user" clearable />
+        <c-input type="password" placeholder="密码输入" prefix-icon="lock" />
+        <c-input type="digit" placeholder="数字键盘" prefix-icon="phone" />
         <c-input placeholder="禁用状态" disabled value="不可编辑" />
         <c-input placeholder="只读状态" readonly value="只读内容" />
         <c-input placeholder="右对齐" align="right" value="188.00" />
         <c-input placeholder="大尺寸" size="large" prefix-icon="search" clearable />
+      </view>
+    </view>
+
+    <!-- Textarea -->
+    <view class="section">
+      <view class="section__title">Textarea 文本域</view>
+      <view class="section__desc">多行输入 · 字数统计 · 自动高度 · 禁用 / 只读</view>
+      <view class="col">
+        <c-textarea value="{{form.bio}}" placeholder="介绍一下自己…" show-count data-field="bio" bind:input="onFieldInput" />
+        <c-textarea value="{{form.note}}" placeholder="自动高度：随内容增长" auto-height maxlength="120" data-field="note" bind:input="onFieldInput" />
+        <c-textarea placeholder="禁用状态" disabled value="不可编辑的多行文本" />
+      </view>
+    </view>
+
+    <!-- CodeInput -->
+    <view class="section">
+      <view class="section__title">CodeInput 验证码输入</view>
+      <view class="section__desc">分格验证码：透明原生输入框 + 玻璃格外观；输满触发 complete</view>
+      <view class="demo-box col">
+        <view class="row row--between">
+          <text class="muted">6 位数字验证码</text>
+          <text class="value">{{form.code || '—'}}</text>
+        </view>
+        <c-code-input value="{{form.code}}" length="{{6}}" data-field="code" bind:input="onFieldInput" bind:complete="onCodeComplete" />
+      </view>
+      <view class="demo-box col mt-12">
+        <view class="row row--between">
+          <text class="muted">4 位 · 掩码显示</text>
+          <text class="value">{{form.pin ? form.pin.length + ' / 4' : '—'}}</text>
+        </view>
+        <c-code-input value="{{form.pin}}" length="{{4}}" mask data-field="pin" bind:input="onFieldInput" />
+      </view>
+      <view class="mt-12">
+        <c-code-input value="123456" length="{{6}}" disabled />
+      </view>
+    </view>
+
+    <!-- SearchBar -->
+    <view class="section">
+      <view class="section__title">SearchBar 搜索栏</view>
+      <view class="section__desc">胶囊玻璃搜索框 · 清空 / 取消 / 只读跳转形态</view>
+      <view class="demo-box col">
+        <c-search-bar value="{{form.keyword}}" placeholder="搜索组件、文档或示例" clearable show-cancel data-field="keyword" bind:input="onFieldInput" bind:search="onSearch" bind:clear="onSearchClear" bind:cancel="onSearchCancel" />
+        <view class="muted">只读形态：不弹键盘，常用于点击后跳转独立搜索页</view>
+        <c-search-bar placeholder="搜索" readonly value="只读关键词" />
+      </view>
+    </view>
+
+    <!-- Stepper -->
+    <view class="section">
+      <view class="section__title">Stepper 步进器</view>
+      <view class="section__desc">数字加减 · 最小值 / 最大值 / 步长 / 禁用</view>
+      <view class="demo-box col">
+        <view class="row row--between">
+          <text class="muted">数量（1 - 10）</text>
+          <c-stepper value="{{form.count}}" min="{{1}}" max="{{10}}" data-field="count" bind:change="onFieldInput" />
+        </view>
+        <view class="row row--between">
+          <text class="muted">步长 5（0 - 50）</text>
+          <c-stepper value="{{form.stepVal}}" min="{{0}}" max="{{50}}" step="{{5}}" data-field="stepVal" bind:change="onFieldInput" />
+        </view>
+        <view class="row row--between">
+          <text class="muted">禁用</text>
+          <c-stepper value="{{2}}" disabled />
+        </view>
+      </view>
+    </view>
+
+    <!-- Select -->
+    <view class="section">
+      <view class="section__title">Select 选择器</view>
+      <view class="section__desc">玻璃输入框触发器 + 底部选项面板；支持字符串 / 对象选项与禁用项</view>
+      <view class="demo-box col">
+        <view class="muted">城市 · 当前：{{form.city || '未选择'}}</view>
+        <c-select options="{{cities}}" value="{{form.city}}" placeholder="请选择城市" title="选择城市" data-field="city" bind:change="onFieldInput" />
+        <view class="muted">套餐 · 当前：{{form.plan || '未选择'}}</view>
+        <c-select options="{{plans}}" value="{{form.plan}}" placeholder="请选择套餐" title="选择套餐" data-field="plan" bind:change="onFieldInput" />
+        <c-select options="{{cities}}" placeholder="禁用状态" disabled />
       </view>
     </view>
 
@@ -97,11 +178,11 @@
       <view class="section__title">Checkbox 复选框 / CheckboxGroup 复选框组</view>
       <view class="demo-box">
         <c-checkbox-group value="{{form.hobbies}}" bind:change="onHobbiesChange">
-          <c-checkbox value="inspect" label="巡视检查" />
-          <c-checkbox value="parallel" label="旁站" />
-          <c-checkbox value="accept" label="验收" />
-          <c-checkbox value="witness" label="见证" />
-          <c-checkbox value="stop" label="禁用项" disabled />
+          <c-checkbox value="reading" label="阅读" />
+          <c-checkbox value="music" label="音乐" />
+          <c-checkbox value="travel" label="旅行" />
+          <c-checkbox value="photo" label="摄影" />
+          <c-checkbox value="game" label="游戏（禁用）" disabled />
         </c-checkbox-group>
         <view class="muted mt-8">已选：{{form.hobbies.length ? form.hobbies : '无'}}</view>
       </view>

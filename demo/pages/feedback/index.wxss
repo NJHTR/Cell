@@ -34,3 +34,35 @@
   line-height: 1.6;
   color: var(--cell-ink-1, #667689);
 }
+
+/* Alert 提示条插槽操作 */
+.alert-action {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cell-brand, #1F7AEC);
+}
+
+/* Drawer 抽屉内容 */
+.drawer-label {
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cell-ink-2, #93a1b2);
+}
+
+.drawer-opts {
+  margin-bottom: 4px;
+}
+
+.drawer-footer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer-footer__item {
+  flex: 1;
+  min-width: 0;
+}

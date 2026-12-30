@@ -80,7 +80,7 @@
         <c-cell title="紧急 · 珊瑚三角" label="status=coral / tone=amber" status="coral" value="25 分钟后" tone="amber" />
         <c-cell title="完成 · 绿色三角" label="status=green / tone=green" status="green" value="已归档" tone="green" />
         <c-cell title="等待 · 朝下灰三角" label="status=down / tone=gray" status="down" value="待办" tone="gray" />
-        <c-cell title="默认 · 蓝色三角" label="status=default / tone=blue" status="default" value="待验收" tone="blue" />
+        <c-cell title="默认 · 蓝色三角" label="status=default / tone=blue" status="default" value="进行中" tone="blue" />
         <c-cell title="普通行" value="说明" border="{{false}}" />
       </c-cell-group>
 

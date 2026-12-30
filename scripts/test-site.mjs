@@ -1,0 +1,259 @@
+/**
+ * 展示站冒烟测试（scripts/test-site.mjs）
+ * 启动本地静态服务器 → Playwright（失败回退本机 Chrome / Edge）逐页验证：
+ *  - 所有组件页渲染无 JS 报错
+ *  - 变体切换后源码同步更新
+ *  - 弹窗 / 选择器 / 开关 / 弹层 / 输入等交互可用
+ *  - WebGL 液态玻璃实时引擎就绪
+ * 截图输出到 scripts/.site-preview/（已 gitignore）
+ *
+ * 用法：node scripts/test-site.mjs [--shots]
+ */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { dirname, resolve, extname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = resolve(ROOT, 'site');
+const SHOTS = resolve(ROOT, 'scripts/.site-preview');
+const WANT_SHOTS = process.argv.includes('--shots');
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.json': 'application/json',
+};
+
+const server = createServer((req, res) => {
+  const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+  let file = resolve(SITE, '.' + (urlPath === '/' ? '/index.html' : urlPath));
+  if (!file.startsWith(SITE)) {
+    res.writeHead(403);
+    return res.end();
+  }
+  if (!existsSync(file)) {
+    res.writeHead(404);
+    return res.end('not found');
+  }
+  res.writeHead(200, { 'Content-Type': MIME[extname(file)] || 'application/octet-stream' });
+  res.end(readFileSync(file));
+});
+
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+const BASE = `http://127.0.0.1:${port}/`;
+
+let playwright;
+try {
+  playwright = await import('playwright');
+} catch {
+  const fallback = process.env.PLAYWRIGHT_PATH || 'D:/xm/rokid/wechat-miniprogram/node_modules/playwright/index.mjs';
+  playwright = await import(pathToFileURL(fallback).href);
+}
+const { chromium } = playwright;
+async function launch() {
+  try {
+    return await chromium.launch();
+  } catch {
+    for (const channel of ['chrome', 'msedge']) {
+      try {
+        return await chromium.launch({ channel });
+      } catch {
+        // next
+      }
+    }
+    throw new Error('找不到可用浏览器');
+  }
+}
+
+if (WANT_SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+const browser = await launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => {
+  if (m.type() === 'error') errors.push('console: ' + m.text());
+});
+
+const results = [];
+function ok(cond, msg) {
+  results.push({ ok: !!cond, msg });
+  console.log((cond ? '  ✓ ' : '  ✗ ') + msg);
+}
+
+async function shot(name) {
+  if (WANT_SHOTS) await page.screenshot({ path: resolve(SHOTS, name + '.png'), fullPage: false });
+}
+
+/* 1. 首页 */
+await page.goto(BASE, { waitUntil: 'load' });
+await page.waitForTimeout(2200);
+console.log('首页');
+ok(await page.locator('.hero__title').textContent() === 'Cell UI', 'hero 标题渲染');
+ok(await page.locator('.glass-phone canvas').count() === 3, 'WebGL 手机舞台包含 3 个 canvas');
+const hint = await page.locator('.glass-phone__hint').textContent();
+ok(/就绪|失败/.test(hint), '玻璃引擎初始化结果：' + hint);
+ok(await page.locator('.side-link').count() >= 30, '侧边栏组件链接 ' + (await page.locator('.side-link').count()) + ' 个');
+await shot('home');
+
+/* 2. 遍历所有组件页：无报错、有标题/演示/API */
+console.log('组件页遍历');
+const ids = await page.evaluate(() => {
+  const out = [];
+  window.CELL.categories.forEach((c) => c.components.forEach((id) => out.push(id)));
+  return out;
+});
+for (const id of ids) {
+  const before = errors.length;
+  await page.goto(BASE + '#/c/' + id, { waitUntil: 'load' });
+  await page.waitForTimeout(260);
+  const hasHead = await page.locator('.comp-head__title, .doc-article h1').count();
+  const demos = await page.locator('.demo-card').count();
+  const isArticle = id === 'glass-guide';
+  ok(errors.length === before && hasHead === 1 && (isArticle || demos > 0), id + (isArticle ? '（指南）' : '：' + demos + ' 个演示'));
+}
+
+/* 3. Button：变体切换 → 源码同步 */
+console.log('Button 交互');
+await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+await page.locator('.demo-card').first().locator('.seg button', { hasText: '危险' }).click();
+await page.locator('.demo-card').first().locator('.seg button', { hasText: '朴素' }).nth(1).click().catch(() => {});
+const btnHtml = await page.locator('.demo-card').first().locator('.preview-frame').innerHTML();
+ok(btnHtml.includes('cell-btn--danger'), '预览切换为 danger 按钮');
+await page.locator('.demo-card').first().locator('.demo-modes button', { hasText: '源码' }).click();
+const codeText = await page.locator('.demo-card').first().locator('.demo-code').textContent();
+ok(codeText.includes('type="danger"'), '源码同步为 type="danger"');
+await shot('button');
+
+/* 4. Input：输入、清空、聚焦 */
+console.log('Input 交互');
+await page.goto(BASE + '#/c/input', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const inp = page.locator('.demo-card').first().locator('.cell-input__inner');
+await inp.fill('hello');
+ok(await inp.inputValue() === 'hello', '输入框可输入');
+ok(await page.locator('.demo-card').first().locator('.cell-input.is-focus').count() === 1, '聚焦态样式生效');
+await page.locator('.demo-card').first().locator('.cell-input__clear').click();
+ok(await inp.inputValue() === '', '清空按钮生效');
+await shot('input');
+
+/* 5. CodeInput：输入数字 → 分格填充 */
+console.log('CodeInput 交互');
+await page.goto(BASE + '#/c/code-input', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+await page.locator('.demo-card').first().locator('.cell-code__input').fill('123456');
+ok(await page.locator('.demo-card').first().locator('.cell-code__box.is-filled').count() === 6, '验证码 6 格填充');
+
+/* 6. Select：打开 → 选择 → 更新标签 */
+console.log('Select 交互');
+await page.goto(BASE + '#/c/select', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const selDemo = page.locator('.demo-card').first();
+await selDemo.locator('[data-select-trigger]').click();
+ok(await selDemo.locator('[data-select-overlay]').isVisible(), '选择器面板打开');
+await selDemo.locator('.cell-select__option', { hasText: '杭州' }).click();
+ok((await selDemo.locator('[data-select-label]').textContent()) === '杭州', '选中后标签更新为杭州');
+ok(!(await selDemo.locator('[data-select-overlay]').isVisible()), '选中后自动收起');
+await shot('select');
+
+/* 7. Dialog / Drawer：打开与关闭 */
+console.log('Dialog / Drawer 交互');
+await page.goto(BASE + '#/c/dialog', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const dlgDemo = page.locator('.demo-card').first();
+await dlgDemo.locator('[data-open]').click();
+ok(await dlgDemo.locator('.cell-dialog').isVisible(), 'Dialog 打开');
+await shot('dialog');
+await dlgDemo.locator('.cell-dialog__btn--cancel').click();
+ok(!(await dlgDemo.locator('.cell-dialog').isVisible()), 'Dialog 取消关闭');
+
+await page.goto(BASE + '#/c/drawer', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const drDemo = page.locator('.demo-card').first();
+await drDemo.locator('[data-open]').click();
+ok(await drDemo.locator('.cell-drawer').isVisible(), 'Drawer 打开');
+await drDemo.locator('.cell-drawer__close').click();
+ok(!(await drDemo.locator('.cell-drawer').isVisible()), 'Drawer 关闭按钮生效');
+
+/* 8. Table / Tabs / Stepper / Toast */
+console.log('其它交互');
+await page.goto(BASE + '#/c/table', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+ok(await page.locator('.demo-card').first().locator('.cell-table__row--body').count() === 4, 'Table 渲染 4 行');
+
+await page.goto(BASE + '#/c/tabs', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+const tabsDemo = page.locator('.demo-card').first();
+await tabsDemo.locator('.cell-tabs__item').nth(2).click();
+ok(await tabsDemo.locator('.cell-tabs__item').nth(2).evaluate((el) => el.classList.contains('is-active')), 'Tabs 点击切换');
+
+await page.goto(BASE + '#/c/stepper', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const stDemo = page.locator('.demo-card').first();
+await stDemo.locator('[data-op="plus"]').click();
+ok((await stDemo.locator('.cell-stepper__value').textContent()) === '2', 'Stepper + 生效');
+
+await page.goto(BASE + '#/c/toast', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+await page.locator('.demo-card').first().locator('[data-toast="success"]').click();
+ok(await page.locator('.demo-card').first().locator('.cell-toast').isVisible(), 'Toast 显示');
+
+/* 9. Slider 拖动 */
+await page.goto(BASE + '#/c/slider', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+const slDemo = page.locator('.demo-card').first();
+const wrap = slDemo.locator('.cell-slider__wrap');
+const box = await wrap.boundingBox();
+await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+await page.mouse.down();
+await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2, { steps: 5 });
+await page.mouse.up();
+const sliderVal = await slDemo.locator('.cell-slider__value').textContent();
+ok(Number(sliderVal) > 60, 'Slider 拖动后数值变化：' + sliderVal);
+await shot('slider');
+
+/* 10. 液态玻璃页（实时 WebGL） */
+console.log('WebGL 液态玻璃');
+await page.goto(BASE + '#/c/liquid-glass', { waitUntil: 'load' });
+await page.waitForTimeout(2400);
+const lHint = await page.locator('.glass-phone__hint').textContent();
+ok(/就绪/.test(lHint), 'LiquidGlass WebGL 就绪：' + lHint);
+await shot('liquid-glass');
+
+await page.goto(BASE + '#/c/glass-guide', { waitUntil: 'load' });
+await page.waitForTimeout(2200);
+ok(await page.locator('.doc-article .glass-phone canvas').count() === 3, '引擎指南内嵌实时舞台');
+await shot('glass-guide');
+
+/* 11. 深色主题切换 */
+console.log('主题与移动端');
+await page.goto(BASE + '#/c/data-card', { waitUntil: 'load' }).catch(() => {});
+await page.goto(BASE + '#/c/card', { waitUntil: 'load' });
+await page.waitForTimeout(200);
+await page.locator('#themeBtn').click();
+ok(await page.evaluate(() => document.documentElement.classList.contains('cell-theme-dark')), '深色主题切换');
+await shot('card-dark');
+await page.locator('#themeBtn').click();
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+await page.locator('#menuBtn').click();
+ok(await page.evaluate(() => document.body.classList.contains('sidebar-open')), '移动端侧边栏可打开');
+await shot('mobile-button');
+
+ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
+
+const failed = results.filter((r) => !r.ok);
+await browser.close();
+server.close();
+console.log(`\n${failed.length ? '✗' : '✓'} 展示站测试：${results.length - failed.length}/${results.length} 通过` + (failed.length ? `，失败 ${failed.length} 项` : ''));
+if (failed.length) process.exit(1);
