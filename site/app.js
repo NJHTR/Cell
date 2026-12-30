@@ -188,11 +188,11 @@
             H.btn('GitHub 源码 ↗', { size: 'large', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'btn-ghost' }) +
           '</div>' +
           '<div class="hero__stats">' + stats.map(function (st) {
-            return H.cardEl({ glass: 'regular', cls: 'stat-card', padding: '10px 14px' }, '<div class="stat"><b>' + st[0] + '</b><span>' + st[1] + '</span></div>');
+            return '<div class="stat"><b>' + st[0] + '</b><span>' + st[1] + '</span></div>';
           }).join('') + '</div>' +
         '</div>' +
         '<div class="hero__visual">' +
-          H.cardEl({ glass: 'regular', cls: 'hero__stage', padding: '14px 14px 8px' }, '<div class="glass-live-slot" data-glass-stage="full"></div>') +
+          '<div class="glass-live-slot" data-glass-stage="full"></div>' +
           '<div class="hero__visual-caption">真实运行的 WebGL 引擎 · 拖动透镜 / 滑块 / Dock 试试</div>' +
         '</div>' +
       '</section>' +
@@ -201,10 +201,10 @@
         '<div class="landing-section__head"><h2 class="landing-section__title">为什么是 Cell UI</h2>' +
         '<p class="landing-section__desc">从令牌、组件到 WebGL 引擎全部自研；展示站的顶栏、侧边栏、演示卡片、命令面板与代码块也全部由 Cell UI 组件搭建。</p></div>' +
         '<div class="feature-grid">' + featureList.map(function (f) {
-          return H.cardEl({ glass: 'none', cls: 'feature-card', padding: '18px' },
+          return '<div class="feature-card">' +
             '<div class="feature-card__icon">' + H.iconEl({ name: f[0], size: 20 }) + '</div>' +
             '<div class="feature-card__title">' + esc(f[1]) + '</div>' +
-            '<div class="feature-card__desc">' + esc(f[2]) + '</div>');
+            '<div class="feature-card__desc">' + esc(f[2]) + '</div></div>';
         }).join('') + '</div>' +
       '</section>' +
 
@@ -214,7 +214,7 @@
         '<div class="cat-grid">' + CELL.categories.map(function (cat) {
           var items = cat.components.map(function (id) { return CELL.components[id] ? CELL.components[id].cn : id; }).join(' · ');
           return '<a class="cat-link" href="#/c/' + cat.components[0] + '">' +
-            H.cardEl({ glass: 'regular', cls: 'cat-card', padding: '18px' },
+            H.cardEl({ glass: 'none', cls: 'cat-card', padding: '16px 18px' },
               '<div class="cat-card__top"><div><div class="cat-card__name">' + esc(cat.name) + '</div><div class="cat-card__en">' + esc(cat.en) + '</div></div>' +
               H.tag(cat.count + ' 个组件', { type: 'primary', effect: 'light', size: 'small', round: true }) + '</div>' +
               '<div class="cat-card__items">' + esc(items) + '</div>') +
@@ -226,7 +226,7 @@
         '<div class="landing-section__head"><h2 class="landing-section__title">开始使用</h2>' +
         '<p class="landing-section__desc">三步把 Cell UI 接入你的微信小程序：</p></div>' +
         '<div class="start-grid">' + startSteps.map(function (st) {
-          return H.cardEl({ glass: 'regular', cls: 'start-card', padding: '18px' },
+          return H.cardEl({ glass: 'none', cls: 'start-card', padding: '18px' },
             H.tag(st.step, { type: 'primary', effect: 'light', size: 'small', round: true }) +
             '<div class="start-card__title">' + st.title + '</div>' +
             '<div class="start-card__desc">' + st.desc + '</div>' +

@@ -45,8 +45,8 @@
     var demos = wrap.querySelector('.demos');
     if (!demos) return;
     var holder = document.createElement('div');
-    holder.innerHTML = H.cardEl({ glass: 'none', cls: 'demo-settings', padding: '10px 14px' },
-      '<div class="demo-settings__row">' +
+    holder.innerHTML =
+      '<div class="demo-settings"><div class="demo-settings__row">' +
         '<div class="ctrl-group"><span class="ctrl-label">演示外观</span>' +
           H.segmentedEl({ options: [['auto', '跟随站点'], ['light', '浅色'], ['dark', '深色']], value: settings.scheme || 'auto', size: 'small', attrs: 'data-demo-scheme' }) +
         '</div>' +
@@ -54,7 +54,7 @@
           H.segmentedEl({ options: [['plain', '纯色'], ['media', '图片']], value: settings.surface, size: 'small', attrs: 'data-demo-surface' }) +
         '</div>' +
         '<div class="demo-settings__hint">切换外观与背景，检验玻璃在深浅主题与图片上的表现</div>' +
-      '</div>');
+      '</div></div>';
     var bar = holder.firstElementChild;
     bar.addEventListener('click', function (e) {
       var item = e.target.closest('.cell-segmented__item');
