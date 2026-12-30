@@ -334,6 +334,56 @@ await page.goto(BASE + '#/c/code-block', { waitUntil: 'load' });
 await page.waitForTimeout(250);
 ok(await page.locator('.demo-card').first().locator('.preview-frame .cell-code-block').count() === 1, 'c-code-block 渲染');
 
+/* 14. v0.8.1：搜索快捷键 / 进度条 / 滚动条细节与展示站组件化 */
+console.log('v0.8.1 细节修复与组件化');
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+const kbdFit = await page.evaluate(() => {
+  const f = document.querySelector('.topsearch .cell-search__field').getBoundingClientRect();
+  const k = document.querySelector('.topsearch__kbd .cell-tag').getBoundingClientRect();
+  return { ok: k.left >= f.left && k.right <= f.right - 2, k: [Math.round(k.left), Math.round(k.right)], f: [Math.round(f.left), Math.round(f.right)] };
+});
+ok(kbdFit.ok, '搜索框快捷键标签（c-tag）收在搜索框内：' + JSON.stringify(kbdFit));
+ok(await page.locator('.demo-box').count() === 0, '不再使用手写 demo-box（统一由 c-card 承载）');
+ok(await page.locator('.preview-frame .cell-card.cell-card--none').count() >= 1, '演示面板由 c-card 组件搭建');
+
+await page.goto(BASE + '#/c/progress', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+const prog = await page.evaluate(() => {
+  const t = document.querySelector('.preview-frame .cell-progress__track');
+  const i = document.querySelector('.preview-frame .cell-progress__inner');
+  const tcs = getComputedStyle(t), ics = getComputedStyle(i);
+  return { box: tcs.boxSizing, bw: parseFloat(tcs.borderTopWidth), bg: ics.backgroundImage };
+});
+ok(prog.box === 'border-box' && prog.bw === 0, '进度条轨道不再因边框溢出：box-sizing=' + prog.box + ', border=' + prog.bw);
+ok(prog.bg === 'none', '进度条改为纯色系统色填充（无渐变高光）');
+
+await page.goto(BASE + '#/c/card', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+ok(await page.locator('.preview-frame .toolbar .cell-btn.is-circle').count() >= 5 && await page.locator('.tool-btn').count() === 0, 'Card 工具条改用 c-button 圆形图标按钮');
+ok(await page.locator('.preview-frame .cell-avatar').count() >= 1, 'Card 示例图标使用 c-avatar');
+
+await page.goto(BASE + '#/c/badge', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+ok(await page.locator('.preview-frame .cell-badge .cell-btn.is-circle').count() >= 1 && await page.locator('.badge-box').count() === 0, 'Badge 演示改用 c-button 圆形按钮承载徽标');
+
+await page.goto(BASE + '#/c/segmented', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+ok(await page.locator('.preview-frame .cell-segmented').count() >= 2, 'Segmented 演示由组件构建器生成');
+
+await page.goto(BASE + '#/c/nav-bar', { waitUntil: 'load' });
+await page.waitForTimeout(300);
+ok(await page.locator('.preview-frame .cell-nav-bar__right .cell-btn.is-circle').count() === 1, 'NavBar 右侧插槽改用 c-button 圆形按钮');
+
+await page.goto(BASE + '#/c/liquid-glass', { waitUntil: 'load' });
+await page.waitForTimeout(2200);
+ok(await page.locator('.preview-frame .cell-liquid-glass__fallback').count() === 1 && await page.locator('.glass-fallback').count() === 0, 'LiquidGlass 降级演示改用组件自身的降级结构');
+
+await page.goto(BASE + '#/c/glass-guide', { waitUntil: 'load' });
+await page.waitForTimeout(2000);
+ok(await page.locator('.doc-article .cell-breadcrumb').count() === 1, '引擎指南面包屑由 c-breadcrumb 搭建');
+
 ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
 
 const failed = results.filter((r) => !r.ok);

@@ -30,10 +30,10 @@
         ],
         render: function (s) {
           return '<div class="glass-fallback-wrap" style="width:100%;max-width:340px">' +
-            '<div class="glass-fallback" style="border-radius:' + s.radius + 'px">' +
-            '<b>Liquid Glass</b>' +
-            '<span>降级形态：backdrop-filter 模糊 + 半透明渐变 + 高光描边，无 WebGL 也能保持玻璃质感。</span>' +
-            '</div></div>';
+            H.liquidGlass({ radius: Number(s.radius), height: '190px', inner:
+              '<div class="glass-card__title">Liquid Glass</div>' +
+              '<div class="glass-card__desc">降级形态：backdrop-filter 模糊 + 半透明渐变 + 高光描边，无 WebGL 也能保持玻璃质感。</div>' }) +
+            '</div>';
         },
         wxml: function (s) {
           return '<c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="' + s.radius + '" blur="{{5}}" refraction="{{34}}" tint-alpha="{{0.03}}" lens="{{true}}" lens-size="{{86}}" lens-zoom="{{1.14}}">\n  <view class="glass-card__inner">…</view>\n</c-liquid-glass>\n<!-- WebGL 不可用时自动渲染为 CSS 磨砂降级形态 -->';

@@ -38,10 +38,11 @@ Page({
 自定义内容（默认插槽）：
 
 ```xml
-<c-dialog show="{{dialogCustom}}" title="确认创建隐患？" confirm-text="确认创建" bind:confirm="onCreate" bind:cancel="onClose" bind:close="onClose">
-  <view class="dialog-rich">
-    <view class="dialog-rich__row"><c-icon name="alert" size="18" color="#FF6B5E" /><text>2号楼 3层东侧 · 临边防护缺失</text></view>
-  </view>
+<c-dialog show="{{dialogCustom}}" title="确认发布内容？" confirm-text="确认发布" bind:confirm="onCreate" bind:cancel="onClose" bind:close="onClose">
+  <c-cell-group>
+    <c-cell icon="edit" title="标题：周末徒步计划" />
+    <c-cell icon="image" title="已附带 2 张图片" border="{{false}}" />
+  </c-cell-group>
 </c-dialog>
 ```
 
@@ -327,7 +328,7 @@ onCloseDrawer() { this.setData({ drawerShow: false }); },
 
 <!-- 默认插槽放操作 -->
 <c-alert type="primary" title="可关闭提示" description="点击右侧关闭按钮" closable bind:close="onAlertClose">
-  <view class="alert-action" bindtap="onDetail">查看详情</view>
+  <c-button type="ghost" size="small" plain bind:click="onDetail">查看详情</c-button>
 </c-alert>
 ```
 

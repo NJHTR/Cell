@@ -258,7 +258,7 @@
         if (palette.hidden) openPalette(); else closePalette();
       }
     });
-    var kbd = searchBtn && searchBtn.querySelector('kbd');
+    var kbd = searchBtn && searchBtn.querySelector('.topsearch__kbd .cell-tag__text');
     if (kbd) {
       var isMac = /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent || '');
       kbd.textContent = isMac ? '⌘K' : 'Ctrl K';

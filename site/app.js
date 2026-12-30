@@ -72,7 +72,7 @@
     el.innerHTML =
       H.btn('', { circle: true, icon: 'menu', attrs: 'id="menuBtn" aria-label="打开组件导航"', cls: 'topbar__menu' }) +
       '<a class="brand" href="#/">' +
-        '<span class="brand-logo"><span class="cell-ic cell-ic--sparkle brand-logo-ic"></span></span>' +
+        '<span class="brand-logo">' + H.ic('sparkle', 'brand-logo-ic') + '</span>' +
         '<span class="brand-name">Cell UI</span>' +
         H.tag('v' + CELL.version, { size: 'small', type: 'primary', effect: 'light', round: true, cls: 'brand-ver' }) +
       '</a>' +
@@ -80,7 +80,7 @@
       '<div class="topbar__spacer"></div>' +
       '<div class="topsearch" id="searchBtn" role="button" tabindex="0" aria-label="搜索组件、示例或属性">' +
         H.searchEl({ placeholder: '搜索组件', readonly: true, cls: 'topsearch__search', inputAttrs: 'tabindex="-1" aria-hidden="true"' }) +
-        '<kbd>⌘K</kbd>' +
+        '<span class="topsearch__kbd">' + H.tag('⌘K', { size: 'small', effect: 'light', type: 'info', round: true }) + '</span>' +
       '</div>' +
       H.btn('', { circle: true, icon: 'moon', attrs: 'id="themeBtn" aria-label="切换深浅主题"' }) +
       H.btn('GitHub ↗', { size: 'small', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'topbar__gh' });
@@ -386,6 +386,18 @@
   function upgradeArticle(root) {
     var article = root.querySelector('.doc-article');
     if (!article) return;
+    article.querySelectorAll('.crumb').forEach(function (crumb) {
+      var items = [];
+      var firstLink = crumb.querySelector('a');
+      if (firstLink) items.push({ label: firstLink.textContent.trim(), href: firstLink.getAttribute('href') || '#/' });
+      crumb.querySelectorAll('span:not(.sep)').forEach(function (sp) {
+        var txt = sp.textContent.trim();
+        if (txt) items.push({ label: txt });
+      });
+      var tmp = document.createElement('div');
+      tmp.innerHTML = H.breadcrumbEl({ items: items, cls: 'comp-crumb' });
+      crumb.replaceWith(tmp.firstElementChild);
+    });
     article.querySelectorAll('.note-box').forEach(function (box) {
       var tmp = document.createElement('div');
       tmp.innerHTML = H.alertEl({ type: 'info', inner: box.innerHTML, showIcon: true });
@@ -848,8 +860,8 @@
       '<img class="glass-phone__bg" src="assets/bg-scene.jpg" alt="" draggable="false" />' +
       '<div class="glass-phone__top">' +
         '<div class="glass-phone__tags">' +
-          '<span class="cell-tag cell-tag--primary cell-tag--dark cell-tag--default"><span class="cell-tag__text">WebGL 液态玻璃</span></span>' +
-          '<span class="cell-tag cell-tag--success cell-tag--dark cell-tag--default"><span class="cell-tag__text">真折射</span></span>' +
+          H.tag('WebGL 液态玻璃', { type: 'primary', effect: 'dark' }) +
+          H.tag('真折射', { type: 'success', effect: 'dark' }) +
         '</div>' +
         '<div class="glass-phone__title">拖动透镜 · 按住 Dock</div>' +
         '<div class="glass-phone__hint">正在初始化 WebGL…</div>' +

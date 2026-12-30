@@ -410,7 +410,7 @@ function basicPage() {
       'Icon 图标',
       `<div class="demo-box">
         <div class="icon-grid">${icons.map((n) => `<div class="icon-cell"><div class="cell-ic cell-ic--${n}" style="width:22px;height:22px"></div></div>`).join('')}</div>
-        <div class="row mt-12">${iconHtml('heart', 20, '#FF6B5E')}${iconHtml('star', 26, '#D98600')}${iconHtml('sparkle', 30, '#1F7AEC')}${iconHtml('search', 22, '#1E9E72')}${iconHtml('bell', 24, '#8FC6FF')}${iconHtml('refresh', 24)}</div>
+        <div class="row mt-12">${iconHtml('heart', 20, '#FF3B30')}${iconHtml('star', 26, '#FF9500')}${iconHtml('sparkle', 30, '#0071E3')}${iconHtml('search', 22, '#34C759')}${iconHtml('bell', 24, '#64D2FF')}${iconHtml('refresh', 24)}</div>
       </div>`,
       '48 个内置单线图标（name），支持 size / color / spin / 图片 src'
     )}
@@ -690,7 +690,7 @@ function dataPage() {
         ${progress(64, 'success')}
         ${progress(82, 'warning')}
         ${progress(100, 'exception')}
-        ${progress(45, 'normal', '#7C5CFF', false, 10)}
+        ${progress(45, 'normal', '#AF52DE', false, 10)}
         ${progress(70, 'success', '', true)}
       </div>`
     )}
@@ -739,7 +739,7 @@ function feedbackPage(dialogOpen) {
         <div class="row">
           <div class="cell-loading"><div class="cell-loading__spinner" style="width:20px;height:20px;border-width:2px"></div></div>
           <div class="cell-loading"><div class="cell-loading__spinner" style="width:28px;height:28px;border-width:3px"></div><span class="cell-loading__text">加载中…</span></div>
-          <div class="cell-loading" style="color:#1E9E72"><div class="cell-loading__spinner" style="width:18px;height:18px;border-width:2px"></div></div>
+          <div class="cell-loading" style="color:#34C759"><div class="cell-loading__spinner" style="width:18px;height:18px;border-width:2px"></div></div>
         </div>
         <div class="cell-loading is-vertical"><div class="cell-loading__spinner" style="width:30px;height:30px;border-width:3px"></div><span class="cell-loading__text">正在同步数据…</span></div>
       </div>`

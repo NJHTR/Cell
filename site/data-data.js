@@ -5,7 +5,7 @@
 
   function statInner() {
     return '<div class="stat-row">' +
-      '<div class="stat-icon">' + H.ic('doc') + '</div>' +
+      H.avatar({ icon: 'doc', size: 48, shape: 'square' }) +
       '<div class="stat-main"><div class="stat-name">云存储空间</div><div class="stat-sub">已用 78.4 GB · 共 100 GB</div></div>' +
       '<div class="stat-val">78<span class="stat-unit">%</span></div>' +
       '</div>' +
@@ -18,7 +18,7 @@
   }
   function toolbarInner() {
     return '<div class="toolbar">' + ['search', 'bell', 'share', 'star', 'more'].map(function (n) {
-      return '<div class="tool-btn">' + H.ic(n) + '</div>';
+      return H.btn('', { icon: n, circle: true, size: 'small' });
     }).join('') + '</div>';
   }
   function photoInner() {
@@ -227,9 +227,8 @@
           var row = function (effect) {
             return '<div class="demo-row">' + types.map(function (t) { return H.tag(names[t], { type: t, effect: effect }); }).join('') + '</div>';
           };
-          return '<div class="demo-box demo-col" style="width:100%">' + row('light') + row('dark') + row('plain') +
-            '<div class="demo-row">' + H.tag('小尺寸', { type: 'success', size: 'small' }) + H.tag('胶囊', { type: 'primary', round: true }) + H.tag('可关闭', { type: 'warning', closable: true }) + H.tag('可关闭', { type: 'danger', effect: 'dark', closable: true }) + '</div>' +
-            '</div>';
+          return H.box(row('light') + row('dark') + row('plain') +
+            '<div class="demo-row">' + H.tag('小尺寸', { type: 'success', size: 'small' }) + H.tag('胶囊', { type: 'primary', round: true }) + H.tag('可关闭', { type: 'warning', closable: true }) + H.tag('可关闭', { type: 'danger', effect: 'dark', closable: true }) + '</div>', { layout: 'demo-col', attrs: 'style="width:100%"' });
         },
         wxml: function () {
           return '<c-tag type="primary" text="主要" />\n<c-tag type="success" effect="dark" text="成功" />\n<c-tag type="warning" effect="plain" text="警告" />\n<c-tag type="danger" size="small" text="小尺寸" />\n<c-tag type="primary" round text="胶囊" />\n<c-tag type="primary" closable text="可关闭" bind:close="onClose" />';
@@ -264,14 +263,14 @@
           { key: 'mode', label: '模式', options: [['num', '数字'], ['text', '文字'], ['dot', '红点']], default: 'num' },
           { key: 'value', label: '数值', options: [['3', '3'], ['8', '8'], ['120', '120'], ['0', '0']], default: '3' },
           { key: 'max', label: '最大值', options: [['99', '99'], ['9', '9']], default: '99' },
-          { key: 'color', label: '底色', options: [['', '默认红'], ['#34C759', '绿'], ['#1F7AEC', '蓝']], default: '' },
+          { key: 'color', label: '底色', options: [['', '默认红'], ['#34C759', '绿'], ['#0071E3', '蓝']], default: '' },
         ],
         render: function (s) {
           var o = { max: Number(s.max), color: s.color || undefined };
           if (s.mode === 'dot') o.dot = true;
           else if (s.mode === 'text') o.value = 'NEW';
           else o.value = Number(s.value);
-          return H.badge(o, '<div class="badge-box">' + H.ic('bell') + '</div>');
+          return H.badge(o, H.btn('', { icon: 'bell', circle: true }));
         },
         wxml: function (s) {
           var a = [];
@@ -279,29 +278,27 @@
           else if (s.mode === 'text') a.push('value="NEW"');
           else a.push('value="' + s.value + '"', 'max="' + s.max + '"');
           if (s.color) a.push('color="' + s.color + '"');
-          return '<c-badge ' + a.join(' ') + '>\n  <view class="icon-wrap"><c-icon name="bell" size="24" /></view>\n</c-badge>';
+          return '<c-badge ' + a.join(' ') + '>\n  <c-button icon="bell" circle />\n</c-badge>';
         },
       },
       {
         title: '全部形态',
         render: function () {
-          var box = function (n) { return '<div class="badge-box">' + H.ic(n) + '</div>'; };
-          return '<div class="demo-box demo-row badge-row" style="width:100%">' +
-            H.badge({ value: 3 }, box('bell')) +
+          var box = function (n) { return H.btn('', { icon: n, circle: true }); };
+          return H.box(H.badge({ value: 3 }, box('bell')) +
             H.badge({ value: 120 }, box('chat')) +
             H.badge({ value: 8, max: 99 }, box('mail')) +
             H.badge({ dot: true }, box('star')) +
             H.badge({ value: 0 }, box('heart')) +
-            H.badge({ value: 'VIP', color: '#34C759' }, box('shield')) +
-            '</div>';
+            H.badge({ value: 'VIP', color: '#34C759' }, box('shield')), { layout: 'demo-row badge-row', attrs: 'style="width:100%"' });
         },
         wxml: function () {
-          return '<c-badge value="3"><c-icon name="bell" size="24" /></c-badge>\n' +
-            '<c-badge value="120"><c-icon name="chat" size="24" /></c-badge>\n' +
-            '<c-badge value="8" max="99"><c-icon name="mail" size="24" /></c-badge>\n' +
-            '<c-badge dot><c-icon name="star" size="24" /></c-badge>\n' +
-            '<c-badge value="0"><c-icon name="heart" size="24" /></c-badge>\n' +
-            '<c-badge value="VIP" color="#34C759"><c-icon name="shield" size="24" /></c-badge>';
+          return '<c-badge value="3"><c-button icon="bell" circle /></c-badge>\n' +
+            '<c-badge value="120"><c-button icon="chat" circle /></c-badge>\n' +
+            '<c-badge value="8" max="99"><c-button icon="mail" circle /></c-badge>\n' +
+            '<c-badge dot><c-button icon="star" circle /></c-badge>\n' +
+            '<c-badge value="0"><c-button icon="heart" circle /></c-badge>\n' +
+            '<c-badge value="VIP" color="#34C759"><c-button icon="shield" circle /></c-badge>';
         },
       },
     ],
@@ -329,7 +326,7 @@
           { key: 'kind', label: '内容', options: [['text', '文字'], ['icon', '图标']], default: 'text' },
           { key: 'size', label: '尺寸', options: [['36', '36'], ['44', '44'], ['56', '56']], default: '44' },
           { key: 'shape', label: '形状', options: [['circle', '圆形'], ['square', '方形']], default: 'circle' },
-          { key: 'bg', label: '背景', options: [['', '渐变'], ['#FF9F0A', '橙'], ['#7C5CFF', '紫']], default: '' },
+          { key: 'bg', label: '背景', options: [['', '渐变'], ['#FF9F0A', '橙'], ['#AF52DE', '紫']], default: '' },
         ],
         render: function (s) {
           return H.avatar({
@@ -350,13 +347,11 @@
       {
         title: '全部形态',
         render: function () {
-          return '<div class="demo-box demo-row" style="width:100%">' +
-            H.avatar({ text: '林', size: 36 }) +
+          return H.box(H.avatar({ text: '林', size: 36 }) +
             H.avatar({ text: '林', size: 48 }) +
             H.avatar({ icon: 'user', size: 44 }) +
             H.avatar({ text: 'A', size: 40, shape: 'square' }) +
-            H.avatar({ icon: 'star', size: 40, bg: '#FF9F0A' }) +
-            '</div>';
+            H.avatar({ icon: 'star', size: 40, bg: '#FF9F0A' }), { layout: 'demo-row', attrs: 'style="width:100%"' });
         },
         wxml: function () {
           return '<c-avatar text="林" size="{{36}}" />\n<c-avatar text="林" size="{{48}}" />\n<c-avatar icon="user" size="{{44}}" />\n<c-avatar text="A" size="{{40}}" shape="square" />\n<c-avatar icon="star" size="{{40}}" bg="#FF9F0A" />';
@@ -380,7 +375,7 @@
 
   define({
     id: 'progress', name: 'Progress', cn: '进度条', cat: 'data', doc: 'docs/components/data.md',
-    summary: '半透明轨道进度条：支持百分比、线宽、四种状态（normal / success / warning / exception）、自定义颜色与隐藏文字。',
+    summary: '中性轨道进度条（Apple 风格）：纯色系统色填充，支持百分比、线宽、四种状态（normal / success / warning / exception）、自定义颜色与隐藏文字。',
     demos: [
       {
         title: '进度条',
@@ -389,7 +384,7 @@
           { key: 'status', label: '状态', options: [['normal', 'normal'], ['success', 'success'], ['warning', 'warning'], ['exception', 'exception']], default: 'normal' },
           { key: 'stroke', label: '线宽', options: [['8', '8'], ['12', '12'], ['16', '16']], default: '8' },
           { key: 'showText', label: '文字', options: [['1', '显示'], ['', '隐藏']], default: '1' },
-          { key: 'color', label: '自定义色', options: [['', '无'], ['#7C5CFF', '紫']], default: '' },
+          { key: 'color', label: '自定义色', options: [['', '无'], ['#AF52DE', '紫']], default: '' },
         ],
         render: function (s) {
           return '<div style="width:100%;max-width:330px">' + H.progress({
@@ -409,17 +404,15 @@
       {
         title: '状态一览',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%;max-width:330px">' +
-            H.progress({ percentage: 36 }) +
+          return H.box(H.progress({ percentage: 36 }) +
             H.progress({ percentage: 64, status: 'success' }) +
             H.progress({ percentage: 82, status: 'warning' }) +
             H.progress({ percentage: 100, status: 'exception' }) +
-            H.progress({ percentage: 45, color: '#7C5CFF', strokeWidth: 12 }) +
-            H.progress({ percentage: 70, showText: false, status: 'success' }) +
-            '</div>';
+            H.progress({ percentage: 45, color: '#AF52DE', strokeWidth: 12 }) +
+            H.progress({ percentage: 70, showText: false, status: 'success' }), { layout: 'demo-col', attrs: 'style="width:100%; max-width:330px"' });
         },
         wxml: function () {
-          return '<c-progress percentage="{{36}}" />\n<c-progress percentage="{{64}}" status="success" />\n<c-progress percentage="{{82}}" status="warning" />\n<c-progress percentage="{{100}}" status="exception" />\n<c-progress percentage="{{45}}" color="#7C5CFF" stroke-width="{{12}}" />\n<c-progress percentage="{{70}}" show-text="{{false}}" status="success" />';
+          return '<c-progress percentage="{{36}}" />\n<c-progress percentage="{{64}}" status="success" />\n<c-progress percentage="{{82}}" status="warning" />\n<c-progress percentage="{{100}}" status="exception" />\n<c-progress percentage="{{45}}" color="#AF52DE" stroke-width="{{12}}" />\n<c-progress percentage="{{70}}" show-text="{{false}}" status="success" />';
         },
       },
     ],

@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### 修复：搜索框 Ctrl/⌘K 溢出、进度条与滚动条重做；展示站继续组件化
+
+- **搜索框快捷键**：顶栏 `Ctrl K / ⌘K` 由手写 `<kbd>`（负 margin 定位在 Windows 下会探出搜索框 11px）改为嵌在搜索框内的 `c-tag` 小标签（绝对定位 + 输入框预留右侧空间），不再溢出。
+- **进度条 `c-progress`（Apple 风格）**：去掉旧的白描边、内阴影、渐变与高光，改为中性圆角轨道 + 纯色系统色填充（`--cell-primary` / 绿 / 橙 / 红，自定义色直接覆盖）；轨道补 `box-sizing: border-box` 与 `min-width: 0`，修复描边导致的外扩。
+- **滚动条**：站点全局改为 Apple 风格细滚动条（4px 可见圆角滑块、透明轨道、无箭头、深浅主题自动换色），统一覆盖页面滚动条、代码块横向滚动、API 表格、侧边栏与文本域，替换原先各处 8px 粗灰条。
+- **展示站去掉手写组件样式，改用 Cell UI 组件**：
+  - 20 处演示里的手写 `.demo-box` 玻璃盒全部改为 `c-card`（`glass="none"`，新增 `H.box` 构建器）。
+  - Card 工具条 `.tool-btn` → `c-button` 圆形图标按钮；示例统计图标 `.stat-icon` → `c-avatar`。
+  - Badge 演示容器 `.badge-box` → `c-button` 圆形按钮；WXML 示例同步。
+  - Dialog 自定义内容 `.dialog-rich` → `c-cell-group` + `c-cell`；Alert 操作 `.alert-action` → `c-button`（ghost small plain）。
+  - NavBar 右侧插槽 `.nav-right-icon` → `c-button`（ghost small circle）。
+  - LiquidGlass 降级演示 `.glass-fallback` → 组件自身的 `c-liquid-glass__fallback` 结构（新增 `H.liquidGlass`）。
+  - Segmented 演示不再手写组件 DOM，改由 `H.segmentedEl` 生成。
+  - 引擎指南面包屑 `.crumb` → `c-breadcrumb`；玻璃手机内标签 → `H.tag`；品牌图标 → `H.ic`。
+  - 旧紫/蓝强调色（`#7C5CFF`、`#1F7AEC` 等）统一换成 Apple 系统色（`#AF52DE`、`#0071E3`、`#34C759`、`#FF9500`、`#FF3B30`）。
+- 文档同步：`docs/components/feedback.md` 示例改用 `c-cell-group` / `c-button` 并移除业务文案；`docs/components/data.md` 进度条示例颜色更新。
+- 回归测试 92 → 104 项，全部通过。
+
 ## [0.8.0] - 2026-12-30
 
 ### 视觉体验重构：Apple / macOS 中性视觉语言（参考 GoodCrew 的克制留白与黑白灰层次）

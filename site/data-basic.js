@@ -19,7 +19,7 @@
         controls: [
           { key: 'name', label: '图标', options: [['home', 'home'], ['search', 'search'], ['bell', 'bell'], ['star', 'star'], ['heart', 'heart'], ['settings', 'settings'], ['shield', 'shield'], ['sparkle', 'sparkle']], default: 'sparkle' },
           { key: 'size', label: '尺寸', options: [['16', '16'], ['20', '20'], ['28', '28'], ['36', '36']], default: '28' },
-          { key: 'color', label: '颜色', options: [['', '继承'], ['#1F7AEC', '品牌蓝'], ['#34C759', '绿'], ['#FF9F0A', '橙'], ['#FF4D4F', '红']], default: '#1F7AEC' },
+          { key: 'color', label: '颜色', options: [['', '继承'], ['#0071E3', '品牌蓝'], ['#34C759', '绿'], ['#FF9F0A', '橙'], ['#FF3B30', '红']], default: '#0071E3' },
           { key: 'spin', label: '旋转', options: [['', '否'], ['1', '是']], default: '' },
         ],
         render: function (s) {
@@ -33,20 +33,19 @@
         title: '全部内置图标',
         desc: '48 个单线图标，覆盖常见业务场景；也可以传 src 使用图片图标。',
         render: function () {
-          return '<div class="demo-box" style="width:100%">' +
-            '<div class="icon-grid">' + ICONS.map(function (n) {
+          return H.box('<div class="icon-grid">' + ICONS.map(function (n) {
               return '<div class="icon-cell">' + H.iconEl({ name: n, size: 22 }) + '</div>';
             }).join('') + '</div>' +
             '<div class="demo-row demo-mt-12">' +
-            H.iconEl({ name: 'heart', size: 20, color: '#FF6B5E' }) +
-            H.iconEl({ name: 'star', size: 26, color: '#D98600' }) +
-            H.iconEl({ name: 'sparkle', size: 30, color: '#1F7AEC' }) +
-            H.iconEl({ name: 'search', size: 22, color: '#1E9E72' }) +
+            H.iconEl({ name: 'heart', size: 20, color: '#FF3B30' }) +
+            H.iconEl({ name: 'star', size: 26, color: '#FF9500' }) +
+            H.iconEl({ name: 'sparkle', size: 30, color: '#0071E3' }) +
+            H.iconEl({ name: 'search', size: 22, color: '#34C759' }) +
             H.iconEl({ name: 'refresh', size: 24, spin: true }) +
-            '</div></div>';
+            '</div>', { attrs: 'style="width:100%"' });
         },
         wxml: function () {
-          return '<c-icon name="home" />\n<c-icon name="star" size="26" color="#D98600" />\n<c-icon name="refresh" size="24" spin />';
+          return '<c-icon name="home" />\n<c-icon name="star" size="26" color="#FF9500" />\n<c-icon name="refresh" size="24" spin />';
         },
       },
     ],
@@ -101,8 +100,7 @@
         title: '全部基础形态',
         desc: '四种类型、三种尺寸、带图标、圆形图标按钮、朴素、禁用、加载与占满整行。',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%">' +
-            '<div class="demo-row">' + H.btn('主要按钮', { type: 'primary' }) + H.btn('次要按钮') + H.btn('文字按钮', { type: 'ghost' }) + H.btn('危险按钮', { type: 'danger' }) + '</div>' +
+          return H.box('<div class="demo-row">' + H.btn('主要按钮', { type: 'primary' }) + H.btn('次要按钮') + H.btn('文字按钮', { type: 'ghost' }) + H.btn('危险按钮', { type: 'danger' }) + '</div>' +
             '<div class="demo-row">' + H.btn('大按钮', { type: 'primary', size: 'large' }) + H.btn('默认', { type: 'primary' }) + H.btn('小按钮', { type: 'primary', size: 'small' }) + '</div>' +
             '<div class="demo-row">' + H.btn('带图标', { type: 'primary', icon: 'check' }) + H.btn('朴素主要', { type: 'primary', plain: true }) + H.btn('朴素次要', { plain: true }) + H.btn('朴素危险', { type: 'danger', plain: true }) + '</div>' +
             '<div class="demo-row">' +
@@ -113,8 +111,7 @@
             H.btn('', { type: 'ghost', circle: true, icon: 'share', attrs: 'aria-label="分享"' }) +
             '</div>' +
             '<div class="demo-row">' + H.btn('禁用', { disabled: true }) + H.btn('加载中', { type: 'primary', loading: true }) + H.btn('小号圆形', { type: 'ghost', size: 'small', circle: true, icon: 'star' }) + '</div>' +
-            H.btn('占满整行', { type: 'primary', block: true, icon: 'plus' }) +
-            '</div>';
+            H.btn('占满整行', { type: 'primary', block: true, icon: 'plus' }), { layout: 'demo-col', attrs: 'style="width:100%"' });
         },
         wxml: function () {
           return '<c-button type="primary">主要按钮</c-button>\n' +
@@ -162,7 +159,7 @@
           { key: 'inset', label: '内缩', options: [['0', '0'], ['16', '16'], ['24', '24']], default: '0' },
         ],
         render: function (s) {
-          return '<div class="demo-box" style="width:100%">' + H.divider({ text: s.text, position: s.position, dashed: s.dashed === '1', inset: Number(s.inset) }) + '</div>';
+          return H.box(H.divider({ text: s.text, position: s.position, dashed: s.dashed === '1', inset: Number(s.inset) }), { attrs: 'style="width:100%"' });
         },
         wxml: function (s) {
           var a = [];

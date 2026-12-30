@@ -2613,52 +2613,51 @@
 }
 
 /* c-progress */
-/* c-progress · 进度条（玻璃轨道 + 渐变填充） */
+/* c-progress · 进度条（Apple 风格：中性轨道 + 纯色系统色填充） */
 
 
 .cell-progress {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .cell-progress__track {
   flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
   overflow: hidden;
-  background: var(--cell-slider-track, rgba(255, 255, 255, .52));
-  border: 1px solid var(--cell-slider-rail-line, rgba(255, 255, 255, .82));
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
-  backdrop-filter: blur(10px) saturate(135%) contrast(106%);
-  -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
+  background: var(--cell-slider-track, rgba(120, 120, 128, .16));
 }
 
 .cell-progress__inner {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(180deg, var(--cell-slider-fill-a, #339DFF) 0%, var(--cell-slider-fill-b, #0071E3) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4);
+  background: var(--cell-primary, #0071E3);
   transition: width .35s cubic-bezier(.22, .61, .36, 1);
 }
 
 .cell-progress__inner--success {
-  background: linear-gradient(180deg, #34C759 0%, #248A3D 100%);
+  background: var(--cell-green, #34C759);
 }
 
 .cell-progress__inner--warning {
-  background: linear-gradient(180deg, #FFB340 0%, #FF9500 100%);
+  background: var(--cell-tone-amber, #FF9500);
 }
 
 .cell-progress__inner--exception {
-  background: linear-gradient(180deg, #FF6259 0%, #FF3B30 100%);
+  background: var(--cell-danger, #FF3B30);
 }
 
 .cell-progress__text {
   flex: none;
   min-width: 36px;
   text-align: right;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: var(--cell-ink-1, #667689);
+  color: var(--cell-ink-1, #6E6E73);
   font-variant-numeric: tabular-nums;
 }
 

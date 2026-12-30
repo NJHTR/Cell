@@ -39,13 +39,10 @@
         render: function () {
           return H.btn('自定义内容', { attrs: 'data-open="dlg-rich"' }) +
             H.dialogEl({ id: 'dlg-rich', title: '确认发布内容？', confirmText: '确认发布' },
-              '<div class="dialog-rich">' +
-              '<div class="dialog-rich__row">' + H.ic('edit') + '<span>标题：周末徒步计划</span></div>' +
-              '<div class="dialog-rich__row">' + H.ic('image') + '<span>已附带 2 张图片</span></div>' +
-              '</div>');
+              H.cellGroup('', H.cell({ icon: 'edit', title: '标题：周末徒步计划' }) + H.cell({ icon: 'image', title: '已附带 2 张图片', border: false })));
         },
         wxml: function () {
-          return '<c-dialog\n  show="{{show}}"\n  title="确认发布内容？"\n  confirm-text="确认发布"\n  bind:confirm="onConfirm"\n  bind:cancel="onClose"\n  bind:close="onClose"\n>\n  <view class="dialog-rich">\n    <view class="dialog-rich__row">\n      <c-icon name="edit" size="18" color="#1F7AEC" />\n      <text>标题：周末徒步计划</text>\n    </view>\n    <view class="dialog-rich__row">\n      <c-icon name="image" size="18" color="#667689" />\n      <text>已附带 2 张图片</text>\n    </view>\n  </view>\n</c-dialog>';
+          return '<c-dialog\n  show="{{show}}"\n  title="确认发布内容？"\n  confirm-text="确认发布"\n  bind:confirm="onConfirm"\n  bind:cancel="onClose"\n  bind:close="onClose"\n>\n  <c-cell-group>\n    <c-cell icon="edit" title="标题：周末徒步计划" />\n    <c-cell icon="image" title="已附带 2 张图片" :border="{{false}}" />\n  </c-cell-group>\n</c-dialog>';
         },
       },
     ],
@@ -199,20 +196,20 @@
             { name: '拍照', subname: '使用相机拍摄照片' },
             { name: '从相册选择' },
           ];
-          if (s.danger === '1') actions.push({ name: '删除记录', color: '#FF4D4F' });
+          if (s.danger === '1') actions.push({ name: '删除记录', color: '#FF3B30' });
           if (s.disabled === '1') actions.push({ name: '不可用选项', disabled: true });
           return H.btn('选择操作方式', { attrs: 'data-open="sheet-demo"' }) +
             H.sheetEl({ id: 'sheet-demo', description: s.description, actions: actions });
         },
         wxml: function (s) {
           var rows = "  { name: '拍照', subname: '使用相机拍摄照片' },\n  { name: '从相册选择' },";
-          if (s.danger === '1') rows += "\n  { name: '删除记录', color: '#FF4D3F' },";
+          if (s.danger === '1') rows += "\n  { name: '删除记录', color: '#FF3B30' },";
           if (s.disabled === '1') rows += "\n  { name: '不可用选项', disabled: true },";
           return '<c-action-sheet\n  show="{{show}}"\n' + (s.description ? '  description="' + s.description + '"\n' : '') +
             '  actions="{{actions}}"\n  bind:select="onSelect"\n  bind:cancel="onClose"\n  bind:close="onClose"\n/>';
         },
         js: function () {
-          return "Page({\n  data: {\n    show: false,\n    actions: [\n      { name: '拍照', subname: '使用相机拍摄照片' },\n      { name: '从相册选择' },\n      { name: '删除记录', color: '#FF4D3F' },\n      { name: '不可用选项', disabled: true },\n    ],\n  },\n  onSelect(e) {\n    // e.detail = { action, index }\n    this.setData({ show: false });\n  },\n  onClose() {\n    this.setData({ show: false });\n  },\n});";
+          return "Page({\n  data: {\n    show: false,\n    actions: [\n      { name: '拍照', subname: '使用相机拍摄照片' },\n      { name: '从相册选择' },\n      { name: '删除记录', color: '#FF3B30' },\n      { name: '不可用选项', disabled: true },\n    ],\n  },\n  onSelect(e) {\n    // e.detail = { action, index }\n    this.setData({ show: false });\n  },\n  onClose() {\n    this.setData({ show: false });\n  },\n});";
         },
       },
     ],
@@ -292,7 +289,7 @@
             H.alertEl({ type: 'danger', title: '错误', description: '请求失败，请稍后重试。' }) +
             H.alertEl({ type: 'success', icon: 'star', title: '自定义图标', description: '传入 icon="star" 覆盖默认图标。' }) +
             H.alertEl({ type: 'primary', showIcon: false, title: '无图标', description: 'show-icon={{false}}' }) +
-            H.alertEl({ type: 'primary', closable: true, title: '可关闭提示', description: '默认插槽放操作按钮', inner: '<div class="alert-action">查看详情</div>' }) +
+            H.alertEl({ type: 'primary', closable: true, title: '可关闭提示', description: '默认插槽放操作按钮', inner: H.btn('查看详情', { type: 'ghost', size: 'small', plain: true }) }) +
             '</div>';
         },
         wxml: function () {
@@ -301,7 +298,7 @@
             '<c-alert type="warning" title="注意" description="当前网络不稳定。" />\n' +
             '<c-alert type="danger" title="错误" description="请求失败，请稍后重试。" />\n' +
             '<c-alert type="success" icon="star" title="自定义图标" description="覆盖默认图标" />\n' +
-            '<c-alert type="primary" title="可关闭提示">\n  <view class="alert-action" bindtap="onDetail">查看详情</view>\n</c-alert>';
+            '<c-alert type="primary" closable title="可关闭提示">\n  <c-button type="ghost" size="small" plain bind:click="onDetail">查看详情</c-button>\n</c-alert>';
         },
       },
     ],
@@ -376,7 +373,7 @@
           { key: 'size', label: '尺寸', options: [['18', '18'], ['20', '20'], ['28', '28'], ['36', '36']], default: '20' },
           { key: 'vertical', label: '排列', options: [['', '横向'], ['1', '纵向']], default: '' },
           { key: 'text', label: '文字', options: [['', '无'], ['1', '有']], default: '1' },
-          { key: 'color', label: '颜色', options: [['', '品牌色'], ['#1E9E72', '绿'], ['#7C5CFF', '紫']], default: '' },
+          { key: 'color', label: '颜色', options: [['', '品牌色'], ['#34C759', '绿'], ['#AF52DE', '紫']], default: '' },
         ],
         render: function (s) {
           return H.loadingEl({ size: Number(s.size), vertical: s.vertical === '1', text: s.text === '1' ? '加载中…' : '', color: s.color || undefined });
@@ -393,13 +390,11 @@
       {
         title: '全部形态',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%;max-width:330px">' +
-            '<div class="demo-row">' + H.loadingEl({ size: 20 }) + H.loadingEl({ size: 28, text: '加载中…' }) + H.loadingEl({ size: 18, color: '#1E9E72' }) + '</div>' +
-            H.loadingEl({ size: 30, vertical: true, text: '正在同步数据…' }) +
-            '</div>';
+          return H.box('<div class="demo-row">' + H.loadingEl({ size: 20 }) + H.loadingEl({ size: 28, text: '加载中…' }) + H.loadingEl({ size: 18, color: '#34C759' }) + '</div>' +
+            H.loadingEl({ size: 30, vertical: true, text: '正在同步数据…' }), { layout: 'demo-col', attrs: 'style="width:100%; max-width:330px"' });
         },
         wxml: function () {
-          return '<c-loading />\n<c-loading size="{{28}}" text="加载中…" />\n<c-loading size="{{18}}" color="#1E9E72" />\n<c-loading vertical size="{{30}}" text="正在同步数据…" />';
+          return '<c-loading />\n<c-loading size="{{28}}" text="加载中…" />\n<c-loading size="{{18}}" color="#34C759" />\n<c-loading vertical size="{{30}}" text="正在同步数据…" />';
         },
       },
     ],

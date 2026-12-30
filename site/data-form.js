@@ -327,12 +327,10 @@
         title: '边界与步长',
         desc: '到达最小值时 − 禁用、到达最大值时 + 禁用；step 支持小数。',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%">' +
-            '<div class="demo-row demo-between"><span class="demo-muted">最小值（− 禁用）</span>' + H.stepperEl({ value: 1, min: 1, max: 10 }) + '</div>' +
+          return H.box('<div class="demo-row demo-between"><span class="demo-muted">最小值（− 禁用）</span>' + H.stepperEl({ value: 1, min: 1, max: 10 }) + '</div>' +
             '<div class="demo-row demo-between"><span class="demo-muted">最大值（+ 禁用）</span>' + H.stepperEl({ value: 10, min: 1, max: 10 }) + '</div>' +
             '<div class="demo-row demo-between"><span class="demo-muted">步长 5</span>' + H.stepperEl({ value: 20, min: 0, max: 50, step: 5 }) + '</div>' +
-            '<div class="demo-row demo-between"><span class="demo-muted">禁用</span>' + H.stepperEl({ value: 2, disabled: true }) + '</div>' +
-            '</div>';
+            '<div class="demo-row demo-between"><span class="demo-muted">禁用</span>' + H.stepperEl({ value: 2, disabled: true }) + '</div>', { layout: 'demo-col', attrs: 'style="width:100%"' });
         },
         wxml: function () {
           return '<c-stepper value="{{1}}" min="{{1}}" max="{{10}}" bind:change="onChange" />\n' +
@@ -444,17 +442,13 @@
             '5': [{ label: '首页', value: 'home' }, { label: '发现', value: 'explore' }, { label: '动态', value: 'feed' }, { label: '消息', value: 'chat' }, { label: '我', value: 'me' }],
           };
           var items = sets[s.count];
-          var cls = 'cell-segmented' + (s.size === 'small' ? ' cell-segmented--small' : '') + (s.disabled === '1' ? ' is-disabled' : '');
-          var n = items.length;
-          var w = (100 / n).toFixed(4);
           return '<div class="demo-row" style="justify-content:center;width:100%">' +
-            '<div class="' + cls + '" data-segmented data-count="' + n + '" data-active="0">' +
-            '<div class="cell-segmented__track">' +
-            '<div class="cell-segmented__lens" style="left:0%;width:' + w + '%"></div>' +
-            items.map(function (it, i) {
-              return '<div class="cell-segmented__item' + (i === 0 ? ' is-active' : '') + '" data-seg-index="' + i + '"><span class="cell-segmented__label">' + H.esc(it.label) + '</span></div>';
-            }).join('') +
-            '</div></div></div>';
+            H.segmentedEl({
+              options: items.map(function (it) { return [it.value, it.label]; }),
+              activeIndex: 0,
+              size: s.size === 'small' ? 'small' : '',
+              disabled: s.disabled === '1',
+            }) + '</div>';
         },
         wxml: function (s) {
           var a = ['items="{{items}}"', 'value="{{value}}"'];
@@ -479,14 +473,8 @@
         center: true,
         render: function () {
           return '<div class="demo-col" style="align-items:center;gap:16px">' +
-            '<div class="cell-segmented cell-segmented--small" data-segmented data-count="3" data-active="1"><div class="cell-segmented__track"><div class="cell-segmented__lens" style="left:33.3333%;width:33.3333%"></div>' +
-            '<div class="cell-segmented__item" data-seg-index="0"><span class="cell-segmented__label">日</span></div>' +
-            '<div class="cell-segmented__item is-active" data-seg-index="1"><span class="cell-segmented__label">周</span></div>' +
-            '<div class="cell-segmented__item" data-seg-index="2"><span class="cell-segmented__label">月</span></div></div></div>' +
-            '<div class="cell-segmented is-disabled" data-segmented data-count="3" data-active="0"><div class="cell-segmented__track"><div class="cell-segmented__lens" style="left:0%;width:33.3333%"></div>' +
-            '<div class="cell-segmented__item is-active" data-seg-index="0"><span class="cell-segmented__label">全部</span></div>' +
-            '<div class="cell-segmented__item" data-seg-index="1"><span class="cell-segmented__label">进行中</span></div>' +
-            '<div class="cell-segmented__item" data-seg-index="2"><span class="cell-segmented__label">已完成</span></div></div></div>' +
+            H.segmentedEl({ options: [['day', '日'], ['week', '周'], ['month', '月']], activeIndex: 1, size: 'small' }) +
+            H.segmentedEl({ options: [['all', '全部'], ['doing', '进行中'], ['done', '已完成']], activeIndex: 0, disabled: true }) +
             '</div>';
         },
         wxml: function () {
@@ -538,13 +526,11 @@
       {
         title: '全部形态',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%;max-width:330px">' +
-            '<div class="demo-row demo-between"><span class="demo-muted">开启</span>' + H.switchEl({ on: true }) + '</div>' +
+          return H.box('<div class="demo-row demo-between"><span class="demo-muted">开启</span>' + H.switchEl({ on: true }) + '</div>' +
             '<div class="demo-row demo-between"><span class="demo-muted">关闭</span>' + H.switchEl({ on: false }) + '</div>' +
             '<div class="demo-row demo-between"><span class="demo-muted">小尺寸</span>' + H.switchEl({ on: true, size: 'small' }) + '</div>' +
             '<div class="demo-row demo-between"><span class="demo-muted">自定义颜色</span>' + H.switchEl({ on: true, color: '#0A84FF' }) + '</div>' +
-            '<div class="demo-row demo-between"><span class="demo-muted">禁用</span>' + H.switchEl({ on: true, disabled: true }) + '</div>' +
-            '</div>';
+            '<div class="demo-row demo-between"><span class="demo-muted">禁用</span>' + H.switchEl({ on: true, disabled: true }) + '</div>', { layout: 'demo-col', attrs: 'style="width:100%; max-width:330px"' });
         },
         wxml: function () {
           return '<c-switch checked="{{true}}" />\n<c-switch checked="{{false}}" />\n<c-switch size="small" checked="{{true}}" />\n<c-switch checked="{{true}}" active-color="#0A84FF" />\n<c-switch checked="{{true}}" disabled />';
@@ -574,7 +560,7 @@
           { key: 'range', label: '范围', options: [['0-100', '0 ~ 100'], ['0-10', '0 ~ 10'], ['10-30', '10 ~ 30']], default: '0-100' },
           { key: 'step', label: '步长', options: [['1', '1'], ['5', '5'], ['10', '10']], default: '5' },
           { key: 'showValue', label: '显示数值', options: [['', '否'], ['1', '是']], default: '1' },
-          { key: 'color', label: '强调色', options: [['', '默认蓝'], ['#34C759', '绿'], ['#7C5CFF', '紫']], default: '' },
+          { key: 'color', label: '强调色', options: [['', '默认蓝'], ['#34C759', '绿'], ['#AF52DE', '紫']], default: '' },
           { key: 'disabled', label: '禁用', options: [['', '否'], ['1', '是']], default: '' },
         ],
         render: function (s) {
@@ -650,16 +636,14 @@
         ],
         render: function (s) {
           var shape = s.shape === 'round' ? 'round' : 'square';
-          return '<div class="demo-box" style="width:100%">' +
-            H.checkboxGroup(
+          return H.box(H.checkboxGroup(
               H.checkboxEl('阅读', { checked: true, shape: shape }) +
               H.checkboxEl('音乐', { checked: true, shape: shape }) +
               H.checkboxEl('旅行', { shape: shape, disabled: s.disabled === '1' }) +
               H.checkboxEl('摄影', { shape: shape, disabled: s.disabled === '1' }) +
               H.checkboxEl('游戏（禁用）', { shape: shape, disabled: true })
             ) +
-            '<div class="demo-muted demo-mt-8">已选：阅读、音乐</div>' +
-            '</div>';
+            '<div class="demo-muted demo-mt-8">已选：阅读、音乐</div>', { attrs: 'style="width:100%"' });
         },
         wxml: function (s) {
           var shape = s.shape === 'round' ? ' shape="round"' : '';
@@ -679,10 +663,8 @@
         title: '独立使用与形态',
         desc: '独立使用时通过 checked 受控，抛出 change { checked }。',
         render: function () {
-          return '<div class="demo-box demo-col" style="width:100%">' +
-            '<div class="demo-row">' + H.checkboxEl('已选中', { checked: true }) + H.checkboxEl('未选中') + H.checkboxEl('禁用', { disabled: true }) + '</div>' +
-            '<div class="demo-row">' + H.checkboxEl('圆形已选', { checked: true, shape: 'round' }) + H.checkboxEl('圆形未选', { shape: 'round' }) + H.checkboxEl('圆形禁用', { shape: 'round', disabled: true }) + '</div>' +
-            '</div>';
+          return H.box('<div class="demo-row">' + H.checkboxEl('已选中', { checked: true }) + H.checkboxEl('未选中') + H.checkboxEl('禁用', { disabled: true }) + '</div>' +
+            '<div class="demo-row">' + H.checkboxEl('圆形已选', { checked: true, shape: 'round' }) + H.checkboxEl('圆形未选', { shape: 'round' }) + H.checkboxEl('圆形禁用', { shape: 'round', disabled: true }) + '</div>', { layout: 'demo-col', attrs: 'style="width:100%"' });
         },
         wxml: function () {
           return '<c-checkbox checked="{{true}}" label="已选中" />\n<c-checkbox checked="{{false}}" label="未选中" />\n<c-checkbox disabled label="禁用" />\n<c-checkbox checked="{{true}}" shape="round" label="圆形已选" />';
@@ -729,15 +711,13 @@
           { key: 'disabled', label: '组禁用', options: [['', '否'], ['1', '是']], default: '' },
         ],
         render: function (s) {
-          return '<div class="demo-box" style="width:100%">' +
-            H.radioGroup(
+          return H.box(H.radioGroup(
               H.radioEl('初级', { checked: s.value === 'junior', disabled: s.disabled === '1' }) +
               H.radioEl('中级', { checked: s.value === 'mid', disabled: s.disabled === '1' }) +
               H.radioEl('高级', { checked: s.value === 'senior', disabled: s.disabled === '1' }) +
               H.radioEl('专家（禁用）', { disabled: true })
             ) +
-            '<div class="demo-muted demo-mt-8">当前：' + s.value + '</div>' +
-            '</div>';
+            '<div class="demo-muted demo-mt-8">当前：' + s.value + '</div>', { attrs: 'style="width:100%"' });
         },
         wxml: function (s) {
           return '<c-radio-group value="{{level}}" bind:change="onChange">\n' +
@@ -794,15 +774,13 @@
           var pos = s.pos;
           var w = '76px';
           var err = s.error === '1';
-          return '<div class="demo-box" style="width:100%">' +
-            H.formEl({ labelPosition: pos },
+          return H.box(H.formEl({ labelPosition: pos },
               H.formItemEl({ label: '姓名', required: true, pos: pos, width: w }, H.inputEl({ value: '陈晓', placeholder: '请输入姓名', clearable: true })) +
               H.formItemEl({ label: '手机号', required: true, pos: pos, width: w, error: err ? '手机号格式不正确' : '' }, H.inputEl({ value: '1380013', placeholder: '请输入手机号', clearable: true })) +
               H.formItemEl({ label: '邮箱', pos: pos, width: w }, H.inputEl({ placeholder: '选填', clearable: true })) +
               H.formItemEl({ label: '密码', required: true, pos: pos, width: w }, H.inputEl({ type: 'password', placeholder: '至少 6 位' }))
             ) +
-            '<div class="demo-row demo-mt-12">' + H.btn('提交校验', { type: 'primary' }) + H.btn('清除校验') + '</div>' +
-            '</div>';
+            '<div class="demo-row demo-mt-12">' + H.btn('提交校验', { type: 'primary' }) + H.btn('清除校验') + '</div>', { attrs: 'style="width:100%"' });
         },
         wxml: function (s) {
           return '<c-form id="form" model="{{model}}" rules="{{rules}}" label-width="76px" label-position="' + s.pos + '">\n' +

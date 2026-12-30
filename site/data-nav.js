@@ -16,8 +16,7 @@
           { key: 'right', label: '右侧插槽', options: [['', '无'], ['bell', '铃铛'], ['more', '更多']], default: 'bell' },
         ],
         render: function (s) {
-          return '<div class="demo-box" style="width:100%;max-width:340px;padding:6px 8px;overflow:hidden">' +
-            H.navBarEl({ title: '页面标题', left: s.left, border: s.border === '1', rightIcon: s.right }) + '</div>';
+          return H.box(H.navBarEl({ title: '页面标题', left: s.left, border: s.border === '1', rightIcon: s.right }), { padding: '6px 8px', attrs: 'style="width:100%; max-width:340px; overflow:hidden"' });
         },
         wxml: function (s) {
           var a = ['title="页面标题"'];
@@ -25,7 +24,7 @@
           if (s.border !== '1') a.push('border="{{false}}"');
           a.push('fixed="{{false}}"', 'placeholder="{{false}}"');
           if (s.right) {
-            return '<c-nav-bar ' + a.join(' ') + ' bind:lefttap="onLeftTap">\n  <view slot="right" class="nav-right-icon">\n    <c-icon name="' + s.right + '" size="20" />\n  </view>\n</c-nav-bar>';
+            return '<c-nav-bar ' + a.join(' ') + ' bind:lefttap="onLeftTap">\n  <c-button slot="right" type="ghost" size="small" circle icon="' + s.right + '" />\n</c-nav-bar>';
           }
           return '<c-nav-bar ' + a.join(' ') + ' bind:lefttap="onLeftTap" />';
         },
@@ -84,8 +83,7 @@
               return { label: t, badge: s.badges === '1' && i === 1 ? 3 : undefined };
             });
           }
-          return '<div class="demo-box" style="width:100%;max-width:340px">' +
-            H.tabsEl({ type: s.type, scrollable: s.scrollable === '1', tabs: tabs }) + '</div>';
+          return H.box(H.tabsEl({ type: s.type, scrollable: s.scrollable === '1', tabs: tabs }), { attrs: 'style="width:100%; max-width:340px"' });
         },
         wxml: function (s) {
           var a = [];
@@ -139,8 +137,7 @@
             { group: true, label: '液态玻璃', extra: '1' },
             { label: '引擎指南', value: 'guide', icon: 'book', extra: 'Guide' },
           ];
-          return '<div class="demo-box" style="width:100%;max-width:280px">' +
-            H.menuEl({ items: items, value: s.active, size: s.size }) + '</div>';
+          return H.box(H.menuEl({ items: items, value: s.active, size: s.size }), { attrs: 'style="width:100%; max-width:280px"' });
         },
         wxml: function (s) {
           var sizeAttr = s.size === 'small' ? ' size="small"' : '';
@@ -163,8 +160,7 @@
             { label: '主题设置', value: 'theme', icon: 'settings', extra: '深色' },
             { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },
           ];
-          return '<div class="demo-box" style="width:100%;max-width:300px">' +
-            H.menuEl({ items: items, value: 'msg', emptyText: '暂无菜单项' }) + '</div>';
+          return H.box(H.menuEl({ items: items, value: 'msg', emptyText: '暂无菜单项' }), { attrs: 'style="width:100%; max-width:300px"' });
         },
         wxml: function (s) {
           if (s.empty === '1') return '<c-menu items="{{[]}}" empty-text="暂无菜单项" />';
@@ -200,7 +196,7 @@
           { key: 'size', label: '尺寸', options: [['default', '默认'], ['small', '小']], default: 'default' },
         ],
         render: function (s) {
-          return '<div class="demo-box">' + H.breadcrumbEl({
+          return H.box(H.breadcrumbEl({
             items: [
               { label: '首页', icon: s.icon === '1' ? 'home' : '' },
               { label: '导航' },
@@ -208,7 +204,7 @@
             ],
             separator: s.separator,
             size: s.size,
-          }) + '</div>';
+          }));
         },
         wxml: function (s) {
           var a = ['items="{{items}}"'];
@@ -223,10 +219,8 @@
       {
         title: '图标 / 禁用项',
         render: function () {
-          return '<div class="demo-box demo-col" style="align-items:flex-start">' +
-            H.breadcrumbEl({ items: [{ label: '工作台', icon: 'grid' }, { label: '归档', disabled: true }, { label: '详情' }] }) +
-            H.breadcrumbEl({ items: [{ label: '首页', icon: 'home' }, { label: '组件' }, { label: '面包屑' }], separator: '›', size: 'small' }) +
-            '</div>';
+          return H.box(H.breadcrumbEl({ items: [{ label: '工作台', icon: 'grid' }, { label: '归档', disabled: true }, { label: '详情' }] }) +
+            H.breadcrumbEl({ items: [{ label: '首页', icon: 'home' }, { label: '组件' }, { label: '面包屑' }], separator: '›', size: 'small' }), { layout: 'demo-col', layoutStyle: 'align-items:flex-start' });
         },
         wxml: function () {
           return '<c-breadcrumb items="{{[{ label: \'工作台\', icon: \'grid\' }, { label: \'归档\', disabled: true }, { label: \'详情\' }]}}" />\n<c-breadcrumb items="{{items}}" separator="›" size="small" />';

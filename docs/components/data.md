@@ -194,7 +194,7 @@ Apple Liquid Glass 风格卡片，默认 `regular` 磨砂玻璃材质（半透�
 <c-progress percentage="{{64}}" status="success" />
 <c-progress percentage="{{82}}" status="warning" />
 <c-progress percentage="{{100}}" status="exception" />
-<c-progress percentage="{{45}}" color="#7C5CFF" stroke-width="{{10}}" />
+<c-progress percentage="{{45}}" color="#AF52DE" stroke-width="{{10}}" />
 <c-progress percentage="{{70}}" show-text="{{false}}" />
 ```
 

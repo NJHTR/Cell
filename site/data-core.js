@@ -1,7 +1,7 @@
 /* Cell UI 展示站 · 数据核心：注册表 + HTML 构建器（与 WXML 结构一一对应） */
 (function () {
   window.CELL = {
-    version: '0.8.0',
+    version: '0.8.1',
     categories: [
       { id: 'basic', name: '基础', en: 'Basic', desc: '图标、按钮、分割线、单元格', count: 5, components: ['icon', 'button', 'divider', 'cell'] },
       { id: 'form', name: '表单输入', en: 'Form', desc: '输入、选择、滑动、开关、校验', count: 15, components: ['input', 'textarea', 'code-input', 'search-bar', 'stepper', 'select', 'segmented', 'switch', 'slider', 'checkbox', 'radio', 'form'] },
@@ -358,7 +358,7 @@
       (left !== 'none' ? '<div class="cell-nav-bar__btn" role="button">' + ic(left === 'menu' ? 'menu' : 'back', 'cell-nav-bar__icon') + '</div>' : '') +
       '</div>' +
       '<div class="cell-nav-bar__title"><span class="cell-nav-bar__title-text">' + esc(o.title || '') + '</span></div>' +
-      '<div class="cell-nav-bar__right">' + (o.rightIcon ? '<div class="nav-right-icon">' + ic(o.rightIcon) + '</div>' : '') + '</div>' +
+      '<div class="cell-nav-bar__right">' + (o.rightIcon ? btn('', { icon: o.rightIcon, circle: true, size: 'small' }) : '') + '</div>' +
       '</div>' + (border ? '<div class="cell-nav-bar__border"></div>' : '') + '</div>';
   }
 
@@ -597,6 +597,25 @@
       '<pre class="cell-code-block__pre"><code class="cell-code-block__code">' + esc(o.code || '') + '</code></pre></div>';
   }
 
+  /* 演示布局容器：使用真正的 c-card（glass=none）替代手写玻璃盒 */
+  function box(inner, o) {
+    o = o || {};
+    var content = o.layout
+      ? '<div class="' + o.layout + '"' + (o.layoutStyle ? ' style="' + o.layoutStyle + '"' : '') + '>' + inner + '</div>'
+      : inner;
+    return cardEl({ glass: 'none', padding: o.padding || '16px', attrs: o.attrs || '', cls: o.cls || '' }, content);
+  }
+
+  /* c-liquid-glass 的 CSS 降级形态（与 WXML 结构一致） */
+  function liquidGlass(o) {
+    o = o || {};
+    var radius = Number(o.radius) || 24;
+    return '<div class="cell-liquid-glass" style="width:100%;height:' + (o.height || '190px') + '">' +
+      '<div class="cell-liquid-glass__fallback" style="border-radius:' + radius + 'px">' +
+      '<div class="cell-liquid-glass__content"><div class="glass-card__inner">' + (o.inner || '') + '</div></div>' +
+      '</div></div>';
+  }
+
   function setSegmented(seg, index) {
     if (!seg) return;
     var items = seg.querySelectorAll('.cell-segmented__item');
@@ -653,6 +672,8 @@
     menuEl: menuEl,
     breadcrumbEl: breadcrumbEl,
     codeBlockEl: codeBlockEl,
+    box: box,
+    liquidGlass: liquidGlass,
     setSegmented: setSegmented,
   };
 })();
