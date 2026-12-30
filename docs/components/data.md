@@ -272,3 +272,57 @@ Page({
 | `rowclick` | `{ row, index }` | 点击行（需 `clickable`） |
 
 无插槽。单元格内容以文本展示；需要标签 / 按钮等富内容时，可在页面上自行用 `c-tag` + `c-cell` 组合实现。
+
+---
+
+## c-code-block 代码块
+
+展示一段代码：标题栏（文件图标 + 文件名 + 语言标签 + 复制按钮）与可横向滚动的等宽代码区。点击复制会写入剪贴板并触发 `copy` 事件，按钮短暂显示「已复制」。
+
+### 基础用法
+
+```xml
+<c-code-block title="index.wxml" lang="WXML" code="{{wxml}}" bind:copy="onCopy" />
+<c-code-block title="index.js" lang="JavaScript" code="{{js}}" />
+<!-- 不要复制按钮 / 不显示标题栏 -->
+<c-code-block code="{{snippet}}" copyable="{{false}}" />
+```
+
+```js
+Page({
+  data: {
+    wxml: '<c-slider value="{{value}}" min="0" max="100" bind:change="onChange" />',
+    js: 'Page({ ... })',
+  },
+  onCopy(e) {
+    // 已写入剪贴板，e.detail = { code }
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `code` | `String` | `''` | 代码文本（保留原始换行与缩进） |
+| `title` | `String` | `''` | 标题（如文件名）；留空不显示文件图标 |
+| `lang` | `String` | `''` | 语言标签（如 WXML / JavaScript / JSON） |
+| `copyable` | `Boolean` | `true` | 是否显示复制按钮 |
+| `copyText` | `String` | `'复制'` | 复制按钮文案 |
+| `copiedText` | `String` | `'已复制'` | 复制成功后的短暂文案 |
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `copy` | `{ code }` | 点击复制（已写入剪贴板） |
+
+无插槽。
+
+### 样式要点
+
+- 根容器圆角 14px、`--cell-flat-card` 底 + 发丝细边；标题栏浅底（`--cell-bg-page`）+ 底部分隔线。
+- 文件名与代码均为等宽字体（12px / 1.65 行高）；复制按钮 24px 高，成功态变为 `--cell-green`。
+- 代码区横向滚动，`user-select` 允许选中复制；不自动换行，完整保留缩进。
+
+*（展示站的源码面板、指南文章中的代码块都是这个组件。）*

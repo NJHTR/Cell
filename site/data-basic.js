@@ -10,7 +10,7 @@
 
   define({
     id: 'icon', name: 'Icon', cn: '图标', cat: 'basic', doc: 'docs/components/basic.md',
-    summary: '45 个内置单线图标，以 CSS mask 渲染（自动跟随 currentColor），也支持传入图片地址。',
+    summary: '48 个内置单线图标，以 CSS mask 渲染（自动跟随 currentColor），也支持传入图片地址。',
     demos: [
       {
         title: '图标属性',
@@ -31,7 +31,7 @@
       },
       {
         title: '全部内置图标',
-        desc: '45 个单线图标，覆盖常见业务场景；也可以传 src 使用图片图标。',
+        desc: '48 个单线图标，覆盖常见业务场景；也可以传 src 使用图片图标。',
         render: function () {
           return '<div class="demo-box" style="width:100%">' +
             '<div class="icon-grid">' + ICONS.map(function (n) {

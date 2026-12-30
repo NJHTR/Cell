@@ -21,6 +21,23 @@ Page({
       { key: 'user', label: '我', icon: 'user' },
     ],
     tabValue: 'home',
+    menuItems: [
+      { group: true, label: '基础', extra: '5' },
+      { label: '图标', value: 'icon', icon: 'star', extra: 'Icon' },
+      { label: '按钮', value: 'button', icon: 'grid', extra: 'Button' },
+      { group: true, label: '表单输入', extra: '15' },
+      { label: '滑块', value: 'slider', icon: 'settings', extra: 'Slider' },
+      { label: '消息中心', value: 'msg', icon: 'bell', desc: '3 条未读通知', badge: 3, tag: '新' },
+      { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },
+    ],
+    menuActive: 'button',
+    menuActive2: 'msg',
+    menuSmall: false,
+    crumbItems: [
+      { label: '首页', icon: 'home', value: 'home' },
+      { label: '导航', value: 'nav' },
+      { label: '面包屑', value: 'breadcrumb' },
+    ],
   },
 
   onShow() {
@@ -51,6 +68,22 @@ Page({
 
   onInlineBack() {
     wx.showToast({ title: '点击了返回按钮', icon: 'none' });
+  },
+
+  onMenuChange(e) {
+    this.setData({ menuActive: e.detail.value });
+  },
+
+  onMenuChange2(e) {
+    this.setData({ menuActive2: e.detail.value });
+  },
+
+  onSmallMenuChange(e) {
+    this.setData({ menuSmall: e.detail.value, menuActive: e.detail.value });
+  },
+
+  onCrumbSelect(e) {
+    wx.showToast({ title: '点击了：' + e.detail.item.label, icon: 'none' });
   },
 
   onGlassTap() {

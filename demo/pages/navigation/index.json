@@ -4,6 +4,8 @@
     "c-tabs": "../../cell/c-tabs/index",
     "c-tab-bar": "../../cell/c-tab-bar/index",
     "c-icon": "../../cell/c-icon/index",
-    "c-button": "../../cell/c-button/index"
+    "c-button": "../../cell/c-button/index",
+    "c-menu": "../../cell/c-menu/index",
+    "c-breadcrumb": "../../cell/c-breadcrumb/index"
   }
 }

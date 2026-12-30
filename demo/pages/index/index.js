@@ -7,7 +7,7 @@ Page({
       {
         title: '基础',
         items: [
-          { name: 'Icon 图标', icon: 'star', desc: '45 个内置单线图标 · 支持图片 src', url: '/pages/basic/index' },
+          { name: 'Icon 图标', icon: 'star', desc: '48 个内置单线图标 · 支持图片 src', url: '/pages/basic/index' },
           { name: 'Button 按钮', icon: 'check-circle', desc: '4 种类型 · 3 种尺寸 · 朴素 / 圆形 / 加载 / 禁用', url: '/pages/basic/index' },
           { name: 'Divider 分割线 · Cell 单元格', icon: 'grid', desc: '内容位置 / 虚线 / 单元格组', url: '/pages/basic/index' },
         ],
@@ -31,6 +31,7 @@ Page({
           { name: 'Table 表格', icon: 'grid', desc: '列定义 · 斑马纹 · 可点击行 · 空状态', url: '/pages/data/index' },
           { name: 'Tag 标签 · Badge 徽标', icon: 'star', desc: '5 种语义 × 3 种效果', url: '/pages/data/index' },
           { name: 'Avatar 头像 · Progress 进度条', icon: 'image', desc: '头像 / 四种状态进度', url: '/pages/data/index' },
+          { name: 'CodeBlock 代码块', icon: 'copy', desc: '文件名 / 语言 / 复制 / 横向滚动', url: '/pages/data/index' },
         ],
       },
       {
@@ -47,6 +48,7 @@ Page({
         items: [
           { name: 'NavBar 顶部导航', icon: 'back', desc: '自动状态栏 / 返回 / 插槽', url: '/pages/navigation/index' },
           { name: 'Tabs 标签页', icon: 'grid', desc: 'line / pill · 滑动指示器', url: '/pages/navigation/index' },
+          { name: 'Menu 垂直菜单 · Breadcrumb 面包屑', icon: 'menu', desc: '分组导航 / 层级路径', url: '/pages/navigation/index' },
           { name: 'TabBar 底部标签栏', icon: 'home', desc: 'WebGL 液态玻璃 Dock + CSS 降级', url: '/pages/glass/index' },
         ],
       },

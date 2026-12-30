@@ -4,6 +4,33 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
+**吃自己的狗粮：展示站 https://njhtr.github.io/Cell/ 整站改由 Cell UI 组件搭建**。搭建过程中发现组件库缺少的 3 个组件已补齐（37 → 40 个）。
+
+### 新增组件（3 个）
+
+- **`c-menu` 垂直菜单**（导航）：分组标题（`group`）+ 菜单项（图标 / 标题 / 说明 / 角标 / 标签 / 附加文本 / 禁用），受控 `value` 高亮，`change` / 空状态 / `small` 尺寸。
+- **`c-breadcrumb` 面包屑**（导航）：图标、分隔符、禁用项、`small`，最后一项为当前页，`select` 事件。
+- **`c-code-block` 代码块**（数据展示）：文件图标 + 文件名 + 语言标签 + 复制按钮（写入剪贴板、短暂「已复制」、`copy` 事件）+ 横向滚动等宽代码区。
+- 新增 3 个内置图标：`sun`、`moon`、`copy`（图标 45 → 48）；分类计数：数据展示 6 → 7、导航 3 → 5，总计 40。
+
+### 展示站（site/）改用自家组件搭建
+
+- **顶栏**：`c-button`（移动端菜单 / 主题切换 `moon`↔`sun` / GitHub 链接）+ `c-tag`（版本号）+ `c-tabs`（pill 导航）+ `c-search-bar`（readonly 搜索触发 + kbd 提示）。
+- **侧边栏**：`c-menu`（6 个分组 + 组件项，选中态品牌高亮）。
+- **首页**：`c-card`（数据卡 / 特性卡 / 分类卡 / 开始步骤卡 / 手机演示舞台）、`c-tag`、`c-button`（链接形态）、`c-code-block`（开始步骤代码）、`c-alert`（提示）。
+- **组件页**：`c-breadcrumb`（路径）、`c-tag` + `c-button`（元信息）、`c-card`（演示卡片）、`c-segmented`（全部形态选项 + 预览 / 源码切换 + 演示设置条）、`c-code-block`（源码面板，替换原深色代码块）、`c-table`（API 表格）、`c-menu`（本页目录小尺寸）、`c-button`（上一页 / 下一页）。
+- **命令面板**：`c-search-bar` + `c-menu`（结果项带类型标签 / 说明）+ `c-tag`（Esc）。
+- **指南文章**：渲染后自动升级静态 HTML——`note-box` → `c-alert`，`pre` → `c-code-block`，`table` → `c-table`。
+- 重写 `site/site.css`：删除原侧栏链接、胶囊按钮、假分段控件、自绘演示卡片 / 代码块 / 命令面板 / 目录等 ~900 行站点自造组件样式，仅保留页面骨架、排版、预览舞台与 WebGL 手机演示布局。
+- 展示站测试更新为组件选择器并扩充至 **90 项**（新增 40 组件计数、顶栏 / 侧栏 / 演示卡片 / 命令面板组件化断言、`c-menu` / `c-breadcrumb` / `c-code-block` 演示页交互）。
+
+### 示例小程序 / 文档
+
+- 示例小程序：首页计数 40 组件 / 48 图标；导航页新增 Menu、Breadcrumb 演示；数据展示页新增 CodeBlock 演示；注册新组件。
+- 文档：README（计数与新增组件行）、`docs/components/README.md`、`docs/components/navigation.md`（`c-menu` / `c-breadcrumb`）、`docs/components/data.md`（`c-code-block`）、`basic.md` / `getting-started.md`；`scripts/preview.mjs` 补充菜单 / 面包屑 / 代码块预览并重新生成截图。
+
 ## [0.6.3] - 2026-12-30
 
 把 v0.6.2 的液态玻璃语言（干净玻璃体 + 游走发丝高光边 + 径向光池 + 按压加深折射 + 速度拉伸）应用到**底部导航 Dock（`c-tab-bar`）**与**滑块（`c-slider`）**。

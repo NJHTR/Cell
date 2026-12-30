@@ -132,6 +132,112 @@ Page({
 
 ---
 
+## c-menu 垂直菜单
+
+垂直导航列表：分组标题（`group: true`）+ 菜单项（图标 / 主标题 / 说明 `desc` / 角标 `badge` / 类型标签 `tag` / 附加文本 `extra`）；受控 `value` 高亮当前项。适合作为侧边导航、设置菜单或页面目录（展示站的侧边栏与本页目录就是用它搭的）。
+
+### 基础用法
+
+```xml
+<c-menu items="{{menuItems}}" value="{{active}}" bind:change="onMenuChange" />
+<!-- small 尺寸 -->
+<c-menu size="small" items="{{outlineItems}}" value="{{section}}" bind:change="onJump" />
+```
+
+```js
+Page({
+  data: {
+    active: 'button',
+    menuItems: [
+      { group: true, label: '基础', extra: '5' },
+      { label: '图标', value: 'icon', icon: 'star', extra: 'Icon' },
+      { label: '按钮', value: 'button', icon: 'grid', extra: 'Button' },
+      { label: '消息中心', value: 'msg', icon: 'bell', desc: '3 条未读通知', badge: 3, tag: '新' },
+      { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },
+    ],
+  },
+  onMenuChange(e) {
+    // e.detail = { value, index, item }
+    this.setData({ active: e.detail.value });
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `items` | `(string \| MenuItem)[]` | `[]` | 菜单项；`{ group: true }\ 为分组标题 |
+| `value` | `string \| number` | `''` | 当前选中项的值（受控） |
+| `size` | `'default' \| 'small'` | `'default'` | 尺寸 |
+| `disabled` | `Boolean` | `false` | 整体禁用 |
+| `emptyText` | `String` | `'暂无选项'` | 空状态文案 |
+
+MenuItem：`{ label, value?, icon?, extra?, desc?, tag?, badge?, disabled?, group? }`；分组标题用 `{ group: true, label, extra?, icon? }`。
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `change` | `{ value, index, item }` | 点击菜单项（分组与禁用项不触发） |
+
+### 样式要点
+
+- 菜单项圆角 11px（small 为 9px）、最小高度 36px（small 30px）；选中项品牌色文字 + `--cell-brand-soft` 底 + `--cell-brand-soft-line` 细边。
+- 分组标题 11.5px 加粗弱化文字，右侧可放 `extra`（数量 / 英文名）。
+- 说明文字单行省略、角标为红色圆形徽标、`tag` 为品牌色小胶囊。
+
+---
+
+## c-breadcrumb 面包屑
+
+展示层级路径：最后一项为当前页（加粗、不可点），前面项可点击并触发 `select` 事件；支持图标、自定义分隔符、禁用项与 `small` 尺寸。
+
+### 基础用法
+
+```xml
+<c-breadcrumb items="{{crumbs}}" bind:select="onCrumb" />
+<c-breadcrumb items="{{crumbs}}" separator="›" size="small" />
+```
+
+```js
+Page({
+  data: {
+    crumbs: [
+      { label: '首页', icon: 'home', value: 'home' },
+      { label: '导航', value: 'nav' },
+      { label: '面包屑', value: 'breadcrumb' },
+    ],
+  },
+  onCrumb(e) {
+    // e.detail = { value, index, item }；最后一项不触发
+    wx.navigateBack();
+  },
+});
+```
+
+### 属性
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `items` | `(string \| BreadcrumbItem)[]` | `[]` | 面包屑项；最后一项为当前页 |
+| `separator` | `String` | `'/'` | 分隔符 |
+| `size` | `'default' \| 'small'` | `'default'` | 尺寸（12.5px / 11.5px） |
+
+BreadcrumbItem：`{ label, value?, icon?, disabled? }`。
+
+### 事件
+
+| 事件名 | 回调参数 | 说明 |
+|---|---|---|
+| `select` | `{ value, index, item }` | 点击非当前项且未禁用 |
+
+### 样式要点
+
+- 行内 flex 自动换行，项间 6px；前面项 `--cell-ink-2`，当前项 `--cell-ink-0` + 600 字重；分隔符透明度 0.6。
+
+---
+
 ## c-tab-bar 底部标签栏
 
 底部导航栏。**传入 `src`（与页面背景一致的图片地址）时使用 WebGL 真实液态玻璃渲染**：干净玻璃底座（饱和提亮 + 游走发丝高光边）+ 选中项液滴透镜（按下升起、折射加深 / 拖动跟手并速度拉伸成水滴拖尾 / 松手吸附回弹 / 径向光池）+ 图标文字被透镜折射放大；不传 `src` 时自动使用 CSS 磨砂降级版。

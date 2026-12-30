@@ -1,0 +1,69 @@
+/* c-breadcrumb · 面包屑导航 */
+
+@import "../base.wxss";
+
+:host {
+  display: block;
+}
+
+.cell-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--cell-ink-2, #93a1b2);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell-breadcrumb--small {
+  font-size: 11.5px;
+  gap: 4px;
+}
+
+.cell-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--cell-ink-2, #93a1b2);
+  transition: color .16s ease, background .16s ease;
+}
+
+.cell-breadcrumb__item--hover {
+  color: var(--cell-brand, #1F7AEC);
+  background: var(--cell-brand-soft, rgba(31, 122, 236, .12));
+}
+
+.cell-breadcrumb__item.is-current {
+  color: var(--cell-ink-0, #10151C);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.cell-breadcrumb__item.is-disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.cell-breadcrumb__icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.cell-breadcrumb__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell-breadcrumb__sep {
+  flex: none;
+  color: var(--cell-ink-2, #93a1b2);
+  opacity: .6;
+  user-select: none;
+}

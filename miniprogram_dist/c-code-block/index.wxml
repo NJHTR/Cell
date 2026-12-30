@@ -1,0 +1,24 @@
+<view class="cell-code-block {{copied ? 'is-copied' : ''}} custom-class">
+  <view wx:if="{{title || lang || copyable}}" class="cell-code-block__head">
+    <view class="cell-code-block__title">
+      <view wx:if="{{title}}" class="cell-ic cell-ic--doc cell-code-block__file-ic"></view>
+      <text wx:if="{{title}}" class="cell-code-block__file">{{title}}</text>
+      <text wx:if="{{lang}}" class="cell-code-block__lang">{{lang}}</text>
+    </view>
+    <view
+      wx:if="{{copyable}}"
+      class="cell-code-block__copy"
+      hover-class="cell-code-block__copy--hover"
+      hover-stay-time="80"
+      aria-role="button"
+      aria-label="{{copied ? copiedText : copyText}}"
+      bindtap="onCopy"
+    >
+      <view class="cell-ic cell-ic--{{copied ? 'check' : 'copy'}} cell-code-block__copy-ic"></view>
+      <text class="cell-code-block__copy-text">{{copied ? copiedText : copyText}}</text>
+    </view>
+  </view>
+  <scroll-view class="cell-code-block__pre" scroll-x="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+    <text class="cell-code-block__code" user-select="{{true}}">{{code}}</text>
+  </scroll-view>
+</view>

@@ -166,6 +166,16 @@
         <c-progress percentage="{{70}}" show-text="{{false}}" status="success" />
       </view>
     </view>
+
+    <!-- CodeBlock -->
+    <view class="section">
+      <view class="section__title">CodeBlock 代码块</view>
+      <view class="section__desc">标题栏（文件图标 + 文件名 + 语言标签 + 复制按钮）+ 可横向滚动的等宽代码区</view>
+      <view class="demo-box col">
+        <c-code-block title="index.wxml" lang="WXML" code="{{codeWxml}}" bind:copy="onCodeCopy" />
+        <c-code-block title="index.js" lang="JavaScript" code="{{codeJs}}" bind:copy="onCodeCopy" />
+      </view>
+    </view>
   </view>
 
   <c-toast id="toast" />

@@ -302,6 +302,9 @@ export const ICONS = {
   upload: { sw: 1.8, body: '<path d="M12 16V5M7 10l5-5 5 5M5 20h14"/>' },
   share: { sw: 1.7, body: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8"/>' },
   filter: { sw: 1.7, body: '<path d="M4 5h16l-6 7v6l-4 2v-8z"/>' },
+  sun: { sw: 1.7, body: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>' },
+  moon: { sw: 1.7, body: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>' },
+  copy: { sw: 1.7, body: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>' },
 };
 
 /** 把图标定义转成 data-uri（WXSS url() 内可用的编码形式） */

@@ -30,6 +30,8 @@ Page({
       { id: 3, order: '#1026', amount: '¥ 392.00', state: '已完成' },
     ],
     emptyData: [],
+    codeWxml: '<c-slider value="{{value}}" min="0" max="100" bind:change="onChange" />',
+    codeJs: "Page({\n  data: { value: 40 },\n  onChange(e) {\n    this.setData({ value: e.detail.value });\n  },\n});",
   },
 
   onShow() {
@@ -57,6 +59,10 @@ Page({
 
   onTagTap() {
     this.selectComponent('#toast').open('点击了标签');
+  },
+
+  onCodeCopy() {
+    this.selectComponent('#toast').open('代码已复制到剪贴板');
   },
 
   onAvatarTap() {

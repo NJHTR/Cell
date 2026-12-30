@@ -435,4 +435,64 @@
       slots: [],
     },
   });
+  define({
+    id: 'code-block', name: 'CodeBlock', cn: '代码块', cat: 'data', doc: 'docs/components/data.md',
+    summary: '代码块：标题栏（文件图标 + 文件名 + 语言标签 + 复制按钮）与可横向滚动的等宽代码区；支持一键复制并触发 copy 事件。',
+    demos: [
+      {
+        title: '代码块',
+        controls: [
+          { key: 'title', label: '文件名', options: [['1', '显示'], ['', '隐藏']], default: '1' },
+          { key: 'lang', label: '语言', options: [['WXML', 'WXML'], ['JavaScript', 'JS'], ['', '无']], default: 'WXML' },
+          { key: 'copyable', label: '复制按钮', options: [['1', '显示'], ['', '隐藏']], default: '1' },
+          { key: 'long', label: '内容', options: [['', '短'], ['1', '长（横向滚动）']], default: '' },
+        ],
+        render: function (s) {
+          var code = s.long === '1'
+            ? '<view class="glass-page">\n  <image class="glass-bg" src="/assets/bg-scene.jpg" mode="scaleToFill" />\n  <c-liquid-glass src="/assets/bg-scene.jpg" height="210px" radius="{{26}}" lens="{{true}}">\n    <view class="glass-card__inner">…</view>\n  </c-liquid-glass>\n</view>'
+            : '<c-button type="primary" round bind:click="onTap">\n  开始使用\n</c-button>';
+          return '<div style="width:100%">' + H.codeBlockEl({
+            title: s.title === '1' ? (s.lang === 'JavaScript' ? 'index.js' : 'index.wxml') : '',
+            lang: s.lang,
+            code: code,
+            copyable: s.copyable === '1',
+          }) + '</div>';
+        },
+        wxml: function (s) {
+          var a = ['code="{{code}}"'];
+          if (s.title === '1') a.push('title="' + (s.lang === 'JavaScript' ? 'index.js' : 'index.wxml') + '"');
+          if (s.lang) a.push('lang="' + s.lang + '"');
+          if (s.copyable !== '1') a.push('copyable="{{false}}"');
+          return '<c-code-block ' + a.join(' ') + ' bind:copy="onCopy" />';
+        },
+        js: function () {
+          return "Page({\n  data: { code: '<c-button type=\\'primary\\' round>开始使用</c-button>' },\n  onCopy(e) {\n    // 已写入剪贴板，e.detail = { code }\n  },\n});";
+        },
+      },
+      {
+        title: '多文件组合',
+        render: function () {
+          return '<div class="demo-col" style="width:100%">' +
+            H.codeBlockEl({ title: 'index.wxml', lang: 'WXML', code: '<c-slider value="{{value}}" min="0" max="100" bind:change="onChange" />' }) +
+            H.codeBlockEl({ title: 'index.js', lang: 'JavaScript', code: "Page({\n  data: { value: 40 },\n  onChange(e) {\n    this.setData({ value: e.detail.value });\n  },\n});" }) +
+            '</div>';
+        },
+        wxml: function () {
+          return '<c-code-block title="index.wxml" lang="WXML" code="{{wxml}}" />\n<c-code-block title="index.js" lang="JavaScript" code="{{js}}" />';
+        },
+      },
+    ],
+    api: {
+      props: [
+        ['code', 'string', "''", '代码文本（保留原始换行与缩进）'],
+        ['title', 'string', "''", '标题（如文件名）；留空不显示文件图标'],
+        ['lang', 'string', "''", '语言标签（如 WXML / JavaScript / JSON）'],
+        ['copyable', 'boolean', 'true', '是否显示复制按钮'],
+        ['copyText', 'string', '复制', '复制按钮文案'],
+        ['copiedText', 'string', '已复制', '复制成功后的短暂文案'],
+      ],
+      events: [['copy', '{ code }', '点击复制（已写入剪贴板）']],
+      slots: [],
+    },
+  });
 })();

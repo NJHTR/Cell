@@ -1,0 +1,15 @@
+<view class="cell-breadcrumb cell-breadcrumb--{{size}} custom-class" aria-role="navigation">
+  <block wx:for="{{list}}" wx:key="_key">
+    <view
+      class="cell-breadcrumb__item {{index === list.length - 1 ? 'is-current' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+      hover-class="{{index === list.length - 1 || item.disabled ? 'none' : 'cell-breadcrumb__item--hover'}}"
+      data-index="{{index}}"
+      aria-role="link"
+      bindtap="onTap"
+    >
+      <view wx:if="{{item.icon}}" class="cell-ic cell-ic--{{item.icon}} cell-breadcrumb__icon"></view>
+      <text class="cell-breadcrumb__label">{{item.label}}</text>
+    </view>
+    <text wx:if="{{index < list.length - 1}}" class="cell-breadcrumb__sep">{{separator}}</text>
+  </block>
+</view>

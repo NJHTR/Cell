@@ -1,0 +1,33 @@
+<view class="cell-menu cell-menu--{{size}} {{disabled ? 'is-disabled' : ''}} custom-class">
+  <block wx:for="{{list}}" wx:key="_key">
+    <view wx:if="{{item.group}}" class="cell-menu__group">
+      <view class="cell-menu__group-label">
+        <view wx:if="{{item.icon}}" class="cell-ic cell-ic--{{item.icon}} cell-menu__group-ic"></view>
+        <text class="cell-menu__group-text">{{item.label}}</text>
+      </view>
+      <text wx:if="{{item.extra}}" class="cell-menu__group-extra">{{item.extra}}</text>
+    </view>
+    <view
+      wx:else
+      class="cell-menu__item {{index === currentIndex ? 'is-active' : ''}} {{item.disabled ? 'is-disabled' : ''}}"
+      hover-class="{{item.disabled || disabled ? 'none' : 'cell-menu__item--hover'}}"
+      hover-stay-time="80"
+      data-index="{{index}}"
+      aria-role="menuitem"
+      aria-selected="{{index === currentIndex}}"
+      bindtap="onTap"
+    >
+      <view wx:if="{{item.icon}}" class="cell-ic cell-ic--{{item.icon}} cell-menu__icon"></view>
+      <view class="cell-menu__main">
+        <view class="cell-menu__row">
+          <text class="cell-menu__label">{{item.label}}</text>
+          <text wx:if="{{item.badge || item.badge === 0}}" class="cell-menu__badge">{{item.badge}}</text>
+        </view>
+        <text wx:if="{{item.desc}}" class="cell-menu__desc">{{item.desc}}</text>
+      </view>
+      <text wx:if="{{item.tag}}" class="cell-menu__tag">{{item.tag}}</text>
+      <text wx:if="{{item.extra}}" class="cell-menu__extra">{{item.extra}}</text>
+    </view>
+  </block>
+  <view wx:if="{{!list.length}}" class="cell-menu__empty">{{emptyText}}</view>
+</view>

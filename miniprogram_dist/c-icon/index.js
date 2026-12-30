@@ -1,6 +1,6 @@
 /**
  * c-icon · 图标
- * 内置 45 个单线图标（base.wxss 的 mask 图标），颜色跟随 color / 继承文字颜色。
+ * 内置 48 个单线图标（base.wxss 的 mask 图标），颜色跟随 color / 继承文字颜色。
  */
 Component({
   externalClasses: ['custom-class'],

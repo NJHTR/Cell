@@ -39,7 +39,11 @@
   function applyTheme(t) {
     document.documentElement.classList.toggle('cell-theme-dark', t === 'dark');
     var b = document.getElementById('themeBtn');
-    if (b) b.textContent = t === 'dark' ? '☀️' : '🌙';
+    if (b) {
+      var icEl = b.querySelector('.cell-ic');
+      if (icEl) icEl.className = 'cell-ic cell-ic--' + (t === 'dark' ? 'sun' : 'moon') + ' cell-btn__icon';
+      b.setAttribute('aria-label', t === 'dark' ? '切换到浅色主题' : '切换到深色主题');
+    }
   }
   function toggleTheme() {
     var next = document.documentElement.classList.contains('cell-theme-dark') ? 'light' : 'dark';
@@ -55,120 +59,205 @@
     });
   });
 
-  /* ---------------- 侧边栏 ---------------- */
+  /* ---------------- 顶栏 / 侧边栏 / 页脚（全部由 Cell UI 组件搭建） ---------------- */
+  var topTabs = [
+    { label: '首页', value: 'home' },
+    { label: '组件', value: 'components' },
+    { label: '开始使用', value: 'start' },
+  ];
+
+  function renderTopbar() {
+    var el = document.getElementById('topbar');
+    if (!el) return;
+    el.innerHTML =
+      H.btn('', { circle: true, icon: 'menu', attrs: 'id="menuBtn" aria-label="打开组件导航"', cls: 'topbar__menu' }) +
+      '<a class="brand" href="#/">' +
+        '<span class="brand-logo"><span class="cell-ic cell-ic--sparkle brand-logo-ic"></span></span>' +
+        '<span class="brand-name">Cell UI</span>' +
+        H.tag('v' + CELL.version, { size: 'small', type: 'primary', effect: 'light', round: true, cls: 'brand-ver' }) +
+      '</a>' +
+      '<div class="topbar__nav">' + H.tabsEl({ type: 'pill', tabs: topTabs, value: 'home', attrs: 'id="topnavTabs"' }) + '</div>' +
+      '<div class="topbar__spacer"></div>' +
+      '<div class="topsearch" id="searchBtn" role="button" tabindex="0" aria-label="搜索组件、示例或属性">' +
+        H.searchEl({ placeholder: '搜索组件', readonly: true, cls: 'topsearch__search', inputAttrs: 'tabindex="-1" aria-hidden="true"' }) +
+        '<kbd>⌘K</kbd>' +
+      '</div>' +
+      H.btn('', { circle: true, icon: 'moon', attrs: 'id="themeBtn" aria-label="切换深浅主题"' }) +
+      H.btn('GitHub ↗', { size: 'small', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'topbar__gh' });
+
+    el.querySelector('#menuBtn').addEventListener('click', function () {
+      document.body.classList.toggle('sidebar-open');
+    });
+    el.querySelector('#themeBtn').addEventListener('click', toggleTheme);
+    var tabs = el.querySelector('#topnavTabs');
+    tabs.addEventListener('click', function (e) {
+      var item = e.target.closest('.cell-tabs__item');
+      if (!item) return;
+      var v = item.dataset.tabValue;
+      if (v === 'home') location.hash = '#/';
+      else if (v === 'components') location.hash = '#/c/button';
+      else if (v === 'start') {
+        if (location.hash === '#start') render();
+        else location.hash = '#start';
+      }
+    });
+    layoutTabs(tabs);
+  }
+
+  function setTopnav(value) {
+    var tabs = document.getElementById('topnavTabs');
+    if (!tabs) return;
+    var items = tabs.querySelectorAll('.cell-tabs__item');
+    var active = 0;
+    items.forEach(function (it, i) { if (it.dataset.tabValue === value) active = i; });
+    items.forEach(function (it, i) { it.classList.toggle('is-active', i === active); });
+    layoutTabs(tabs);
+  }
+
   function renderSidebar() {
     var sb = document.getElementById('sidebar');
-    var html = '';
+    if (!sb) return;
+    var items = [];
     CELL.categories.forEach(function (cat) {
-      html += '<div class="side-group"><div class="side-group__title"><span>' + esc(cat.name) + '</span><span class="side-group__count">' + cat.count + '</span></div>';
+      items.push({ group: true, label: cat.name, extra: cat.count + ' 个' });
       cat.components.forEach(function (id) {
         var c = CELL.components[id];
         if (!c) return;
-        html += '<a class="side-link" data-id="' + id + '" href="#/c/' + id + '"><span class="side-link__cn">' + esc(c.cn) + '</span><span class="side-link__en">' + esc(c.name) + '</span></a>';
+        items.push({ label: c.cn, value: id, extra: c.name });
       });
-      html += '</div>';
     });
-    sb.innerHTML = html;
+    sb.innerHTML = H.menuEl({ items: items, value: '', attrs: 'data-sidebar' });
+    sb.addEventListener('click', function (e) {
+      var item = e.target.closest('.cell-menu__item');
+      if (!item) return;
+      location.hash = '#/c/' + item.dataset.value;
+      closeSidebar();
+    });
   }
+
   function markSidebar(activeId) {
-    document.querySelectorAll('.side-link').forEach(function (a) {
-      a.classList.toggle('is-active', a.dataset.id === activeId);
+    document.querySelectorAll('#sidebar .cell-menu__item').forEach(function (it) {
+      it.classList.toggle('is-active', it.dataset.value === activeId);
     });
-    var active = document.querySelector('.side-link.is-active');
+    var active = document.querySelector('#sidebar .cell-menu__item.is-active');
     if (active && active.scrollIntoView) {
       try { active.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }
   }
+
   function closeSidebar() {
     document.body.classList.remove('sidebar-open');
   }
 
-  /* ---------------- 首页 ---------------- */
+  function renderFooter() {
+    var el = document.getElementById('footer');
+    if (!el) return;
+    el.innerHTML = '<div class="footer__inner">' +
+      '<div class="footer__brand">' + H.ic('sparkle', 'footer__ic') + '<span>Cell UI · MIT License · 为微信小程序打造的 Liquid Glass 组件库</span></div>' +
+      '<div class="footer__links">' +
+        H.btn('GitHub', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"' }) +
+        H.btn('快速开始', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md', attrs: 'target="_blank" rel="noopener"' }) +
+        H.btn('更新日志', { size: 'small', plain: true, round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/CHANGELOG.md', attrs: 'target="_blank" rel="noopener"' }) +
+      '</div></div>';
+  }
+
+  /* ---------------- 首页（全部由 Cell UI 组件搭建） ---------------- */
   function renderHome(main) {
+    var stats = [['40', '原子组件'], ['48', '内置图标'], ['3', 'WebGL 引擎'], ['2', '深浅主题']];
     var featureList = [
       ['sparkle', '真 WebGL 液态玻璃', 'Dock、玻璃面板、滑块三个独立引擎：圆角 SDF、边缘折射、RGB 色散、12 点模糊与弹簧物理，都是着色器实时算出来的。'],
       ['grid', '形态穷举 + 源码同步', '每个组件页都可以切换类型、尺寸、状态等选项，预览与 WXML / JS 源码同步更新——看到什么形态，就拿到什么代码。'],
       ['eye', '令牌化深浅双主题', 'scripts/tokens.mjs 单一数据源生成 119 个 CSS 变量；根节点加 class="cell-theme-dark" 即可整站切换。'],
-      ['book', '37 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select / Segmented）、表格、卡片、弹窗、抽屉、提示、底部导航一应俱全。'],
+      ['book', '40 个原子组件', '按钮、输入框家族（Textarea / CodeInput / SearchBar / Stepper / Select / Segmented）、菜单、面包屑、代码块、表格、卡片、弹窗、抽屉、底部导航一应俱全。'],
       ['shield', '零运行时依赖', '纯原生 Component / WXML / WXSS（外加自研 WebGL 引擎），无第三方包；可直接复制 miniprogram_dist 到项目中使用。'],
-      ['settings', '可组合 · 可定制', '原子组件不绑定业务；custom-class 外部样式类、插槽、relations 分组组件与令牌覆盖，方便二次封装。'],
+      ['settings', '吃自己的狗粮', '这个展示站本身就是用 Cell UI 组件搭建的：顶栏 Tabs、侧边栏 Menu、演示卡片 Card、选项 Segmented、源码 CodeBlock、搜索 SearchBar、提示 Alert。'],
+    ];
+    var startSteps = [
+      { step: 'STEP 1', title: '获取组件', desc: '克隆仓库，把 <code>miniprogram_dist</code> 复制为项目里的 <code>components/cell</code>。', file: '终端', lang: 'Bash', code: 'git clone https://github.com/NJHTR/Cell.git\ncp -r Cell/miniprogram_dist 你的项目/components/cell' },
+      { step: 'STEP 2', title: '引入令牌与基础样式', desc: '在 <code>app.wxss</code> 引入令牌与图标；页面 JSON 按需注册组件。', file: 'app.wxss', lang: 'CSS', code: '/* app.wxss */\n@import "./cell/tokens.wxss";\n@import "./cell/base.wxss";\n\n/* index.json */\n{ "usingComponents": {\n  "c-button": "../../cell/c-button/index"\n} }' },
+      { step: 'STEP 3', title: '使用组件', desc: '按需组合原子组件；需要真折射液态玻璃时，再引入全屏背景与 <code>src</code>。', file: 'index.wxml', lang: 'WXML', code: '<c-button type="primary" bind:click="onTap">\n  开始使用\n</c-button>\n\n<c-switch checked="{{on}}" bind:change="onChange" />' },
     ];
     var html = '<div class="main-inner">' +
       '<section class="hero">' +
         '<div class="hero__copy">' +
-          '<span class="eyebrow"><span class="eyebrow__dot"></span>WeChat Mini Program · Liquid Glass</span>' +
+          H.tag('WeChat Mini Program · Liquid Glass', { type: 'primary', effect: 'light', round: true, cls: 'eyebrow' }) +
           '<h1 class="hero__title">Cell UI</h1>' +
-          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>37 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码。</p>' +
+          '<p class="hero__sub">为微信小程序打造的 Liquid Glass 组件库：<b>40 个原子组件</b>、真 WebGL 折射玻璃引擎、深浅双主题与零运行时依赖。每个组件都有可切换的形态与一一对应的源码；连这个展示站本身也是用这些组件搭建的。</p>' +
           '<div class="hero__actions">' +
-            '<a class="btn-link btn-link--primary" href="#/c/button">浏览组件 →</a>' +
-            '<a class="btn-link btn-link--ghost" href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub 源码 ↗</a>' +
+            H.btn('浏览组件 →', { type: 'primary', size: 'large', round: true, href: '#/c/button' }) +
+            H.btn('GitHub 源码 ↗', { size: 'large', round: true, href: 'https://github.com/NJHTR/Cell', attrs: 'target="_blank" rel="noopener"', cls: 'btn-ghost' }) +
           '</div>' +
-          '<div class="hero__stats">' +
-            '<div class="hero__stat"><b>37</b><span>原子组件</span></div>' +
-            '<div class="hero__stat"><b>45</b><span>内置图标</span></div>' +
-            '<div class="hero__stat"><b>3</b><span>WebGL 引擎</span></div>' +
-            '<div class="hero__stat"><b>2</b><span>深浅主题</span></div>' +
-          '</div>' +
+          '<div class="hero__stats">' + stats.map(function (st) {
+            return H.cardEl({ glass: 'regular', cls: 'stat-card', padding: '10px 14px' }, '<div class="stat"><b>' + st[0] + '</b><span>' + st[1] + '</span></div>');
+          }).join('') + '</div>' +
         '</div>' +
         '<div class="hero__visual">' +
-          '<div>' +
-            '<div class="glass-live-slot" data-glass-stage="full"></div>' +
-            '<div class="hero__visual-caption">真实运行的 WebGL 引擎 · 拖动透镜 / 滑块 / Dock 试试</div>' +
-          '</div>' +
+          H.cardEl({ glass: 'regular', cls: 'hero__stage', padding: '14px 14px 8px' }, '<div class="glass-live-slot" data-glass-stage="full"></div>') +
+          '<div class="hero__visual-caption">真实运行的 WebGL 引擎 · 拖动透镜 / 滑块 / Dock 试试</div>' +
         '</div>' +
       '</section>' +
 
       '<section class="landing-section">' +
         '<div class="landing-section__head"><h2 class="landing-section__title">为什么是 Cell UI</h2>' +
-        '<p class="landing-section__desc">从令牌、组件到 WebGL 引擎全部自研，面向真实小程序项目里的日常开发需求。</p></div>' +
+        '<p class="landing-section__desc">从令牌、组件到 WebGL 引擎全部自研；展示站的顶栏、侧边栏、演示卡片、命令面板与代码块也全部由 Cell UI 组件搭建。</p></div>' +
         '<div class="feature-grid">' + featureList.map(function (f) {
-          return '<div class="feature-card"><div class="feature-card__icon">' + H.ic(f[0]) + '</div>' +
-            '<div class="feature-card__title">' + esc(f[1]) + '</div><div class="feature-card__desc">' + esc(f[2]) + '</div></div>';
+          return H.cardEl({ glass: 'none', cls: 'feature-card', padding: '18px' },
+            '<div class="feature-card__icon">' + H.iconEl({ name: f[0], size: 20 }) + '</div>' +
+            '<div class="feature-card__title">' + esc(f[1]) + '</div>' +
+            '<div class="feature-card__desc">' + esc(f[2]) + '</div>');
         }).join('') + '</div>' +
       '</section>' +
 
       '<section class="landing-section" id="components">' +
         '<div class="landing-section__head"><h2 class="landing-section__title">组件总览</h2>' +
-        '<p class="landing-section__desc">按 6 个分类组织 37 个原子组件；点击任意分类进入交互文档。</p></div>' +
+        '<p class="landing-section__desc">按 6 个分类组织 40 个原子组件；点击任意分类进入交互文档。</p></div>' +
         '<div class="cat-grid">' + CELL.categories.map(function (cat) {
           var items = cat.components.map(function (id) { return CELL.components[id] ? CELL.components[id].cn : id; }).join(' · ');
-          return '<a class="cat-card" href="#/c/' + cat.components[0] + '">' +
-            '<div class="cat-card__top"><div><div class="cat-card__name">' + esc(cat.name) + '</div><div class="cat-card__en">' + esc(cat.en) + '</div></div>' +
-            '<span class="cat-card__count">' + cat.count + ' 个组件</span></div>' +
-            '<div class="cat-card__items">' + esc(items) + '</div></a>';
+          return '<a class="cat-link" href="#/c/' + cat.components[0] + '">' +
+            H.cardEl({ glass: 'regular', cls: 'cat-card', padding: '18px' },
+              '<div class="cat-card__top"><div><div class="cat-card__name">' + esc(cat.name) + '</div><div class="cat-card__en">' + esc(cat.en) + '</div></div>' +
+              H.tag(cat.count + ' 个组件', { type: 'primary', effect: 'light', size: 'small', round: true }) + '</div>' +
+              '<div class="cat-card__items">' + esc(items) + '</div>') +
+            '</a>';
         }).join('') + '</div>' +
       '</section>' +
 
       '<section class="landing-section" id="start">' +
         '<div class="landing-section__head"><h2 class="landing-section__title">开始使用</h2>' +
         '<p class="landing-section__desc">三步把 Cell UI 接入你的微信小程序：</p></div>' +
-        '<div class="start-grid">' +
-          '<div class="start-card"><div class="start-card__step">STEP 1</div><div class="start-card__title">获取组件</div>' +
-          '<div class="start-card__desc">克隆仓库，把 <code>miniprogram_dist</code> 复制为项目里的 <code>components/cell</code>。</div>' +
-          '<pre><code>git clone https://github.com/NJHTR/Cell.git\ncp -r Cell/miniprogram_dist 你的项目/components/cell</code></pre></div>' +
-          '<div class="start-card"><div class="start-card__step">STEP 2</div><div class="start-card__title">引入令牌与基础样式</div>' +
-          '<div class="start-card__desc">在 <code>app.wxss</code> 引入令牌与图标；页面 JSON 按需注册组件。</div>' +
-          '<pre><code>/* app.wxss */\n@import "./cell/tokens.wxss";\n@import "./cell/base.wxss";\n\n/* index.json */\n{ "usingComponents": {\n  "c-button": "../../cell/c-button/index"\n} }</code></pre></div>' +
-          '<div class="start-card"><div class="start-card__step">STEP 3</div><div class="start-card__title">使用组件</div>' +
-          '<div class="start-card__desc">按需组合原子组件；需要真折射液态玻璃时，再引入全屏背景与 <code>src</code>。</div>' +
-          '<pre><code>&lt;c-button type="primary" bind:click="onTap"&gt;\n  开始使用\n&lt;/c-button&gt;\n\n&lt;c-switch checked="{{on}}" bind:change="onChange" /&gt;</code></pre></div>' +
-        '</div>' +
-        '<div class="note-box" style="margin-top:16px">完整文档见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md" target="_blank" rel="noopener">docs/getting-started.md</a>，令牌清单见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/tokens.md" target="_blank" rel="noopener">docs/tokens.md</a>，液态玻璃引擎说明见 <a href="#/c/glass-guide">引擎指南</a>。</div>' +
+        '<div class="start-grid">' + startSteps.map(function (st) {
+          return H.cardEl({ glass: 'regular', cls: 'start-card', padding: '18px' },
+            H.tag(st.step, { type: 'primary', effect: 'light', size: 'small', round: true }) +
+            '<div class="start-card__title">' + st.title + '</div>' +
+            '<div class="start-card__desc">' + st.desc + '</div>' +
+            '<div class="start-card__code">' + H.codeBlockEl({ title: st.file, lang: st.lang, code: st.code, copyable: false }) + '</div>');
+        }).join('') + '</div>' +
+        '<div class="start-note">' + H.alertEl({
+          type: 'info',
+          inner: '<span>完整文档见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/getting-started.md" target="_blank" rel="noopener">docs/getting-started.md</a>，令牌清单见 <a href="https://github.com/NJHTR/Cell/blob/dev/docs/tokens.md" target="_blank" rel="noopener">docs/tokens.md</a>，液态玻璃引擎说明见 <a href="#/c/glass-guide">引擎指南</a>。展示站本身由 Cell UI 组件搭建：顶栏 Tabs、侧边栏 Menu、演示卡片 Card、选项 Segmented、源码 CodeBlock、搜索 SearchBar、提示 Alert。</span>',
+        }) + '</div>' +
       '</section>' +
       '</div>';
     main.innerHTML = html;
     mountGlassStages(main);
   }
 
-  /* ---------------- 组件文档页 ---------------- */
+  /* ---------------- 组件文档页（Card / Segmented / CodeBlock / Table / Menu / Breadcrumb） ---------------- */
   var demoStates = {};
+
+  function codeLangFor(file) {
+    if (/\.js$/.test(file)) return 'JavaScript';
+    if (/\.json$/.test(file)) return 'JSON';
+    if (/\.css$/.test(file) || /\.wxss$/.test(file)) return 'CSS';
+    if (/\.html$/.test(file)) return 'HTML';
+    return 'WXML';
+  }
 
   function buildCode(demo, state) {
     var blocks = [{ file: demo.wxmlFile || 'index.wxml', code: demo.wxml(state) }];
     if (demo.js) blocks.push({ file: 'index.js', code: demo.js(state) });
     return blocks.map(function (b) {
-      var lang = /\.js$/.test(b.file) ? 'JavaScript' : (/\.json$/.test(b.file) ? 'JSON' : 'WXML');
-      return '<div class="code-block"><div class="code-block__head"><span>' + esc(b.file) + '</span><span class="code-block__meta"><span>' + lang + '</span><button type="button" class="code-copy" data-copy>复制</button></span></div><pre><code>' + esc(b.code) + '</code></pre></div>';
+      return H.codeBlockEl({ title: b.file, lang: codeLangFor(b.file), code: b.code, copyable: true });
     }).join('');
   }
 
@@ -180,29 +269,31 @@
       demoStates[key] = init;
     }
     var state = demoStates[key];
+    var cardId = comp.id + '-demo-' + index;
 
-    var card = document.createElement('section');
-    card.className = 'demo-card';
-    card.id = comp.id + '-demo-' + index;
-    card.setAttribute('data-spy', '');
-    card.innerHTML =
+    var controlsHtml = (demo.controls || []).map(function (ctrl) {
+      return '<div class="ctrl-group"><span class="ctrl-label">' + esc(ctrl.label) + '</span>' +
+        H.segmentedEl({ options: ctrl.options, value: state[ctrl.key], size: 'small', attrs: 'data-ctrl="' + esc(ctrl.key) + '"' }) + '</div>';
+    }).join('');
+
+    var bodyHtml =
       '<div class="demo-head"><h3>' + esc(demo.title) + '</h3>' + (demo.desc ? '<p>' + esc(demo.desc) + '</p>' : '') + '</div>' +
       '<div class="demo-bar">' +
-        '<div class="demo-controls"></div>' +
-        '<div class="demo-modes"><button type="button" data-mode="preview" class="is-on">预览</button><button type="button" data-mode="code">源码</button></div>' +
+        '<div class="demo-controls">' + controlsHtml + '</div>' +
+        '<div class="demo-modes">' + H.segmentedEl({ options: [['preview', '预览'], ['code', '源码']], value: 'preview', size: 'small', attrs: 'data-demo-mode' }) + '</div>' +
       '</div>' +
       '<div class="demo-body"><div class="demo-preview"></div><div class="demo-code" hidden></div></div>';
 
-    var controlsEl = card.querySelector('.demo-controls');
+    var holder = document.createElement('div');
+    holder.innerHTML = H.cardEl({ glass: 'none', cls: 'demo-card', padding: '0', attrs: 'id="' + cardId + '" data-spy' }, bodyHtml);
+    var card = holder.firstElementChild;
+
     var previewEl = card.querySelector('.demo-preview');
     var codeEl = card.querySelector('.demo-code');
-    var modesEl = card.querySelector('.demo-modes');
+    var modeSeg = card.querySelector('.demo-modes .cell-segmented');
 
     var frame = document.createElement('div');
-    frame.className = 'preview-frame' +
-      (demo.frame === 'phone' ? ' is-phone' : '') +
-      (demo.frame === 'plain' ? ' is-plain' : '') +
-      (demo.center ? ' is-center' : '');
+    frame.className = 'preview-frame' + (demo.frame === 'phone' ? ' is-phone' : '') + (demo.frame === 'plain' ? ' is-plain' : '') + (demo.center ? ' is-center' : '');
     var body = document.createElement('div');
     body.className = 'preview-body';
     frame.appendChild(body);
@@ -217,53 +308,45 @@
       mountGlassStages(body);
       codeEl.innerHTML = buildCode(demo, state);
     }
+    function paintCode() {
+      codeEl.innerHTML = buildCode(demo, state);
+    }
 
     function setMode(m) {
       mode = m;
-      modesEl.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-on', b.dataset.mode === m); });
+      H.setSegmented(modeSeg, m === 'preview' ? 0 : 1);
       previewEl.hidden = m !== 'preview';
       codeEl.hidden = m !== 'code';
       if (m !== 'preview') {
         destroyStagesIn(body);
+      } else if (body.querySelector('[data-glass-stage]')) {
+        body.innerHTML = '';
+        paint();
       } else {
-        if (body.querySelector('[data-glass-stage]')) {
-          body.innerHTML = '';
-          paint();
-        } else {
-          requestAnimationFrame(function () { body.querySelectorAll('[data-tabs]').forEach(layoutTabs); });
-        }
+        requestAnimationFrame(function () { body.querySelectorAll('[data-tabs]').forEach(layoutTabs); });
       }
     }
-    modesEl.addEventListener('click', function (e) {
-      var btn = e.target.closest('button[data-mode]');
-      if (btn && btn.dataset.mode !== mode) setMode(btn.dataset.mode);
-    });
 
-    (demo.controls || []).forEach(function (ctrl) {
-      var group = document.createElement('div');
-      group.className = 'ctrl-group';
-      var label = document.createElement('span');
-      label.className = 'ctrl-label';
-      label.textContent = ctrl.label;
-      var seg = document.createElement('span');
-      seg.className = 'seg';
-      ctrl.options.forEach(function (opt) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = opt[1];
-        b.dataset.value = opt[0];
-        if (String(state[ctrl.key]) === String(opt[0])) b.className = 'is-on';
-        b.addEventListener('click', function () {
-          state[ctrl.key] = opt[0];
-          seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-          if (mode === 'preview') paint();
-          else codeEl.innerHTML = buildCode(demo, state);
-        });
-        seg.appendChild(b);
-      });
-      group.appendChild(label);
-      group.appendChild(seg);
-      controlsEl.appendChild(group);
+    card.addEventListener('click', function (e) {
+      var item = e.target.closest('.cell-segmented__item');
+      if (!item || item.classList.contains('is-disabled')) return;
+      var seg = item.closest('.cell-segmented');
+      if (!seg || !card.contains(seg)) return;
+      var idx = Number(item.dataset.segIndex);
+      if (seg === modeSeg) {
+        var nextMode = idx === 0 ? 'preview' : 'code';
+        if (nextMode !== mode) setMode(nextMode);
+        return;
+      }
+      var ctrlName = seg.dataset.ctrl;
+      if (!ctrlName) return;
+      var ctrl = (demo.controls || []).filter(function (c) { return c.key === ctrlName; })[0];
+      var opt = ctrl && ctrl.options[idx];
+      if (!opt) return;
+      state[ctrlName] = opt[0];
+      H.setSegmented(seg, idx);
+      if (mode === 'preview') paint();
+      else paintCode();
     });
 
     paint();
@@ -276,12 +359,16 @@
     var parts = [];
     function table(title, cols, rows) {
       if (!rows || !rows.length || !cols) return '';
-      var cls = ' cols-' + cols.length;
-      return '<div class="api-table-wrap"><h4>' + esc(title) + '</h4><div class="api-table-scroll"><table class="api-table' + cls + '"><thead><tr>' +
-        cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        rows.map(function (r) {
-          return '<tr>' + r.map(function (cell) { return '<td>' + esc(cell) + '</td>'; }).join('') + '</tr>';
-        }).join('') + '</tbody></table></div></div>';
+      var data = rows.map(function (r) {
+        var o = {};
+        r.forEach(function (c, i) { o['c' + i] = c; });
+        return o;
+      });
+      var flexMap = { 2: [0.55, 1.6], 3: [0.75, 0.85, 1.65], 4: [0.7, 0.62, 0.52, 1.85] };
+      var flex = flexMap[cols.length] || cols.map(function () { return 1; });
+      var columns = cols.map(function (c, i) { return { key: 'c' + i, title: c, flex: flex[i] || 1 }; });
+      return '<div class="api-table-wrap"><h4>' + esc(title) + '</h4><div class="api-table-scroll">' +
+        H.tableEl({ columns: columns, data: data, size: 'small', border: true }) + '</div></div>';
     }
     if (api.props && api.props.length) parts.push(table('Props 属性', ['属性', '类型', '默认值', '说明'], api.props));
     if (api.events && api.events.length) parts.push(table('Events 事件', ['事件', '回调参数', '说明'], api.events));
@@ -294,9 +381,49 @@
 
   function pagerHtml(prev, next) {
     if (!prev && !next) return '';
-    var p = prev ? '<a href="#/c/' + prev.id + '"><small>← 上一个</small><b>' + esc(prev.cn + ' ' + prev.name) + '</b></a>' : '';
-    var n = next ? '<a class="next" href="#/c/' + next.id + '"><small>下一个 →</small><b>' + esc(next.cn + ' ' + next.name) + '</b></a>' : '';
+    var p = prev ? H.btn('← 上一个 · ' + prev.cn + ' ' + prev.name, { href: '#/c/' + prev.id, round: true, plain: true, cls: 'pager__link' }) : '';
+    var n = next ? H.btn('下一个 · ' + next.cn + ' ' + next.name + ' →', { href: '#/c/' + next.id, round: true, plain: true, cls: 'pager__link pager__link--next' }) : '';
     return '<nav class="pager">' + p + n + '</nav>';
+  }
+
+  /* 指南文章：把静态 HTML 升级为组件（note-box → c-alert，pre → c-code-block，table → c-table） */
+  function upgradeArticle(root) {
+    var article = root.querySelector('.doc-article');
+    if (!article) return;
+    article.querySelectorAll('.note-box').forEach(function (box) {
+      var tmp = document.createElement('div');
+      tmp.innerHTML = H.alertEl({ type: 'info', inner: box.innerHTML, showIcon: true });
+      box.replaceWith(tmp.firstElementChild);
+    });
+    article.querySelectorAll('pre').forEach(function (pre) {
+      var codeEl = pre.querySelector('code') || pre;
+      var text = codeEl.textContent;
+      var prevEl = pre.previousElementSibling;
+      var file = prevEl && /^H3$/.test(prevEl.tagName) ? prevEl.textContent.trim() : '';
+      var lang = /\.json$/.test(file) ? 'JSON' : (/\.js$/.test(file) ? 'JavaScript' : (/\.wxss$|\.css$/.test(file) ? 'CSS' : (/\.wxml$/.test(file) ? 'WXML' : '')));
+      var tmp = document.createElement('div');
+      tmp.innerHTML = H.codeBlockEl({ title: file, lang: lang, code: text, copyable: true });
+      pre.replaceWith(tmp.firstElementChild);
+    });
+    article.querySelectorAll('table').forEach(function (table) {
+      var ths = Array.prototype.slice.call(table.querySelectorAll('thead th'));
+      var firstRow = table.querySelector('tbody tr');
+      var headers = ths.length ? ths.map(function (th) { return th.textContent.trim(); })
+        : (firstRow ? Array.prototype.slice.call(firstRow.children).map(function (_, i) { return '列 ' + (i + 1); }) : []);
+      var rows = [];
+      table.querySelectorAll('tbody tr').forEach(function (tr) {
+        var obj = {};
+        Array.prototype.forEach.call(tr.children, function (td, i) { obj['c' + i] = td.textContent.trim(); });
+        rows.push(obj);
+      });
+      if (!headers.length) return;
+      var n = headers.length;
+      var flex = n === 4 ? [0.8, 0.8, 0.9, 1.6] : (n === 3 ? [0.9, 0.9, 1.6] : [1, 2]);
+      var columns = headers.map(function (h, i) { return { key: 'c' + i, title: h, flex: flex[i] || 1 }; });
+      var tmp = document.createElement('div');
+      tmp.innerHTML = '<div class="doc-table-wrap">' + H.tableEl({ columns: columns, data: rows, size: 'small', border: true }) + '</div>';
+      table.replaceWith(tmp.firstElementChild);
+    });
   }
 
   function renderComp(main, comp) {
@@ -310,28 +437,32 @@
 
     if (comp.article) {
       wrap.innerHTML = comp.article + pagerHtml(prev, next);
+      upgradeArticle(wrap);
     } else {
-      var outlineLinks = (comp.demos || []).map(function (d, i) {
-        return '<button type="button" class="outline-link" data-target="' + comp.id + '-demo-' + i + '">' + esc(d.title) + '</button>';
-      }).join('') + '<button type="button" class="outline-link" data-target="api">API</button>';
+      var outlineItems = (comp.demos || []).map(function (d, i) {
+        return { label: d.title, value: comp.id + '-demo-' + i };
+      });
+      outlineItems.push({ label: 'API', value: 'api' });
       wrap.innerHTML =
         '<div class="comp-layout"><div class="comp-main">' +
-        '<div class="crumb"><a href="#/">首页</a><span class="sep">/</span><span>' + esc(cat.name) + '</span><span class="sep">/</span><span>' + esc(comp.name) + '</span></div>' +
+        H.breadcrumbEl({ items: [{ label: '首页', icon: 'home', href: '#/' }, { label: cat.name }, { label: comp.name }], cls: 'comp-crumb' }) +
         '<div class="comp-head">' +
           '<div>' +
             '<h1 class="comp-head__title">' + esc(comp.name) + ' <small>' + esc(comp.cn) + '</small></h1>' +
             '<p class="comp-head__summary">' + esc(comp.summary || '') + '</p>' +
           '</div>' +
           '<div class="comp-head__meta">' +
-            '<span class="chip chip--accent">' + esc(cat.name) + '</span>' +
-            (comp.doc ? '<a class="chip" href="https://github.com/NJHTR/Cell/blob/dev/' + comp.doc + '" target="_blank" rel="noopener">完整文档 ↗</a>' : '') +
+            H.tag(cat.name, { type: 'primary', effect: 'light', round: true }) +
+            (comp.doc ? H.btn('完整文档 ↗', { size: 'small', round: true, href: 'https://github.com/NJHTR/Cell/blob/dev/' + comp.doc, attrs: 'target="_blank" rel="noopener"' }) : '') +
           '</div>' +
         '</div>' +
         '<h2 class="comp-section-title" style="margin-top:26px">交互演示</h2>' +
         '<div class="demos"></div>' +
         apiHtml(comp) +
         pagerHtml(prev, next) +
-        '</div><nav class="page-outline" aria-label="本页内容"><div class="page-outline__title">本页内容</div>' + outlineLinks + '</nav></div>';
+        '</div><nav class="page-outline" aria-label="本页内容"><div class="page-outline__title">本页内容</div>' +
+          H.menuEl({ items: outlineItems, value: outlineItems[0].value, size: 'small', attrs: 'data-outline' }) +
+        '</nav></div>';
 
       var demosEl = wrap.querySelector('.demos');
       (comp.demos || []).forEach(function (demo, i) {
@@ -538,6 +669,14 @@
           bar.querySelectorAll('.cell-tab-bar__item').forEach(function (i) { i.classList.remove('is-active'); });
           item.classList.add('is-active');
         });
+      });
+    });
+
+    root.querySelectorAll('.cell-menu').forEach(function (menu) {
+      menu.addEventListener('click', function (e) {
+        var item = e.target.closest('.cell-menu__item');
+        if (!item || item.classList.contains('is-disabled')) return;
+        menu.querySelectorAll('.cell-menu__item').forEach(function (it) { it.classList.toggle('is-active', it === item); });
       });
     });
 
@@ -911,11 +1050,9 @@
       if (comp) {
         renderComp(main, comp);
         markSidebar(comp.id);
-        document.querySelectorAll('.topnav a[data-topnav]').forEach(function (a) {
-          a.classList.toggle('is-active', a.dataset.topnav === 'components');
-        });
+        setTopnav('components');
       } else {
-        main.innerHTML = '<div class="main-inner"><div class="note-box" style="margin-top:40px">未找到组件：' + esc(route.id) + '。<a href="#/">返回首页</a></div></div>';
+        main.innerHTML = '<div class="main-inner" style="margin-top:40px">' + H.alertEl({ type: 'warning', title: '未找到组件', description: route.id, inner: '<div style="margin-top:6px"><a href="#/">返回首页</a></div>' }) + '</div>';
         markSidebar('');
       }
       window.scrollTo(0, 0);
@@ -923,9 +1060,7 @@
       renderHome(main);
       document.dispatchEvent(new CustomEvent('cell:page', { detail: { home: true, wrap: main } }));
       markSidebar('');
-      document.querySelectorAll('.topnav a[data-topnav]').forEach(function (a) {
-        a.classList.toggle('is-active', a.dataset.topnav === 'home' && !route.anchor);
-      });
+      setTopnav(route.anchor === 'start' ? 'start' : 'home');
       if (route.anchor) {
         setTimeout(function () {
           var target = document.getElementById(route.anchor);
@@ -938,21 +1073,11 @@
   }
 
   /* ---------------- 启动 ---------------- */
-  applyTheme(readTheme());
+  renderTopbar();
   renderSidebar();
-  document.getElementById('themeBtn').addEventListener('click', toggleTheme);
-  document.getElementById('menuBtn').addEventListener('click', function () {
-    document.body.classList.toggle('sidebar-open');
-  });
+  renderFooter();
+  applyTheme(readTheme());
   document.getElementById('sidebarMask').addEventListener('click', closeSidebar);
-  document.getElementById('sidebar').addEventListener('click', function (e) {
-    if (e.target.closest('a')) closeSidebar();
-  });
-  document.querySelectorAll('.topnav a[href="#start"]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (location.hash === '#start') render();
-    });
-  });
   window.addEventListener('hashchange', render);
   var resizeTimer = null;
   window.addEventListener('resize', function () {

@@ -1,14 +1,14 @@
 # 组件文档
 
-按 Element Plus 式分类组织的原子组件，共 37 个组件 + 1 套 WebGL 液态玻璃引擎；也可以在[在线展示站](https://njhtr.github.io/Cell/)里交互式查看每个组件的形态与源码。
+按 Element Plus 式分类组织的原子组件，共 40 个组件 + 1 套 WebGL 液态玻璃引擎；也可以在[在线展示站](https://njhtr.github.io/Cell/)里交互式查看每个组件的形态与源码——展示站本身就由这些组件搭建（`c-tabs` / `c-menu` / `c-breadcrumb` / `c-card` / `c-segmented` / `c-code-block` / `c-search-bar` / `c-table` / `c-alert` 等）。
 
 | 分类 | 文档 | 组件 |
 |---|---|---|
 | 基础（5） | [basic.md](./basic.md) | `c-icon` `c-button` `c-divider` `c-cell` `c-cell-group` |
 | 表单输入（15） | [form.md](./form.md) | `c-form` `c-form-item` `c-input` `c-textarea` `c-code-input` `c-search-bar` `c-stepper` `c-select` `c-segmented` `c-switch` `c-slider` `c-checkbox` `c-checkbox-group` `c-radio` `c-radio-group` |
-| 数据展示（6） | [data.md](./data.md) | `c-card` `c-table` `c-tag` `c-badge` `c-avatar` `c-progress` |
+| 数据展示（7） | [data.md](./data.md) | `c-card` `c-table` `c-code-block` `c-tag` `c-badge` `c-avatar` `c-progress` |
 | 反馈（7） | [feedback.md](./feedback.md) | `c-dialog` `c-popup` `c-drawer` `c-action-sheet` `c-alert` `c-toast` `c-loading` |
-| 导航（3） | [navigation.md](./navigation.md) | `c-nav-bar` `c-tabs` `c-tab-bar` |
+| 导航（5） | [navigation.md](./navigation.md) | `c-nav-bar` `c-tabs` `c-menu` `c-breadcrumb` `c-tab-bar` |
 | 液态玻璃（WebGL）（1） | [../glass.md](../glass.md) | `c-liquid-glass` · `c-tab-bar`（WebGL 模式）· `c-slider`（`src` 模式）· `glass/*.js` 引擎 |
 
 ## 表单输入一族怎么选

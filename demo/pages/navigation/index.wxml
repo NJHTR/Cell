@@ -36,6 +36,34 @@
       </view>
     </view>
 
+    <!-- Menu -->
+    <view class="section">
+      <view class="section__title">Menu 垂直菜单</view>
+      <view class="section__desc">分组标题 + 图标 / 说明 / 角标 / 标签 / 附加文本；受控 value 高亮当前项，可作侧边导航或页面目录</view>
+      <view class="demo-box">
+        <c-menu items="{{menuItems}}" value="{{menuActive}}" bind:change="onMenuChange" />
+      </view>
+      <view class="demo-box mt-12">
+        <c-menu items="{{menuItems}}" value="{{menuActive2}}" bind:change="onMenuChange2" />
+      </view>
+      <view class="demo-box mt-12">
+        <c-menu size="small" items="{{menuItems}}" value="{{menuActive}}" bind:change="onSmallMenuChange" />
+      </view>
+      <view class="muted mt-8">当前选中：{{menuActive}}</view>
+    </view>
+
+    <!-- Breadcrumb -->
+    <view class="section">
+      <view class="section__title">Breadcrumb 面包屑</view>
+      <view class="section__desc">最后一项为当前页不可点；点击前面项触发 select 事件</view>
+      <view class="demo-box">
+        <c-breadcrumb items="{{crumbItems}}" bind:select="onCrumbSelect" />
+      </view>
+      <view class="demo-box mt-12">
+        <c-breadcrumb items="{{crumbItems}}" separator="›" size="small" bind:select="onCrumbSelect" />
+      </view>
+    </view>
+
     <!-- TabBar -->
     <view class="section">
       <view class="section__title">TabBar 底部标签栏</view>

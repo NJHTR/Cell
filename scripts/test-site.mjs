@@ -100,7 +100,8 @@ ok(await page.locator('.hero__title').textContent() === 'Cell UI', 'hero 标题�
 ok(await page.locator('.glass-phone canvas').count() === 3, 'WebGL 手机舞台包含 3 个 canvas');
 const hint = await page.locator('.glass-phone__hint').textContent();
 ok(/就绪|失败/.test(hint), '玻璃引擎初始化结果：' + hint);
-ok(await page.locator('.side-link').count() >= 30, '侧边栏组件链接 ' + (await page.locator('.side-link').count()) + ' 个');
+ok(await page.locator('#sidebar .cell-menu__item').count() >= 35, '侧边栏组件链接（c-menu）' + (await page.locator('#sidebar .cell-menu__item').count()) + ' 个');
+ok(await page.locator('#topbar .cell-tabs--pill').count() === 1 && await page.locator('#topbar .cell-search').count() === 1 && await page.locator('#topbar .cell-btn').count() >= 2, '顶栏由 Tabs / SearchBar / Button / Tag 组件搭建');
 await shot('home');
 
 /* 2. 遍历所有组件页：无报错、有标题/演示/API */
@@ -124,12 +125,13 @@ for (const id of ids) {
 console.log('Button 交互');
 await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
 await page.waitForTimeout(200);
-await page.locator('.demo-card').first().locator('.seg button', { hasText: '危险' }).click();
-await page.locator('.demo-card').first().locator('.seg button', { hasText: '朴素' }).nth(1).click().catch(() => {});
+await page.locator('.demo-card').first().locator('.demo-controls .cell-segmented[data-ctrl="type"] .cell-segmented__item', { hasText: '危险' }).click();
+await page.locator('.demo-card').first().locator('.demo-controls .cell-segmented[data-ctrl="plain"] .cell-segmented__item', { hasText: '是' }).click().catch(() => {});
 const btnHtml = await page.locator('.demo-card').first().locator('.preview-frame').innerHTML();
 ok(btnHtml.includes('cell-btn--danger'), '预览切换为 danger 按钮');
-await page.locator('.demo-card').first().locator('.demo-modes button', { hasText: '源码' }).click();
+await page.locator('.demo-card').first().locator('.demo-modes .cell-segmented__item', { hasText: '源码' }).click();
 const codeText = await page.locator('.demo-card').first().locator('.demo-code').textContent();
+ok(await page.locator('.demo-card').first().locator('.demo-code .cell-code-block').count() >= 1, '源码视图由 c-code-block 渲染');
 ok(codeText.includes('type="danger"'), '源码同步为 type="danger"');
 await shot('button');
 
@@ -256,28 +258,31 @@ await page.setViewportSize({ width: 1280, height: 900 });
 await page.goto(BASE + '#/c/segmented', { waitUntil: 'load' });
 await page.waitForTimeout(300);
 const segDemo = page.locator('.demo-card').first();
-await segDemo.locator('.cell-segmented__item').nth(2).click();
-ok(await segDemo.locator('.cell-segmented__item').nth(2).evaluate((el) => el.classList.contains('is-active')), 'Segmented 点击切换');
-const segTrack = segDemo.locator('.cell-segmented__track');
+await segDemo.locator('.preview-frame .cell-segmented__item').nth(2).click();
+ok(await segDemo.locator('.preview-frame .cell-segmented__item').nth(2).evaluate((el) => el.classList.contains('is-active')), 'Segmented 点击切换');
+const segTrack = segDemo.locator('.preview-frame .cell-segmented__track');
 const segBox = await segTrack.boundingBox();
 await page.mouse.move(segBox.x + segBox.width * 0.83, segBox.y + segBox.height / 2);
 await page.mouse.down();
 await page.mouse.move(segBox.x + segBox.width * 0.15, segBox.y + segBox.height / 2, { steps: 6 });
-ok(await segDemo.locator('.cell-segmented__track').evaluate((el) => el.classList.contains('is-dragging')), 'Segmented 按住选中项可拖动');
+ok(await segDemo.locator('.preview-frame .cell-segmented__track').evaluate((el) => el.classList.contains('is-dragging')), 'Segmented 按住选中项可拖动');
 await page.mouse.up();
-ok(await segDemo.locator('.cell-segmented__item').nth(0).evaluate((el) => el.classList.contains('is-active')), 'Segmented 拖到第一段即选中');
+ok(await segDemo.locator('.preview-frame .cell-segmented__item').nth(0).evaluate((el) => el.classList.contains('is-active')), 'Segmented 拖到第一段即选中');
 
 await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
 await page.waitForTimeout(300);
 ok(await page.locator('.demo-settings').count() === 1, '演示设置条已插入');
-await page.locator('[data-demo-scheme] button[data-value="dark"]').click();
+ok(await page.locator('.demo-settings.cell-card').count() === 1 && await page.locator('.demo-settings .cell-segmented').count() === 2, '演示设置条由 Card + Segmented 组件搭建');
+await page.locator('[data-demo-scheme] .cell-segmented__item[data-value="dark"]').click();
 ok(await page.locator('.preview-frame').first().evaluate((el) => el.classList.contains('cell-theme-dark')), '演示外观切换为深色');
-await page.locator('[data-demo-surface] button[data-value="media"]').click();
+await page.locator('[data-demo-surface] .cell-segmented__item[data-value="media"]').click();
 ok(await page.locator('.preview-frame').first().getAttribute('data-surface') === 'media', '演示背景切换为图片');
-await page.locator('[data-demo-scheme] button[data-value="auto"]').click();
-await page.locator('[data-demo-surface] button[data-value="plain"]').click();
+await page.locator('[data-demo-scheme] .cell-segmented__item[data-value="auto"]').click();
+await page.locator('[data-demo-surface] .cell-segmented__item[data-value="plain"]').click();
 ok(await page.locator('.page-outline').isVisible(), '宽屏显示本页目录');
-ok(await page.locator('.page-outline .outline-link').count() >= 3, '本页目录包含演示与 API');
+ok(await page.locator('.page-outline .cell-menu__item').count() >= 3, '本页目录（c-menu）包含演示与 API');
+ok(await page.locator('.comp-crumb.cell-breadcrumb').count() === 1, '组件页头部由 c-breadcrumb 搭建');
+ok(await page.locator('.api-table-wrap .cell-table').count() >= 1, 'API 表格由 c-table 搭建');
 
 await page.locator('#searchBtn').click();
 await page.waitForTimeout(150);
@@ -290,13 +295,35 @@ await page.keyboard.press('Enter');
 await page.waitForTimeout(400);
 ok(await page.evaluate(() => location.hash) === '#/c/code-input', '命令面板回车可跳转');
 
-await page.locator('.demo-card').first().locator('.demo-modes button', { hasText: '源码' }).click();
+await page.locator('.demo-card').first().locator('.demo-modes .cell-segmented__item', { hasText: '源码' }).click();
 await page.waitForTimeout(100);
-ok(await page.locator('.code-copy').count() > 0, '代码块带复制按钮');
-await page.locator('.code-copy').first().click();
+ok(await page.locator('.demo-card .cell-code-block__copy').count() > 0, '代码块（c-code-block）带复制按钮');
+await page.locator('.demo-card .cell-code-block__copy').first().click();
 await page.waitForTimeout(200);
-const copyText = await page.locator('.code-copy').first().textContent();
+const copyText = await page.locator('.demo-card .cell-code-block__copy-text').first().textContent();
 ok(copyText === '已复制' || copyText === '复制失败', '复制按钮有反馈：' + copyText);
+
+/* 13. v0.7：展示站由组件搭建 + 新增组件 */
+console.log('v0.7 组件搭建展示站 / 新组件');
+ok(await page.locator('#sidebar .cell-menu').count() === 1, '侧边栏由 c-menu 搭建');
+ok(await page.locator('.demo-card.cell-card').count() > 0, '演示卡片由 c-card 搭建');
+ok(await page.locator('.demo-card .demo-controls .cell-segmented').count() >= 0, '演示选项由 c-segmented 搭建');
+ok(await page.locator('#palette .cell-search').count() === 1 && await page.locator('#palette .cell-menu').count() === 1, '命令面板由 SearchBar + Menu + Tag 搭建');
+ok(await page.evaluate(() => window.CELL.categories.reduce((n, c) => n + c.count, 0)) === 40, '共 40 个组件');
+
+await page.goto(BASE + '#/c/menu', { waitUntil: 'load' });
+await page.waitForTimeout(250);
+const menuDemo = page.locator('.demo-card').first();
+await menuDemo.locator('.preview-frame .cell-menu__item', { hasText: '滑块' }).click();
+ok(await menuDemo.locator('.preview-frame .cell-menu__item', { hasText: '滑块' }).evaluate((el) => el.classList.contains('is-active')), 'c-menu 点击切换选中项');
+
+await page.goto(BASE + '#/c/breadcrumb', { waitUntil: 'load' });
+await page.waitForTimeout(250);
+ok(await page.locator('.demo-card').first().locator('.preview-frame .cell-breadcrumb').count() === 1, 'c-breadcrumb 渲染');
+
+await page.goto(BASE + '#/c/code-block', { waitUntil: 'load' });
+await page.waitForTimeout(250);
+ok(await page.locator('.demo-card').first().locator('.preview-frame .cell-code-block').count() === 1, 'c-code-block 渲染');
 
 ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
 

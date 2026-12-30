@@ -5,7 +5,7 @@
     <!-- Icon -->
     <view class="section">
       <view class="section__title">Icon 图标</view>
-      <view class="section__desc">45 个内置单线图标（name），支持 size / color / spin / 图片 src</view>
+      <view class="section__desc">48 个内置单线图标（name），支持 size / color / spin / 图片 src</view>
       <view class="demo-box">
         <view class="icon-grid">
           <view wx:for="{{iconNames}}" wx:key="*this" class="icon-cell">

@@ -1,13 +1,13 @@
 /* Cell UI 展示站 · 数据核心：注册表 + HTML 构建器（与 WXML 结构一一对应） */
 (function () {
   window.CELL = {
-    version: '0.6.3',
+    version: '0.7.0',
     categories: [
       { id: 'basic', name: '基础', en: 'Basic', desc: '图标、按钮、分割线、单元格', count: 5, components: ['icon', 'button', 'divider', 'cell'] },
       { id: 'form', name: '表单输入', en: 'Form', desc: '输入、选择、滑动、开关、校验', count: 15, components: ['input', 'textarea', 'code-input', 'search-bar', 'stepper', 'select', 'segmented', 'switch', 'slider', 'checkbox', 'radio', 'form'] },
-      { id: 'data', name: '数据展示', en: 'Data', desc: '卡片、表格、标签、徽标、头像、进度', count: 6, components: ['card', 'table', 'tag', 'badge', 'avatar', 'progress'] },
+      { id: 'data', name: '数据展示', en: 'Data', desc: '卡片、表格、标签、徽标、头像、进度、代码块', count: 7, components: ['card', 'table', 'tag', 'badge', 'avatar', 'progress', 'code-block'] },
       { id: 'feedback', name: '反馈', en: 'Feedback', desc: '弹窗、弹出层、抽屉、动作面板、提示条、轻提示、加载', count: 7, components: ['dialog', 'popup', 'drawer', 'action-sheet', 'alert', 'toast', 'loading'] },
-      { id: 'navigation', name: '导航', en: 'Navigation', desc: '顶部导航、标签页、底部标签栏', count: 3, components: ['nav-bar', 'tabs', 'tab-bar'] },
+      { id: 'navigation', name: '导航', en: 'Navigation', desc: '顶部导航、标签页、菜单、面包屑、底部标签栏', count: 5, components: ['nav-bar', 'tabs', 'menu', 'breadcrumb', 'tab-bar'] },
       { id: 'glass', name: '液态玻璃', en: 'Liquid Glass', desc: 'WebGL 真折射玻璃引擎', count: 1, components: ['liquid-glass', 'glass-guide'] },
     ],
     components: {},
@@ -43,13 +43,17 @@
     o = o || {};
     var cls = ['cell-btn', 'cell-btn--' + (o.type || 'default'), 'cell-btn--' + (o.size || 'default'),
       o.round ? 'is-round' : '', o.plain ? 'is-plain' : '', o.block ? 'is-block' : '',
-      o.circle ? 'is-circle' : '', o.disabled ? 'is-disabled' : '', o.loading ? 'is-loading' : '']
+      o.circle ? 'is-circle' : '', o.disabled ? 'is-disabled' : '', o.loading ? 'is-loading' : '', o.cls || '']
       .filter(Boolean).join(' ');
     var lead = o.loading
       ? '<div class="cell-btn__spinner"></div>'
       : o.icon ? ic(o.icon, 'cell-btn__icon') : '';
+    var inner = lead + (o.circle ? '' : '<div class="cell-btn__text">' + esc(text) + '</div>');
+    if (o.href) {
+      return '<a class="' + cls + '" href="' + attrs(o.href) + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' + inner + '</a>';
+    }
     var extra = (o.attrs ? ' ' + o.attrs : '') + ' role="button"';
-    return '<div class="' + cls + '"' + extra + '>' + lead + (o.circle ? '' : '<div class="cell-btn__text">' + esc(text) + '</div>') + '</div>';
+    return '<div class="' + cls + '"' + extra + '>' + inner + '</div>';
   }
 
   function divider(o) {
@@ -238,10 +242,10 @@
 
   function searchEl(o) {
     o = o || {};
-    return '<div class="cell-search ' + (o.focused ? 'is-focus' : '') + ' ' + (o.disabled ? 'is-disabled' : '') + ' ' + (o.readonly ? 'is-readonly' : '') + '">' +
+    return '<div class="cell-search ' + (o.focused ? 'is-focus ' : '') + (o.disabled ? 'is-disabled ' : '') + (o.readonly ? 'is-readonly ' : '') + (o.cls || '') + '">' +
       '<div class="cell-search__field">' +
       ic('search', 'cell-search__icon') +
-      '<input class="cell-search__inner" value="' + attrs(o.value || '') + '" placeholder="' + attrs(o.placeholder || '搜索') + '"' + (o.disabled ? ' disabled' : '') + (o.readonly ? ' readonly' : '') + ' />' +
+      '<input class="cell-search__inner" value="' + attrs(o.value || '') + '" placeholder="' + attrs(o.placeholder || '搜索') + '"' + (o.disabled ? ' disabled' : '') + (o.readonly ? ' readonly' : '') + (o.inputAttrs ? ' ' + o.inputAttrs : '') + ' />' +
       (o.clearable ? ic('close', 'cell-search__clear') : '') +
       '</div>' +
       (o.showCancel ? '<div class="cell-search__cancel">' + esc(o.cancelText || '取消') + '</div>' : '') +
@@ -293,16 +297,16 @@
   function cardEl(o, inner) {
     o = o || {};
     var glass = o.glass || 'regular';
-    var cls = 'cell-card cell-card--' + glass;
+    var cls = ['cell-card', 'cell-card--' + glass, o.cls || ''];
     if (glass === 'none') {
-      if (o.shadow) cls += ' cell-card--' + o.shadow;
-      if (o.border !== false) cls += ' has-border';
+      if (o.shadow) cls.push('cell-card--' + o.shadow);
+      if (o.border !== false) cls.push('has-border');
     }
     var header = (o.title || o.extra)
       ? '<div class="cell-card__header">' + (o.title ? '<span class="cell-card__title">' + esc(o.title) + '</span>' : '') +
         '<div class="cell-card__extra">' + (o.extra ? '<span>' + esc(o.extra) + '</span>' : '') + '</div></div>'
       : '';
-    return '<div class="' + cls + '"' + (o.radius ? ' style="border-radius:' + o.radius + 'px"' : '') + '>' +
+    return '<div class="' + cls.filter(Boolean).join(' ') + '"' + (o.attrs ? ' ' + o.attrs : '') + (o.radius ? ' style="border-radius:' + o.radius + 'px"' : '') + '>' +
       header + '<div class="cell-card__body"' + (o.padding ? ' style="padding:' + o.padding + '"' : '') + '>' + (inner || '') + '</div></div>';
   }
 
@@ -317,11 +321,12 @@
         if ((list[i].value !== undefined ? list[i].value : list[i].label) === o.value) { activeIdx = i; break; }
       }
     }
-    return '<div class="cell-tabs cell-tabs--' + (o.type || 'line') + ' ' + (o.scrollable ? 'is-scrollable' : '') + '" data-tabs>' +
+    return '<div class="cell-tabs cell-tabs--' + (o.type || 'line') + ' ' + (o.scrollable ? 'is-scrollable ' : '') + (o.cls || '') + '" data-tabs' + (o.attrs ? ' ' + o.attrs : '') + '>' +
       '<div class="cell-tabs__scroll"><div class="cell-tabs__inner">' +
       '<div class="cell-tabs__indicator"></div>' +
       list.map(function (t, i) {
-        return '<div class="cell-tabs__item ' + (i === activeIdx ? 'is-active' : '') + '" data-tab-index="' + i + '">' +
+        var tVal = t.value !== undefined ? t.value : t.label;
+        return '<div class="cell-tabs__item ' + (i === activeIdx ? 'is-active' : '') + '" data-tab-index="' + i + '" data-tab-value="' + attrs(tVal) + '">' +
           '<span class="cell-tabs__label">' + esc(t.label) + '</span>' +
           (t.badge ? '<span class="cell-tabs__badge">' + esc(t.badge) + '</span>' : '') + '</div>';
       }).join('') +
@@ -489,6 +494,122 @@
     return '<div class="cell-table cell-table--' + (o.size || 'default') + ' ' + (o.border !== false ? 'is-border' : '') + '">' + head + body + '</div>';
   }
 
+  function segmentedEl(o) {
+    o = o || {};
+    var options = o.options || [];
+    var val = o.value;
+    var idx = o.activeIndex !== undefined ? o.activeIndex : 0;
+    if (o.activeIndex === undefined && val !== undefined) {
+      options.forEach(function (opt, i) { if (String(opt[0]) === String(val)) idx = i; });
+    }
+    var count = options.length || 1;
+    var w = 100 / count;
+    var cls = ['cell-segmented', o.size === 'small' ? 'cell-segmented--small' : '', o.disabled ? 'is-disabled' : '', o.cls || ''].filter(Boolean).join(' ');
+    return '<div class="' + cls + '" data-segmented data-count="' + count + '" data-active="' + idx + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' +
+      '<div class="cell-segmented__track">' +
+      '<div class="cell-segmented__lens" style="left:' + (idx * w).toFixed(4) + '%;width:' + w.toFixed(4) + '%"></div>' +
+      options.map(function (opt, i) {
+        var meta = opt[2] || {};
+        var itemCls = 'cell-segmented__item' + (i === idx ? ' is-active' : '') + (meta.disabled ? ' is-disabled' : '');
+        return '<div class="' + itemCls + '" data-seg-index="' + i + '" data-value="' + attrs(opt[0]) + '">' +
+          (meta.icon ? ic(meta.icon, 'cell-segmented__icon') : '') +
+          '<span class="cell-segmented__label">' + esc(opt[1]) + '</span></div>';
+      }).join('') +
+      '</div></div>';
+  }
+
+  function menuEl(o) {
+    o = o || {};
+    var items = (o.items || []).map(function (raw) {
+      return raw && typeof raw === 'object' ? raw : { label: String(raw) };
+    });
+    var cur = -1;
+    if (o.activeIndex !== undefined) cur = o.activeIndex;
+    else {
+      items.forEach(function (it, i) {
+        var isGroup = !!(it.group || it.type === 'group');
+        var val = it.value !== undefined && it.value !== null ? it.value : it.label;
+        if (!isGroup && String(val) === String(o.value)) cur = i;
+      });
+    }
+    var cls = ['cell-menu', 'cell-menu--' + (o.size || 'default'), o.disabled ? 'is-disabled' : '', o.cls || ''].filter(Boolean).join(' ');
+    var html = '<div class="' + cls + '"' + (o.attrs ? ' ' + o.attrs : '') + '>';
+    items.forEach(function (it, i) {
+      if (it.group || it.type === 'group') {
+        html += '<div class="cell-menu__group"><div class="cell-menu__group-label">' +
+          (it.icon ? ic(it.icon, 'cell-menu__group-ic') : '') +
+          '<span class="cell-menu__group-text">' + esc(it.label || '') + '</span></div>' +
+          (it.extra !== undefined && it.extra !== '' && it.extra !== null ? '<span class="cell-menu__group-extra">' + esc(it.extra) + '</span>' : '') +
+          '</div>';
+        return;
+      }
+      var value = it.value !== undefined && it.value !== null ? it.value : (it.label || '');
+      html += '<div class="cell-menu__item' + (i === cur ? ' is-active' : '') + (it.disabled ? ' is-disabled' : '') + '" data-menu-index="' + i + '" data-value="' + attrs(value) + '" role="menuitem">' +
+        (it.icon ? ic(it.icon, 'cell-menu__icon') : '') +
+        '<div class="cell-menu__main"><div class="cell-menu__row"><span class="cell-menu__label">' + esc(it.label || '') + '</span>' +
+        (it.badge !== undefined && it.badge !== '' && it.badge !== null ? '<span class="cell-menu__badge">' + esc(it.badge) + '</span>' : '') +
+        '</div>' +
+        (it.desc ? '<span class="cell-menu__desc">' + esc(it.desc) + '</span>' : '') + '</div>' +
+        (it.tag ? '<span class="cell-menu__tag">' + esc(it.tag) + '</span>' : '') +
+        (it.extra !== undefined && it.extra !== '' && it.extra !== null ? '<span class="cell-menu__extra">' + esc(it.extra) + '</span>' : '') +
+        '</div>';
+    });
+    if (!items.length) html += '<div class="cell-menu__empty">' + esc(o.emptyText || '暂无选项') + '</div>';
+    return html + '</div>';
+  }
+
+  function breadcrumbEl(o) {
+    o = o || {};
+    var items = (o.items || []).map(function (raw) {
+      return raw && typeof raw === 'object' ? raw : { label: String(raw) };
+    });
+    var sep = o.separator || '/';
+    var html = '<div class="cell-breadcrumb cell-breadcrumb--' + (o.size || 'default') + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs ? ' ' + o.attrs : '') + '>';
+    items.forEach(function (it, i) {
+      var last = i === items.length - 1;
+      var inner = (it.icon ? ic(it.icon, 'cell-breadcrumb__icon') : '') +
+        '<span class="cell-breadcrumb__label">' + esc(it.label || '') + '</span>';
+      if (!last && it.href) {
+        html += '<a class="cell-breadcrumb__item' + (it.disabled ? ' is-disabled' : '') + '" href="' + attrs(it.href) + '">' + inner + '</a>';
+      } else {
+        html += '<div class="cell-breadcrumb__item' + (last ? ' is-current' : '') + (it.disabled ? ' is-disabled' : '') + '"' +
+          (!last ? ' data-crumb-index="' + i + '" role="link"' : '') + '>' + inner + '</div>';
+      }
+      if (!last) html += '<span class="cell-breadcrumb__sep">' + esc(sep) + '</span>';
+    });
+    return html + '</div>';
+  }
+
+  function codeBlockEl(o) {
+    o = o || {};
+    var copyable = o.copyable !== false;
+    var head = '';
+    if (o.title || o.lang || copyable) {
+      head = '<div class="cell-code-block__head">' +
+        '<div class="cell-code-block__title">' +
+        (o.title ? ic('doc', 'cell-code-block__file-ic') + '<span class="cell-code-block__file">' + esc(o.title) + '</span>' : '') +
+        (o.lang ? '<span class="cell-code-block__lang">' + esc(o.lang) + '</span>' : '') +
+        '</div>' +
+        (copyable ? '<button type="button" class="cell-code-block__copy" data-copy aria-label="复制代码"><span class="cell-code-block__copy-ic cell-ic cell-ic--copy"></span><span class="cell-code-block__copy-text">' + esc(o.copyText || '复制') + '</span></button>' : '') +
+        '</div>';
+    }
+    return '<div class="cell-code-block' + (o.cls ? ' ' + o.cls : '') + '"' + (o.attrs ? ' ' + o.attrs : '') + '>' + head +
+      '<pre class="cell-code-block__pre"><code class="cell-code-block__code">' + esc(o.code || '') + '</code></pre></div>';
+  }
+
+  function setSegmented(seg, index) {
+    if (!seg) return;
+    var items = seg.querySelectorAll('.cell-segmented__item');
+    var count = Number(seg.dataset.count) || items.length || 1;
+    items.forEach(function (it, i) { it.classList.toggle('is-active', i === index); });
+    seg.dataset.active = String(index);
+    var lens = seg.querySelector('.cell-segmented__lens');
+    if (lens) {
+      lens.style.left = (index * 100 / count).toFixed(4) + '%';
+      lens.style.width = (100 / count).toFixed(4) + '%';
+    }
+  }
+
   window.H = {
     esc: esc,
     ic: ic,
@@ -528,5 +649,10 @@
     formEl: formEl,
     formItemEl: formItemEl,
     tableEl: tableEl,
+    segmentedEl: segmentedEl,
+    menuEl: menuEl,
+    breadcrumbEl: breadcrumbEl,
+    codeBlockEl: codeBlockEl,
+    setSegmented: setSegmented,
   };
 })();

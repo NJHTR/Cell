@@ -22,6 +22,13 @@
   function siteTheme() {
     return document.documentElement.classList.contains('cell-theme-dark') ? 'dark' : 'light';
   }
+  function setSegByValue(seg, value) {
+    if (!seg) return;
+    var items = seg.querySelectorAll('.cell-segmented__item');
+    var idx = 0;
+    items.forEach(function (it, i) { if (String(it.dataset.value) === String(value)) idx = i; });
+    H.setSegmented(seg, idx);
+  }
   function applyDemoSettings() {
     var scheme = settings.scheme || siteTheme();
     document.querySelectorAll('.preview-frame').forEach(function (frame) {
@@ -29,32 +36,34 @@
       frame.classList.toggle('cell-theme-light', scheme === 'light');
       frame.dataset.surface = frame.classList.contains('is-plain') ? 'plain' : settings.surface;
     });
-    document.querySelectorAll('[data-demo-scheme] button').forEach(function (b) {
-      b.classList.toggle('is-on', (b.dataset.value || 'auto') === (settings.scheme || 'auto'));
-    });
-    document.querySelectorAll('[data-demo-surface] button').forEach(function (b) {
-      b.classList.toggle('is-on', b.dataset.value === settings.surface);
-    });
+    // 演示设置条本身也是 c-segmented 组件
+    setSegByValue(document.querySelector('[data-demo-scheme]'), settings.scheme || 'auto');
+    setSegByValue(document.querySelector('[data-demo-surface]'), settings.surface);
   }
   function insertDemoSettings(wrap) {
     if (!wrap || wrap.querySelector('.demo-settings')) return;
     var demos = wrap.querySelector('.demos');
     if (!demos) return;
-    var bar = document.createElement('div');
-    bar.className = 'demo-settings demo-box';
-    bar.innerHTML =
-      '<div class="demo-controls">' +
-      '<div class="ctrl-group"><span class="ctrl-label">演示外观</span><span class="seg" data-demo-scheme>' +
-      '<button type="button" data-value="auto">跟随站点</button><button type="button" data-value="light">浅色</button><button type="button" data-value="dark">深色</button></span></div>' +
-      '<div class="ctrl-group"><span class="ctrl-label">演示背景</span><span class="seg" data-demo-surface>' +
-      '<button type="button" data-value="plain">纯色</button><button type="button" data-value="media">图片</button></span></div>' +
-      '</div>' +
-      '<div class="demo-settings__hint">切换外观与背景，检验玻璃在深浅主题与图片上的表现</div>';
+    var holder = document.createElement('div');
+    holder.innerHTML = H.cardEl({ glass: 'none', cls: 'demo-settings', padding: '10px 14px' },
+      '<div class="demo-settings__row">' +
+        '<div class="ctrl-group"><span class="ctrl-label">演示外观</span>' +
+          H.segmentedEl({ options: [['auto', '跟随站点'], ['light', '浅色'], ['dark', '深色']], value: settings.scheme || 'auto', size: 'small', attrs: 'data-demo-scheme' }) +
+        '</div>' +
+        '<div class="ctrl-group"><span class="ctrl-label">演示背景</span>' +
+          H.segmentedEl({ options: [['plain', '纯色'], ['media', '图片']], value: settings.surface, size: 'small', attrs: 'data-demo-surface' }) +
+        '</div>' +
+        '<div class="demo-settings__hint">切换外观与背景，检验玻璃在深浅主题与图片上的表现</div>' +
+      '</div>');
+    var bar = holder.firstElementChild;
     bar.addEventListener('click', function (e) {
-      var btn = e.target.closest('button[data-value]');
-      if (!btn) return;
-      if (btn.closest('[data-demo-scheme]')) settings.scheme = btn.dataset.value === 'auto' ? null : btn.dataset.value;
-      else if (btn.closest('[data-demo-surface]')) settings.surface = btn.dataset.value;
+      var item = e.target.closest('.cell-segmented__item');
+      if (!item || item.classList.contains('is-disabled')) return;
+      var seg = item.closest('.cell-segmented');
+      if (!seg) return;
+      H.setSegmented(seg, Number(item.dataset.segIndex));
+      if (seg.hasAttribute('data-demo-scheme')) settings.scheme = item.dataset.value === 'auto' ? null : item.dataset.value;
+      else if (seg.hasAttribute('data-demo-surface')) settings.surface = item.dataset.value;
       saveSettings();
       applyDemoSettings();
     });
@@ -69,19 +78,19 @@
     var outline = wrap && wrap.querySelector('.page-outline');
     if (!outline) return;
     if (spyObserver) { spyObserver.disconnect(); spyObserver = null; }
-    var links = Array.prototype.slice.call(outline.querySelectorAll('.outline-link'));
+    var items = Array.prototype.slice.call(outline.querySelectorAll('.cell-menu__item'));
     outline.addEventListener('click', function (e) {
-      var btn = e.target.closest('.outline-link[data-target]');
-      if (!btn) return;
-      var target = document.getElementById(btn.dataset.target);
+      var item = e.target.closest('.cell-menu__item');
+      if (!item) return;
+      var target = document.getElementById(item.dataset.value);
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     function setActive(id) {
-      links.forEach(function (l) { l.classList.toggle('is-active', l.dataset.target === id); });
+      items.forEach(function (l) { l.classList.toggle('is-active', l.dataset.value === id); });
     }
     var targets = Array.prototype.slice.call(wrap.querySelectorAll('[data-spy]'));
     if (!targets.length || !('IntersectionObserver' in window)) return;
-    setActive(targets[0].id);
+    if (targets[0].id) setActive(targets[0].id);
     spyObserver = new IntersectionObserver(function (entries) {
       var visible = entries.filter(function (en) { return en.isIntersecting; })
         .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; })[0];
@@ -110,17 +119,24 @@
 
   /* ---------------- 代码块「复制」 ---------------- */
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-copy]');
+    var btn = e.target.closest('.cell-code-block__copy');
     if (!btn) return;
-    var block = btn.closest('.code-block');
-    var codeEl = block && block.querySelector('pre code');
+    var block = btn.closest('.cell-code-block');
+    var codeEl = block && block.querySelector('.cell-code-block__code');
     if (!codeEl) return;
     var text = codeEl.textContent;
+    var textEl = btn.querySelector('.cell-code-block__copy-text');
+    var icEl = btn.querySelector('.cell-code-block__copy-ic');
     function done(ok) {
-      btn.textContent = ok ? '已复制' : '复制失败';
-      btn.classList.toggle('is-done', ok);
-      clearTimeout(btn.__copyTimer);
-      btn.__copyTimer = setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('is-done'); }, 1400);
+      block.classList.toggle('is-copied', ok);
+      if (textEl) textEl.textContent = ok ? '已复制' : '复制失败';
+      if (icEl) icEl.className = 'cell-code-block__copy-ic cell-ic cell-ic--' + (ok ? 'check' : 'copy');
+      clearTimeout(block.__copyTimer);
+      block.__copyTimer = setTimeout(function () {
+        block.classList.remove('is-copied');
+        if (textEl) textEl.textContent = '复制';
+        if (icEl) icEl.className = 'cell-code-block__copy-ic cell-ic cell-ic--copy';
+      }, 1400);
     }
     function fallback() {
       try {
@@ -142,8 +158,19 @@
 
   /* ---------------- ⌘K / Ctrl K 命令面板 ---------------- */
   var palette = document.getElementById('palette');
-  var paletteInput = document.getElementById('paletteInput');
-  var paletteList = document.getElementById('paletteList');
+  if (palette) {
+    palette.innerHTML =
+      '<div class="palette__mask" data-palette-close></div>' +
+      '<div class="palette__panel" role="dialog" aria-modal="true" aria-label="站内搜索">' +
+        '<div class="palette__field">' +
+          H.searchEl({ placeholder: '搜索组件、示例或属性…', clearable: true, cls: 'palette__search', inputAttrs: 'id="paletteInput" autocomplete="off" spellcheck="false"' }) +
+          H.tag('Esc', { size: 'small', type: 'info', effect: 'light', round: true, cls: 'palette__esc' }) +
+        '</div>' +
+        '<div class="palette__list" id="paletteList"></div>' +
+      '</div>';
+  }
+  var paletteInput = palette && palette.querySelector('#paletteInput');
+  var paletteList = palette && palette.querySelector('#paletteList');
   var searchBtn = document.getElementById('searchBtn');
   var paletteIndex = [];
   var paletteResults = [];
@@ -211,20 +238,22 @@
     }
     paletteActive = 0;
     if (!paletteResults.length) {
-      paletteList.innerHTML = '<div class="palette__empty">没有匹配的组件、示例或属性</div>';
+      paletteList.innerHTML = H.menuEl({ items: [], emptyText: '没有匹配的组件、示例或属性', size: 'small' });
       return;
     }
-    paletteList.innerHTML = paletteResults.map(function (en, i) {
-      return '<button type="button" class="palette__item' + (i === 0 ? ' is-active' : '') + '" data-index="' + i + '">' +
-        '<span class="palette__type">' + H.esc(en.type) + '</span>' +
-        '<span class="palette__text"><span class="palette__title">' + H.esc(en.title) + '</span><span class="palette__detail">' + H.esc(en.detail) + '</span></span>' +
-        '</button>';
-    }).join('');
+    paletteList.innerHTML = H.menuEl({
+      items: paletteResults.map(function (en, i) {
+        return { label: en.title, desc: en.detail, tag: en.type, value: String(i) };
+      }),
+      value: '0',
+      size: 'small',
+      attrs: 'data-palette-menu',
+    });
   }
   function setPaletteActive(index) {
     if (!paletteResults.length) return;
     paletteActive = (index + paletteResults.length) % paletteResults.length;
-    paletteList.querySelectorAll('.palette__item').forEach(function (el, i) {
+    paletteList.querySelectorAll('.cell-menu__item').forEach(function (el, i) {
       el.classList.toggle('is-active', i === paletteActive);
       if (i === paletteActive) { try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
     });
@@ -262,12 +291,22 @@
   if (palette) {
     palette.addEventListener('click', function (e) {
       if (e.target.closest('[data-palette-close]')) { closePalette(); return; }
-      var item = e.target.closest('.palette__item');
-      if (item) goToResult(paletteResults[Number(item.dataset.index)]);
+      var clearBtn = e.target.closest('.cell-search__clear');
+      if (clearBtn) { paletteInput.value = ''; renderPalette(); paletteInput.focus(); return; }
+      var item = e.target.closest('.cell-menu__item');
+      if (item) goToResult(paletteResults[Number(item.dataset.value)]);
     });
     paletteList.addEventListener('pointermove', function (e) {
-      var item = e.target.closest('.palette__item');
-      if (item) setPaletteActive(Number(item.dataset.index));
+      var item = e.target.closest('.cell-menu__item');
+      if (item) setPaletteActive(Number(item.dataset.value));
+    });
+    paletteInput.addEventListener('focus', function () {
+      var box = paletteInput.closest('.cell-search');
+      if (box) box.classList.add('is-focus');
+    });
+    paletteInput.addEventListener('blur', function () {
+      var box = paletteInput.closest('.cell-search');
+      if (box) box.classList.remove('is-focus');
     });
     paletteInput.addEventListener('input', renderPalette);
     paletteInput.addEventListener('keydown', function (e) {

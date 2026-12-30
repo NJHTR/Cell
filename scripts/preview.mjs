@@ -250,6 +250,25 @@ const sliderHtml = (percent, value, o = {}) => `
   ${o.showValue ? `<span class="cell-slider__value">${value}</span>` : ''}
 </div>`;
 
+const menuHtml = (items, active) => `
+<div class="cell-menu">
+  ${items.map((it) => it.group
+    ? `<div class="cell-menu__group"><div class="cell-menu__group-label"><span class="cell-menu__group-text">${esc(it.label)}</span></div>${it.extra ? `<span class="cell-menu__group-extra">${esc(it.extra)}</span>` : ''}</div>`
+    : `<div class="cell-menu__item ${it.value === active ? 'is-active' : ''} ${it.disabled ? 'is-disabled' : ''}">${it.icon ? `<div class="cell-ic cell-ic--${it.icon} cell-menu__icon"></div>` : ''}<div class="cell-menu__main"><div class="cell-menu__row"><span class="cell-menu__label">${esc(it.label)}</span>${it.badge ? `<span class="cell-menu__badge">${it.badge}</span>` : ''}</div>${it.desc ? `<span class="cell-menu__desc">${esc(it.desc)}</span>` : ''}</div>${it.tag ? `<span class="cell-menu__tag">${esc(it.tag)}</span>` : ''}${it.extra ? `<span class="cell-menu__extra">${esc(it.extra)}</span>` : ''}</div>`
+  ).join('')}
+</div>`;
+
+const breadcrumbHtml = (items, sep = '/', small) => `
+<div class="cell-breadcrumb ${small ? 'cell-breadcrumb--small' : ''}">
+  ${items.map((it, i) => `<div class="cell-breadcrumb__item ${i === items.length - 1 ? 'is-current' : ''} ${it.disabled ? 'is-disabled' : ''}">${it.icon ? `<div class="cell-ic cell-ic--${it.icon} cell-breadcrumb__icon"></div>` : ''}<span class="cell-breadcrumb__label">${esc(it.label)}</span></div>${i < items.length - 1 ? `<span class="cell-breadcrumb__sep">${esc(sep)}</span>` : ''}`).join('')}
+</div>`;
+
+const codeBlockHtml = (o) => `
+<div class="cell-code-block">
+  ${(o.title || o.lang || o.copyable !== false) ? `<div class="cell-code-block__head"><div class="cell-code-block__title">${o.title ? `<div class="cell-ic cell-ic--doc cell-code-block__file-ic"></div><span class="cell-code-block__file">${esc(o.title)}</span>` : ''}${o.lang ? `<span class="cell-code-block__lang">${esc(o.lang)}</span>` : ''}</div>${o.copyable !== false ? `<div class="cell-code-block__copy"><div class="cell-ic cell-ic--copy cell-code-block__copy-ic"></div><span class="cell-code-block__copy-text">复制</span></div>` : ''}</div>` : ''}
+  <div class="cell-code-block__pre"><span class="cell-code-block__code">${esc(o.code)}</span></div>
+</div>`;
+
 const checkboxHtml = (label, checked, disabled) =>
   `<div class="cell-checkbox ${checked ? 'is-checked' : ''} ${disabled ? 'is-disabled' : ''}"><div class="cell-checkbox__box">${checked ? '<div class="cell-ic cell-ic--check cell-checkbox__mark"></div>' : ''}</div><div class="cell-checkbox__label">${esc(label)}</div></div>`;
 
@@ -336,22 +355,22 @@ function pageShell(nav, body, tall) {
 
 function homePage() {
   const groups = [
-    ['基础', [['Icon 图标', 'star', '45 个内置单线图标 · 支持图片 src'], ['Button 按钮', 'check-circle', '4 种类型 · 3 种尺寸 · 朴素 / 圆形 / 加载 / 禁用'], ['Divider 分割线 · Cell 单元格', 'grid', '内容位置 / 虚线 / 单元格组']]],
+    ['基础', [['Icon 图标', 'star', '48 个内置单线图标 · 支持图片 src'], ['Button 按钮', 'check-circle', '4 种类型 · 3 种尺寸 · 朴素 / 圆形 / 加载 / 禁用'], ['Divider 分割线 · Cell 单元格', 'grid', '内容位置 / 虚线 / 单元格组']]],
     ['表单输入', [['Input 输入框', 'edit', '文本 / 密码 / 数字 · 图标 / 清空 / 对齐'], ['Textarea 文本域 · CodeInput 验证码', 'doc', '多行文本 · 字数统计 / 分格验证码'], ['SearchBar 搜索栏 · Stepper 步进器', 'search', '胶囊搜索框 / 数字加减'], ['Select 选择器 · Segmented · Switch · Slider', 'filter', '底部选项面板 / 可拖动分段 / 开关 / 滑块'], ['Checkbox · Radio · Form', 'settings', '复选 / 单选 / 表单校验']]],
-    ['数据展示', [['Card 卡片', 'book', 'regular / clear / control / none'], ['Table 表格', 'grid', '列定义 · 斑马纹 · 可点击行 · 空状态'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '头像 / 四种状态进度']]],
+    ['数据展示', [['Card 卡片', 'book', 'regular / clear / control / none'], ['Table 表格', 'grid', '列定义 · 斑马纹 · 可点击行 · 空状态'], ['Tag 标签 · Badge 徽标', 'star', '5 种语义 × 3 种效果'], ['Avatar 头像 · Progress 进度条', 'image', '头像 / 四种状态进度'], ['CodeBlock 代码块', 'copy', '文件名 / 语言 / 复制 / 横向滚动']]],
     ['反馈', [['Dialog 弹窗 · Popup 弹出层', 'chat', '中心弹窗 / 五个方向弹出'], ['ActionSheet · Drawer 抽屉', 'menu', '动作面板 / 左右侧边抽屉'], ['Alert 提示条', 'alert', '4 种语义 · 可关闭 · 自定义图标'], ['Toast 轻提示 · Loading 加载', 'refresh', '函数式调用 / 转圈']]],
-    ['导航与液态玻璃', [['NavBar 顶部导航 · Tabs 标签页', 'back', '状态栏 / 返回 / 滑动指示器'], ['TabBar 底部标签栏 · LiquidGlass', 'home', 'WebGL 液态玻璃 Dock / 玻璃容器']]],
+    ['导航与液态玻璃', [['NavBar 顶部导航 · Tabs 标签页', 'back', '状态栏 / 返回 / 滑动指示器'], ['Menu 垂直菜单 · Breadcrumb 面包屑', 'menu', '分组导航 / 层级路径'], ['TabBar 底部标签栏 · LiquidGlass', 'home', 'WebGL 液态玻璃 Dock / 玻璃容器']]],
   ];
   const body = `
   <div class="page-body">
     <div class="hero">
       <div class="hero__title">Cell UI</div>
       <div class="hero__sub">微信小程序 · Liquid Glass 液态玻璃组件库</div>
-      <div class="hero__tags">${tag('primary', 'light', '37 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
+      <div class="hero__tags">${tag('primary', 'light', '40 个组件')}${tag('success', 'light', 'WebGL 真折射')}${tag('warning', 'light', '深浅双主题')}${tag('info', 'light', '零依赖')}</div>
     </div>
     <div class="demo-box stats mt-16">
-      <div class="stats__item"><div class="stats__num">37</div><div class="stats__label">组件</div></div>
-      <div class="stats__item"><div class="stats__num">45</div><div class="stats__label">内置图标</div></div>
+      <div class="stats__item"><div class="stats__num">40</div><div class="stats__label">组件</div></div>
+      <div class="stats__item"><div class="stats__num">48</div><div class="stats__label">内置图标</div></div>
       <div class="stats__item"><div class="stats__num">3</div><div class="stats__label">WebGL 引擎</div></div>
       <div class="stats__item"><div class="stats__num">2</div><div class="stats__label">主题</div></div>
     </div>
@@ -393,7 +412,7 @@ function basicPage() {
         <div class="icon-grid">${icons.map((n) => `<div class="icon-cell"><div class="cell-ic cell-ic--${n}" style="width:22px;height:22px"></div></div>`).join('')}</div>
         <div class="row mt-12">${iconHtml('heart', 20, '#FF6B5E')}${iconHtml('star', 26, '#D98600')}${iconHtml('sparkle', 30, '#1F7AEC')}${iconHtml('search', 22, '#1E9E72')}${iconHtml('bell', 24, '#8FC6FF')}${iconHtml('refresh', 24)}</div>
       </div>`,
-      '45 个内置单线图标（name），支持 size / color / spin / 图片 src'
+      '48 个内置单线图标（name），支持 size / color / spin / 图片 src'
     )}
     ${group(
       'Button 按钮',
@@ -675,6 +694,13 @@ function dataPage() {
         ${progress(70, 'success', '', true)}
       </div>`
     )}
+    ${group(
+      'CodeBlock 代码块',
+      `<div class="demo-box col">
+        ${codeBlockHtml({ title: 'index.wxml', lang: 'WXML', code: '<c-slider value="{{value}}" min="0" max="100" bind:change="onChange" />' })}
+        ${codeBlockHtml({ title: 'index.js', lang: 'JavaScript', code: "Page({\n  data: { value: 40 },\n  onChange(e) {\n    this.setData({ value: e.detail.value });\n  },\n});" })}
+      </div>`
+    )}
   </div>`;
   return pageShell(navBar('数据展示'), body, true);
 }
@@ -757,6 +783,28 @@ function navigationPage() {
   <div class="page-body">
     ${group('NavBar 顶部导航', inlineNav('内联导航 · 左侧菜单', 'menu') + `<div class="mt-12">${inlineNav('无左侧按钮', 'none')}</div><div class="mt-12">${inlineNav('右侧插槽', 'back', false)}</div>`, '页面顶部这一条就是默认形态（fixed + 自动状态栏 + 返回）。下面是内联变体：')}
     ${group('Tabs 标签页', `<div class="demo-box">${lineTabs}<div class="muted mt-12">line 类型 · 当前：全部</div></div><div class="demo-box mt-12">${pillTabs}<div class="muted mt-12">pill 类型（玻璃分段控件，支持角标）· 当前：todo</div></div><div class="demo-box mt-12">${longTabs}<div class="muted mt-12">scrollable · 当前：本周</div></div>`)}
+    ${group(
+      'Menu 垂直菜单',
+      `<div class="demo-box">${menuHtml([
+        { group: true, label: '基础', extra: '5' },
+        { label: '图标', value: 'icon', icon: 'star', extra: 'Icon' },
+        { label: '按钮', value: 'button', icon: 'grid', extra: 'Button' },
+        { group: true, label: '表单输入', extra: '15' },
+        { label: '滑块', value: 'slider', icon: 'settings', extra: 'Slider' },
+      ], 'button')}</div>
+      <div class="demo-box mt-12">${menuHtml([
+        { label: '消息中心', value: 'msg', icon: 'bell', desc: '3 条未读通知', badge: 3, tag: '新' },
+        { label: '资料库', value: 'docs', icon: 'book', desc: '设计规范与组件文档', extra: '128' },
+        { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },
+      ], 'msg')}</div>`,
+      '分组标题 + 图标 / 说明 / 角标 / 标签 / 附加文本；受控 value 高亮当前项'
+    )}
+    ${group(
+      'Breadcrumb 面包屑',
+      `<div class="demo-box">${breadcrumbHtml([{ label: '首页', icon: 'home' }, { label: '导航' }, { label: '面包屑' }])}</div>
+      <div class="demo-box mt-12">${breadcrumbHtml([{ label: '工作台', icon: 'grid' }, { label: '归档', disabled: true }, { label: '详情' }], '›', true)}</div>`,
+      '最后一项为当前页不可点；支持图标、分隔符、禁用项与 small 尺寸'
+    )}
     ${group(
       'TabBar 底部标签栏',
       `<div class="tabbar-demo">${cssTabBar([{ icon: 'home', label: '首页' }, { icon: 'chat', label: '消息', badge: 3 }, { icon: 'doc', label: '记录' }, { icon: 'book', label: '资料' }, { icon: 'user', label: '我' }], 0)}</div>

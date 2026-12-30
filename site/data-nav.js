@@ -118,6 +118,133 @@
   });
 
   define({
+    id: 'menu', name: 'Menu', cn: '垂直菜单', cat: 'navigation', doc: 'docs/components/navigation.md',
+    summary: '垂直菜单 / 导航列表：支持分组标题（group）、图标、说明文字、角标、右侧附加文本与类型标签；受控 value 高亮当前项，可作侧边导航或页面目录。',
+    demos: [
+      {
+        title: '分组导航菜单',
+        desc: '分组标题 + 菜单项（图标 / 标题 / 英文名）；点击切换选中项（预览中可点）。',
+        controls: [
+          { key: 'active', label: '选中项', options: [['home', '首页'], ['button', '按钮'], ['slider', '滑块'], ['guide', '指南']], default: 'button' },
+          { key: 'size', label: '尺寸', options: [['default', '默认'], ['small', '小']], default: 'default' },
+        ],
+        render: function (s) {
+          var items = [
+            { group: true, label: '基础', extra: '5' },
+            { label: '图标', value: 'icon', icon: 'star', extra: 'Icon' },
+            { label: '按钮', value: 'button', icon: 'grid', extra: 'Button' },
+            { group: true, label: '表单输入', extra: '15' },
+            { label: '滑块', value: 'slider', icon: 'settings', extra: 'Slider' },
+            { label: '开关', value: 'switch', icon: 'check-circle', extra: 'Switch' },
+            { group: true, label: '液态玻璃', extra: '1' },
+            { label: '引擎指南', value: 'guide', icon: 'book', extra: 'Guide' },
+          ];
+          return '<div class="demo-box" style="width:100%;max-width:280px">' +
+            H.menuEl({ items: items, value: s.active, size: s.size }) + '</div>';
+        },
+        wxml: function (s) {
+          var sizeAttr = s.size === 'small' ? ' size="small"' : '';
+          return '<c-menu\n  items="{{menuItems}}"\n  value="{{active}}"\n  bind:change="onMenuChange"' + sizeAttr + '\n/>';
+        },
+        js: function () {
+          return "Page({\n  data: {\n    active: 'home',\n    menuItems: [\n      { group: true, label: '基础', extra: '5' },\n      { label: '图标', value: 'icon', icon: 'star', extra: 'Icon' },\n      { label: '按钮', value: 'button', icon: 'grid', extra: 'Button' },\n      { group: true, label: '表单输入', extra: '15' },\n      { label: '滑块', value: 'slider', icon: 'settings', extra: 'Slider' },\n    ],\n  },\n  onMenuChange(e) {\n    // e.detail = { value, index, item }\n    this.setData({ active: e.detail.value });\n  },\n});";
+        },
+      },
+      {
+        title: '说明 / 角标 / 标签 / 禁用',
+        desc: '菜单项可带说明（desc）、角标（badge）、类型标签（tag）与附加文本（extra）；支持 disabled 与空状态。',
+        controls: [
+          { key: 'empty', label: '空状态', options: [['', '否'], ['1', '是']], default: '' },
+        ],
+        render: function (s) {
+          var items = s.empty === '1' ? [] : [
+            { label: '消息中心', value: 'msg', icon: 'bell', desc: '3 条未读通知', badge: 3, tag: '新' },
+            { label: '资料库', value: 'docs', icon: 'book', desc: '设计规范与组件文档', extra: '128' },
+            { label: '主题设置', value: 'theme', icon: 'settings', extra: '深色' },
+            { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },
+          ];
+          return '<div class="demo-box" style="width:100%;max-width:300px">' +
+            H.menuEl({ items: items, value: 'msg', emptyText: '暂无菜单项' }) + '</div>';
+        },
+        wxml: function (s) {
+          if (s.empty === '1') return '<c-menu items="{{[]}}" empty-text="暂无菜单项" />';
+          return '<c-menu items="{{menuItems}}" value="msg" bind:change="onMenuChange" />';
+        },
+        js: function () {
+          return "Page({\n  data: {\n    menuItems: [\n      { label: '消息中心', value: 'msg', icon: 'bell', desc: '3 条未读通知', badge: 3, tag: '新' },\n      { label: '资料库', value: 'docs', icon: 'book', desc: '设计规范与组件文档', extra: '128' },\n      { label: '暂不可用', value: 'locked', icon: 'lock', desc: '即将开放', disabled: true },\n    ],\n  },\n});";
+        },
+      },
+    ],
+    api: {
+      props: [
+        ['items', '(string | { label, value?, icon?, extra?, desc?, tag?, badge?, disabled?, group? })[]', '[]', '菜单项；{ group: true } 为分组标题（可带 extra / icon）'],
+        ['value', 'string | number', "''", '当前选中项的值（受控）'],
+        ['size', "'default' | 'small'", 'default', '尺寸'],
+        ['disabled', 'boolean', 'false', '整体禁用'],
+        ['emptyText', 'string', '暂无选项', '列表为空时的占位文案'],
+      ],
+      events: [['change', '{ value, index, item }', '点击菜单项（分组与禁用项不触发）']],
+      slots: [],
+    },
+  });
+
+  define({
+    id: 'breadcrumb', name: 'Breadcrumb', cn: '面包屑', cat: 'navigation', doc: 'docs/components/navigation.md',
+    summary: '面包屑导航：展示层级路径，最后一项为当前页（不可点）；支持图标、分隔符、禁用项与 small 尺寸，点击前面项触发 select 事件。',
+    demos: [
+      {
+        title: '基础用法',
+        controls: [
+          { key: 'separator', label: '分隔符', options: [['/', '/'], ['›', '›'], ['·', '·']], default: '/' },
+          { key: 'icon', label: '首项图标', options: [['1', '有'], ['', '无']], default: '1' },
+          { key: 'size', label: '尺寸', options: [['default', '默认'], ['small', '小']], default: 'default' },
+        ],
+        render: function (s) {
+          return '<div class="demo-box">' + H.breadcrumbEl({
+            items: [
+              { label: '首页', icon: s.icon === '1' ? 'home' : '' },
+              { label: '导航' },
+              { label: '面包屑' },
+            ],
+            separator: s.separator,
+            size: s.size,
+          }) + '</div>';
+        },
+        wxml: function (s) {
+          var a = ['items="{{items}}"'];
+          if (s.separator !== '/') a.push('separator="' + s.separator + '"');
+          if (s.size === 'small') a.push('size="small"');
+          return '<c-breadcrumb ' + a.join(' ') + ' bind:select="onCrumb" />';
+        },
+        js: function () {
+          return "Page({\n  data: {\n    items: [\n      { label: '首页', icon: 'home', value: 'home' },\n      { label: '导航', value: 'nav' },\n      { label: '面包屑', value: 'breadcrumb' },\n    ],\n  },\n  onCrumb(e) {\n    // 最后一项为当前页，不触发；前面项 e.detail = { value, index, item }\n    wx.navigateBack();\n  },\n});";
+        },
+      },
+      {
+        title: '图标 / 禁用项',
+        render: function () {
+          return '<div class="demo-box demo-col" style="align-items:flex-start">' +
+            H.breadcrumbEl({ items: [{ label: '工作台', icon: 'grid' }, { label: '归档', disabled: true }, { label: '详情' }] }) +
+            H.breadcrumbEl({ items: [{ label: '首页', icon: 'home' }, { label: '组件' }, { label: '面包屑' }], separator: '›', size: 'small' }) +
+            '</div>';
+        },
+        wxml: function () {
+          return '<c-breadcrumb items="{{[{ label: \'工作台\', icon: \'grid\' }, { label: \'归档\', disabled: true }, { label: \'详情\' }]}}" />\n<c-breadcrumb items="{{items}}" separator="›" size="small" />';
+        },
+      },
+    ],
+    api: {
+      props: [
+        ['items', '(string | { label, value?, icon?, disabled? })[]', '[]', '面包屑项；最后一项为当前页'],
+        ['separator', 'string', '/', '分隔符'],
+        ['size', "'default' | 'small'", 'default', '尺寸'],
+      ],
+      events: [['select', '{ value, index, item }', '点击非当前项且未禁用']],
+      slots: [],
+    },
+  });
+
+  define({
     id: 'tab-bar', name: 'TabBar', cn: '底部标签栏', cat: 'navigation', doc: 'docs/components/navigation.md',
     summary: '底部标签栏：传入背景图 src 时启用 WebGL 液态玻璃 Dock（干净玻璃底座 + 游走发丝高光边 + 选中项液滴透镜：按下升起并加深折射、拖动速度拉伸、松手吸附回弹、径向光池）；未传 src 或 WebGL 不可用时自动降级为 CSS 磨砂形态。',
     demos: [
