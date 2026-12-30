@@ -21,6 +21,7 @@
   --site-code-bg: #0d1524;
   --site-code-fg: #d6e2f5;
   --site-shadow: 0 12px 32px rgba(31, 56, 102, .10), 0 2px 6px rgba(31, 56, 102, .05);
+  --site-preview-bg: #f8fafc;
   --site-topbar-h: 56px;
   --site-max: 1080px;
   --site-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif;
@@ -42,6 +43,7 @@ html.cell-theme-dark {
   --site-code-bg: #070d18;
   --site-code-fg: #d6e2f5;
   --site-shadow: 0 16px 40px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .3);
+  --site-preview-bg: #0a1526;
 }
 
 * { box-sizing: border-box; }
@@ -607,7 +609,7 @@ img { max-width: 100%; }
 .demo-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .ctrl-group { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
 .ctrl-label { font-size: 12px; color: var(--site-muted); white-space: nowrap; }
-.demo-bar .ctrl-group, .demo-settings .ctrl-group { flex: 0 0 auto; }
+.demo-bar .ctrl-group { flex: 0 0 auto; }
 .demo-modes { flex: none; }
 
 .demo-body { padding: 0 18px 18px; }
@@ -620,44 +622,21 @@ img { max-width: 100%; }
 .demo-code .cell-code-block__pre,
 .doc-article .cell-code-block__pre { overflow-x: visible; white-space: normal; }
 
-/* 预览舞台 */
+/* 预览舞台：中性平面舞台（类似 Element Plus 的 demo 容器），不抢组件，只跟随站点深浅主题；
+   只有玻璃手机等真 WebGL 演示（is-plain）自带场景背景图 */
 .preview-frame {
   position: relative;
   isolation: isolate;
-  border-radius: 20px;
-  padding: 22px;
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(122, 184, 255, .30) 0%, rgba(122, 184, 255, 0) 65%),
-    radial-gradient(70% 90% at 0% 100%, rgba(190, 160, 255, .22) 0%, rgba(190, 160, 255, 0) 65%),
-    color-mix(in srgb, var(--site-bg-soft) 82%, white 18%);
+  border-radius: 14px;
+  padding: 24px;
+  background: var(--site-preview-bg);
   border: 1px solid var(--site-border);
   min-height: 96px;
   overflow: hidden;
 }
-html.cell-theme-dark .preview-frame {
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(40, 110, 220, .26) 0%, rgba(40, 110, 220, 0) 65%),
-    radial-gradient(70% 90% at 0% 100%, rgba(120, 80, 220, .20) 0%, rgba(120, 80, 220, 0) 65%),
-    #0c1830;
-}
 .preview-frame.is-center { display: flex; align-items: center; justify-content: center; }
 .preview-frame.is-center .preview-body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.preview-frame.is-phone {
-  min-height: 400px;
-  background:
-    radial-gradient(58% 40% at 84% 2%, rgba(122, 184, 255, .62) 0%, rgba(122, 184, 255, 0) 70%),
-    radial-gradient(52% 38% at 4% 22%, rgba(190, 160, 255, .46) 0%, rgba(190, 160, 255, 0) 70%),
-    radial-gradient(66% 42% at 92% 74%, rgba(255, 186, 150, .50) 0%, rgba(255, 186, 150, 0) 70%),
-    linear-gradient(180deg, #F3F8FF 0%, #E8F0FB 52%, #EDF2FC 100%);
-}
-html.cell-theme-dark .preview-frame.is-phone {
-  background-color: #0A1830;
-  background-image:
-    radial-gradient(60% 42% at 84% 0%, rgba(40, 110, 220, .42) 0%, rgba(40, 110, 220, 0) 70%),
-    radial-gradient(52% 40% at 0% 30%, rgba(120, 80, 220, .34) 0%, rgba(120, 80, 220, 0) 70%),
-    radial-gradient(66% 44% at 92% 82%, rgba(220, 120, 80, .26) 0%, rgba(220, 120, 80, 0) 70%),
-    linear-gradient(180deg, #0B1B36 0%, #0A1428 100%);
-}
+.preview-frame.is-phone { min-height: 400px; }
 .preview-frame.is-tall { min-height: 520px; }
 .preview-frame.is-plain { padding: 0; background: transparent; border: 0; }
 
@@ -958,18 +937,6 @@ html.cell-theme-dark .preview-frame.is-phone {
 .page-outline .cell-menu__item { padding: 6px 10px; align-items: flex-start; }
 [data-spy] { scroll-margin-top: calc(var(--site-topbar-h) + 16px); }
 
-/* ---------- 演示设置条（轻量行内 Segmented，不套卡片） ---------- */
-.demo-settings {
-  margin-bottom: 14px;
-  padding: 0 2px;
-}
-.demo-settings__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-}
-
 /* ---------- 命令面板（c-search-bar + c-menu + c-tag） ---------- */
 .palette {
   position: fixed;
@@ -1026,51 +993,6 @@ html.cell-theme-dark .preview-frame.is-phone {
 .palette__list .cell-menu__main { order: 0; }
 .palette__list .cell-menu__desc { font-size: 12px; line-height: 1.45; }
 .palette__list .cell-menu__label { font-size: 13.5px; font-weight: 600; }
-
-/* ---------- 预览舞台：演示外观与图片背景 ---------- */
-html.cell-theme-dark .preview-frame.cell-theme-light {
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(122, 184, 255, .30) 0%, rgba(122, 184, 255, 0) 65%),
-    radial-gradient(70% 90% at 0% 100%, rgba(190, 160, 255, .22) 0%, rgba(190, 160, 255, 0) 65%),
-    #f4f8ff;
-}
-html.cell-theme-dark .preview-frame.is-phone.cell-theme-light {
-  background:
-    radial-gradient(58% 40% at 84% 2%, rgba(122, 184, 255, .62) 0%, rgba(122, 184, 255, 0) 70%),
-    radial-gradient(52% 38% at 4% 22%, rgba(190, 160, 255, .46) 0%, rgba(190, 160, 255, 0) 70%),
-    radial-gradient(66% 42% at 92% 74%, rgba(255, 186, 150, .50) 0%, rgba(255, 186, 150, 0) 70%),
-    linear-gradient(180deg, #F3F8FF 0%, #E8F0FB 52%, #EDF2FC 100%);
-}
-.preview-frame.cell-theme-dark {
-  background:
-    radial-gradient(70% 90% at 100% 0%, rgba(40, 110, 220, .26) 0%, rgba(40, 110, 220, 0) 65%),
-    radial-gradient(70% 90% at 0% 100%, rgba(120, 80, 220, .20) 0%, rgba(120, 80, 220, 0) 65%),
-    #0b1730;
-}
-.preview-frame.is-phone.cell-theme-dark {
-  background:
-    radial-gradient(60% 42% at 84% 0%, rgba(40, 110, 220, .42) 0%, rgba(40, 110, 220, 0) 70%),
-    radial-gradient(52% 40% at 0% 30%, rgba(120, 80, 220, .34) 0%, rgba(120, 80, 220, 0) 70%),
-    radial-gradient(66% 44% at 92% 82%, rgba(220, 120, 80, .26) 0%, rgba(220, 120, 80, 0) 70%),
-    linear-gradient(180deg, #0B1B36 0%, #0A1428 100%);
-}
-.preview-frame[data-surface="media"]:not(.is-plain),
-html.cell-theme-dark .preview-frame.cell-theme-light[data-surface="media"]:not(.is-plain) {
-  background:
-    linear-gradient(rgba(246, 250, 255, .42), rgba(246, 250, 255, .26)),
-    url("./assets/bg-scene.jpg") center / cover no-repeat;
-}
-.preview-frame.is-phone[data-surface="media"]:not(.is-plain),
-html.cell-theme-dark .preview-frame.is-phone.cell-theme-light[data-surface="media"]:not(.is-plain) {
-  background:
-    linear-gradient(rgba(246, 250, 255, .30), rgba(246, 250, 255, .16)),
-    url("./assets/bg-scene.jpg") center / cover no-repeat;
-}
-.preview-frame.cell-theme-dark[data-surface="media"]:not(.is-plain) {
-  background:
-    linear-gradient(rgba(8, 16, 30, .55), rgba(8, 16, 30, .42)),
-    url("./assets/bg-scene.jpg") center / cover no-repeat;
-}
 
 /* ---------- 预览内控件：拖动状态 ---------- */
 .preview-frame .cell-switch.is-dragging .cell-switch__knob {

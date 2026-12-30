@@ -246,6 +246,11 @@ await page.goto(BASE + '#/c/card', { waitUntil: 'load' });
 await page.waitForTimeout(200);
 await page.locator('#themeBtn').click();
 ok(await page.evaluate(() => document.documentElement.classList.contains('cell-theme-dark')), '深色主题切换');
+const frameDark = await page.locator('.preview-frame').first().evaluate((el) => {
+  const cs = getComputedStyle(el); const m = cs.backgroundColor.match(/\d+/g) || [];
+  return { img: cs.backgroundImage, lum: Number(m[0]) * .299 + Number(m[1]) * .587 + Number(m[2]) * .114 };
+});
+ok(frameDark.img === 'none' && frameDark.lum < 80, '深色主题下预览舞台同步变暗且保持中性：luminance=' + Math.round(frameDark.lum));
 await shot('card-dark');
 await page.locator('#themeBtn').click();
 
@@ -275,14 +280,12 @@ ok(await segDemo.locator('.preview-frame .cell-segmented__item').nth(0).evaluate
 
 await page.goto(BASE + '#/c/button', { waitUntil: 'load' });
 await page.waitForTimeout(300);
-ok(await page.locator('.demo-settings').count() === 1, '演示设置条已插入');
-ok(await page.locator('.demo-settings').count() === 1 && await page.locator('.demo-settings .cell-segmented').count() === 2, '演示设置条由 Segmented 组件搭建（轻量行内，不套卡片）');
-await page.locator('[data-demo-scheme] .cell-segmented__item[data-value="dark"]').click();
-ok(await page.locator('.preview-frame').first().evaluate((el) => el.classList.contains('cell-theme-dark')), '演示外观切换为深色');
-await page.locator('[data-demo-surface] .cell-segmented__item[data-value="media"]').click();
-ok(await page.locator('.preview-frame').first().getAttribute('data-surface') === 'media', '演示背景切换为图片');
-await page.locator('[data-demo-scheme] .cell-segmented__item[data-value="auto"]').click();
-await page.locator('[data-demo-surface] .cell-segmented__item[data-value="plain"]').click();
+ok(await page.locator('.demo-settings').count() === 0, '无演示外观/背景设置条，预览跟随站点主题');
+const frameLight = await page.locator('.preview-frame').first().evaluate((el) => {
+  const cs = getComputedStyle(el); const m = cs.backgroundColor.match(/\d+/g) || [];
+  return { img: cs.backgroundImage, lum: Number(m[0]) * .299 + Number(m[1]) * .587 + Number(m[2]) * .114 };
+});
+ok(frameLight.img === 'none' && frameLight.lum >= 200, '预览舞台为中性浅色平面（无渐变）：luminance=' + Math.round(frameLight.lum));
 ok(await page.locator('.page-outline').isVisible(), '宽屏显示本页目录');
 ok(await page.locator('.page-outline .cell-menu__item').count() >= 3, '本页目录（c-menu）包含演示与 API');
 ok(await page.locator('.comp-crumb.cell-breadcrumb').count() === 1, '组件页头部由 c-breadcrumb 搭建');

@@ -6,71 +6,6 @@
 
   var pendingScroll = null;
 
-  /* ---------------- 演示设置：外观 + 背景（作用于本页全部预览舞台） ---------------- */
-  var SETTINGS_KEY = 'cell-site-demo-settings';
-  var settings = { scheme: null, surface: 'plain' };
-  try {
-    var saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
-    if (saved) {
-      if (saved.scheme === 'light' || saved.scheme === 'dark' || saved.scheme === null) settings.scheme = saved.scheme;
-      if (saved.surface === 'plain' || saved.surface === 'media') settings.surface = saved.surface;
-    }
-  } catch (e) {}
-  function saveSettings() {
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
-  }
-  function siteTheme() {
-    return document.documentElement.classList.contains('cell-theme-dark') ? 'dark' : 'light';
-  }
-  function setSegByValue(seg, value) {
-    if (!seg) return;
-    var items = seg.querySelectorAll('.cell-segmented__item');
-    var idx = 0;
-    items.forEach(function (it, i) { if (String(it.dataset.value) === String(value)) idx = i; });
-    H.setSegmented(seg, idx);
-  }
-  function applyDemoSettings() {
-    var scheme = settings.scheme || siteTheme();
-    document.querySelectorAll('.preview-frame').forEach(function (frame) {
-      frame.classList.toggle('cell-theme-dark', scheme === 'dark');
-      frame.classList.toggle('cell-theme-light', scheme === 'light');
-      frame.dataset.surface = frame.classList.contains('is-plain') ? 'plain' : settings.surface;
-    });
-    // 演示设置条本身也是 c-segmented 组件
-    setSegByValue(document.querySelector('[data-demo-scheme]'), settings.scheme || 'auto');
-    setSegByValue(document.querySelector('[data-demo-surface]'), settings.surface);
-  }
-  function insertDemoSettings(wrap) {
-    if (!wrap || wrap.querySelector('.demo-settings')) return;
-    var demos = wrap.querySelector('.demos');
-    if (!demos) return;
-    var holder = document.createElement('div');
-    holder.innerHTML =
-      '<div class="demo-settings"><div class="demo-settings__row">' +
-        '<div class="ctrl-group"><span class="ctrl-label">演示外观</span>' +
-          H.segmentedEl({ options: [['auto', '跟随站点'], ['light', '浅色'], ['dark', '深色']], value: settings.scheme || 'auto', size: 'small', attrs: 'data-demo-scheme' }) +
-        '</div>' +
-        '<div class="ctrl-group"><span class="ctrl-label">演示背景</span>' +
-          H.segmentedEl({ options: [['plain', '纯色'], ['media', '图片']], value: settings.surface, size: 'small', attrs: 'data-demo-surface' }) +
-        '</div>' +
-      '</div></div>';
-    var bar = holder.firstElementChild;
-    bar.addEventListener('click', function (e) {
-      var item = e.target.closest('.cell-segmented__item');
-      if (!item || item.classList.contains('is-disabled')) return;
-      var seg = item.closest('.cell-segmented');
-      if (!seg) return;
-      H.setSegmented(seg, Number(item.dataset.segIndex));
-      if (seg.hasAttribute('data-demo-scheme')) settings.scheme = item.dataset.value === 'auto' ? null : item.dataset.value;
-      else if (seg.hasAttribute('data-demo-surface')) settings.surface = item.dataset.value;
-      saveSettings();
-      applyDemoSettings();
-    });
-    demos.parentNode.insertBefore(bar, demos);
-  }
-  var themeBtn = document.getElementById('themeBtn');
-  if (themeBtn) themeBtn.addEventListener('click', function () { setTimeout(applyDemoSettings, 0); });
-
   /* ---------------- 本页目录 outline + 滚动高亮 ---------------- */
   var spyObserver = null;
   function setupOutline(wrap, comp) {
@@ -101,8 +36,6 @@
   function handlePageEvent(e) {
     var detail = e.detail || {};
     var wrap = detail.wrap;
-    if (wrap && !detail.home) insertDemoSettings(wrap);
-    applyDemoSettings();
     if (detail.comp) {
       setupOutline(wrap, detail.comp);
       if (pendingScroll && pendingScroll.comp === detail.comp.id) {
@@ -116,7 +49,7 @@
     }
   }
   document.addEventListener('cell:page', handlePageEvent);
-  // app.js 首次渲染（同步）发生在 features.js 加载之前：这里补做一次初始化，直接刷新组件页也能看到演示设置条与本页目录
+  // app.js 首次渲染（同步）发生在 features.js 加载之前：这里补做一次初始化，直接刷新组件页也能看到本页目录
   if (window.__cellLastPage) handlePageEvent(window.__cellLastPage);
 
   /* ---------------- 代码块「复制」 ---------------- */
