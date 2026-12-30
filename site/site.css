@@ -90,6 +90,15 @@ input, textarea {
 
 img { max-width: 100%; }
 
+/* 防止长内容（代码 / 表格 / 分段选项）撑宽布局造成裁剪：所有弹性 / 网格子项允许收缩 */
+.main-inner, .comp-layout, .comp-main, .demos, .demo-card, .demo-card .cell-card__body,
+.demo-body, .demo-preview, .demo-code, .preview-frame, .preview-body,
+.api-table-wrap, .api-table-scroll, .doc-table-wrap, .feature-card, .cat-card, .start-card,
+.hero__copy, .hero__visual, .hero__stage { min-width: 0; }
+.main-inner { width: 100%; }
+.cell-code-block { max-width: 100%; min-width: 0; }
+.cell-code-block__pre { max-width: 100%; }
+
 /* 组件在 Web 端的小补充（hover / 光标 / 滚动） */
 .cell-menu__item { cursor: pointer; }
 @media (hover: hover) {
@@ -99,8 +108,11 @@ img { max-width: 100%; }
 .cell-segmented__item { cursor: pointer; }
 .cell-code-block__copy { cursor: pointer; border: 0; background: transparent; font-family: inherit; }
 .cell-code-block__pre { margin: 0; overflow-x: auto; }
-.cell-code-block__pre::-webkit-scrollbar { height: 6px; }
-.cell-code-block__pre::-webkit-scrollbar-thumb { background: rgba(120, 130, 150, .3); border-radius: 3px; }
+.cell-code-block__pre { scrollbar-width: thin; scrollbar-color: rgba(120, 130, 150, .45) transparent; }
+.cell-code-block__pre::-webkit-scrollbar { height: 8px; }
+.cell-code-block__pre::-webkit-scrollbar-track { background: transparent; }
+.cell-code-block__pre::-webkit-scrollbar-thumb { background: rgba(120, 130, 150, .38); border-radius: 4px; }
+.cell-code-block__pre::-webkit-scrollbar-thumb:hover { background: rgba(120, 130, 150, .6); }
 .cell-alert a { font-weight: 600; }
 .cell-alert__desc a { text-decoration: underline; }
 
@@ -601,13 +613,20 @@ img { max-width: 100%; }
   padding: 12px 18px;
 }
 .demo-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.ctrl-group { display: inline-flex; align-items: center; gap: 6px; }
+.ctrl-group { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
 .ctrl-label { font-size: 12px; color: var(--site-muted); white-space: nowrap; }
+.demo-bar .ctrl-group, .demo-settings .ctrl-group { flex: 0 0 auto; }
 .demo-modes { flex: none; }
 
 .demo-body { padding: 0 18px 18px; }
 .demo-preview[hidden] { display: none !important; }
-.demo-code { display: flex; flex-direction: column; gap: 12px; }
+.demo-code { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.demo-code > * { max-width: 100%; min-width: 0; }
+/* 演示源码与指南文章：长行自动换行，避免横向被裁剪藏住内容 */
+.demo-code .cell-code-block__code,
+.doc-article .cell-code-block__code { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.demo-code .cell-code-block__pre,
+.doc-article .cell-code-block__pre { overflow-x: visible; white-space: normal; }
 
 /* 预览舞台 */
 .preview-frame {
@@ -846,7 +865,9 @@ html.cell-theme-dark .preview-frame.is-phone {
   letter-spacing: .02em;
   border-bottom: 1px solid var(--site-border);
 }
-.api-table-scroll { overflow-x: auto; }
+.api-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.api-table-scroll::-webkit-scrollbar { height: 8px; }
+.api-table-scroll::-webkit-scrollbar-thumb { background: rgba(120, 130, 150, .38); border-radius: 4px; }
 .api-table-wrap .cell-table {
   min-width: 600px;
   border-radius: 0;

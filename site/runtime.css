@@ -46,15 +46,15 @@
   --cell-flat-active: #ffffff;
   --cell-solid-bg: #ffffff;
   --cell-solid-line: rgba(16, 40, 80, .07);
-  --cell-input-bg: rgba(255, 255, 255, .58);
-  --cell-input-border: rgba(255, 255, 255, .72);
+  --cell-input-bg: rgba(255, 255, 255, .44);
+  --cell-input-border: rgba(255, 255, 255, .50);
   --cell-switch-off: rgba(120, 120, 128, .20);
   --cell-switch-on: #34C759;
   --cell-seg-well: rgba(0, 0, 0, .06);
   --cell-seg-lens-bg: #ffffff;
   --cell-seg-lens-border: rgba(0, 0, 0, .05);
-  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
-  --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .45);
+  --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .16), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .5);
   --cell-slider-track: rgba(120, 120, 128, .20);
   --cell-slider-rail-line: rgba(255, 255, 255, .40);
   --cell-slider-fill-a: #2E9BFF;
@@ -63,8 +63,8 @@
   --cell-slider-thumb-b: #ffffff;
   --cell-slider-lens-a: rgba(255, 255, 255, .36);
   --cell-slider-lens-b: rgba(255, 255, 255, .16);
-  --cell-btn-glass-a: rgba(255, 255, 255, .72);
-  --cell-btn-glass-b: rgba(255, 255, 255, .44);
+  --cell-btn-glass-a: rgba(255, 255, 255, .52);
+  --cell-btn-glass-b: rgba(255, 255, 255, .46);
   --cell-btn-fill-a: #4BA3FF;
   --cell-btn-fill-b: #0F7BEF;
   --cell-btn-danger-a: #FF6B62;
@@ -79,16 +79,16 @@
   --cell-shadow-float: 0 24px 64px rgba(15, 30, 60, .28), 0 4px 16px rgba(15, 30, 60, .12);
 
   /* ---- 玻璃材质（CSS） ---- */
-  --cell-glass-a: rgba(255, 255, 255, .62);
-  --cell-glass-b: rgba(255, 255, 255, .36);
-  --cell-glass-border: rgba(255, 255, 255, .74);
-  --cell-glass-highlight: rgba(255, 255, 255, .95);
-  --cell-glass-rim-bot: rgba(16, 40, 80, .10);
-  --cell-glass-shadow: 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06);
-  --cell-glass-clear-a: rgba(255, 255, 255, .26);
-  --cell-glass-clear-b: rgba(255, 255, 255, .08);
-  --cell-glass-control-a: rgba(255, 255, 255, .74);
-  --cell-glass-control-b: rgba(255, 255, 255, .50);
+  --cell-glass-a: rgba(255, 255, 255, .44);
+  --cell-glass-b: rgba(255, 255, 255, .44);
+  --cell-glass-border: rgba(255, 255, 255, .52);
+  --cell-glass-highlight: rgba(255, 255, 255, .40);
+  --cell-glass-rim-bot: rgba(16, 40, 80, .04);
+  --cell-glass-shadow: 0 14px 34px rgba(15, 36, 72, .12), 0 2px 6px rgba(15, 36, 72, .05);
+  --cell-glass-clear-a: rgba(255, 255, 255, .22);
+  --cell-glass-clear-b: rgba(255, 255, 255, .16);
+  --cell-glass-control-a: rgba(255, 255, 255, .52);
+  --cell-glass-control-b: rgba(255, 255, 255, .52);
 
   /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(255, 255, 255, .52);
@@ -101,9 +101,9 @@
   --cell-liquid-shadow: rgba(20, 40, 80, .18);
 
   /* ---- 磨砂玻璃（CSS 近似） ---- */
-  --cell-frost-a: rgba(255, 255, 255, .58);
-  --cell-frost-b: rgba(255, 255, 255, .34);
-  --cell-frost-top: rgba(255, 255, 255, .85);
+  --cell-frost-a: rgba(255, 255, 255, .42);
+  --cell-frost-b: rgba(255, 255, 255, .38);
+  --cell-frost-top: rgba(255, 255, 255, .40);
   --cell-frost-shadow: rgba(20, 40, 80, .12);
 
   /* ---- 其它 ---- */
@@ -200,8 +200,8 @@
   --cell-seg-well: rgba(0, 0, 0, .22);
   --cell-seg-lens-bg: rgba(255, 255, 255, .20);
   --cell-seg-lens-border: rgba(255, 255, 255, .22);
-  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28);
-  --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 4px 12px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .20);
+  --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .36), 0 10px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .24);
   --cell-slider-track: rgba(255, 255, 255, .20);
   --cell-slider-rail-line: rgba(255, 255, 255, .28);
   --cell-slider-fill-a: #3FA0FF;
@@ -210,8 +210,8 @@
   --cell-slider-thumb-b: #FFFFFF;
   --cell-slider-lens-a: rgba(255, 255, 255, .24);
   --cell-slider-lens-b: rgba(255, 255, 255, .10);
-  --cell-btn-glass-a: rgba(74, 110, 166, .58);
-  --cell-btn-glass-b: rgba(34, 62, 106, .46);
+  --cell-btn-glass-a: rgba(255, 255, 255, .12);
+  --cell-btn-glass-b: rgba(255, 255, 255, .10);
   --cell-btn-fill-a: #3B9BFF;
   --cell-btn-fill-b: #1F7AEC;
   --cell-btn-danger-a: #FF6B62;
@@ -226,16 +226,16 @@
   --cell-shadow-float: 0 26px 70px rgba(0, 4, 14, .60), 0 4px 18px rgba(0, 4, 14, .35);
 
   /* ---- 玻璃材质（CSS） ---- */
-  --cell-glass-a: rgba(56, 86, 136, .52);
-  --cell-glass-b: rgba(20, 40, 76, .38);
-  --cell-glass-border: rgba(190, 220, 255, .26);
-  --cell-glass-highlight: rgba(255, 255, 255, .32);
-  --cell-glass-rim-bot: rgba(0, 6, 18, .30);
-  --cell-glass-shadow: 0 14px 36px rgba(0, 4, 14, .48), 0 2px 8px rgba(0, 4, 14, .3);
+  --cell-glass-a: rgba(255, 255, 255, .09);
+  --cell-glass-b: rgba(255, 255, 255, .09);
+  --cell-glass-border: rgba(255, 255, 255, .16);
+  --cell-glass-highlight: rgba(255, 255, 255, .14);
+  --cell-glass-rim-bot: rgba(0, 6, 18, .10);
+  --cell-glass-shadow: 0 16px 40px rgba(0, 4, 14, .42), 0 2px 8px rgba(0, 4, 14, .24);
   --cell-glass-clear-a: rgba(70, 110, 170, .28);
   --cell-glass-clear-b: rgba(24, 48, 88, .14);
-  --cell-glass-control-a: rgba(62, 96, 150, .62);
-  --cell-glass-control-b: rgba(28, 52, 92, .50);
+  --cell-glass-control-a: rgba(255, 255, 255, .10);
+  --cell-glass-control-b: rgba(255, 255, 255, .10);
 
   /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(132, 176, 228, .28);
@@ -248,9 +248,9 @@
   --cell-liquid-shadow: rgba(0, 6, 18, .42);
 
   /* ---- 磨砂玻璃（CSS 近似） ---- */
-  --cell-frost-a: rgba(94, 136, 190, .24);
-  --cell-frost-b: rgba(24, 50, 88, .32);
-  --cell-frost-top: rgba(255, 255, 255, .22);
+  --cell-frost-a: rgba(255, 255, 255, .08);
+  --cell-frost-b: rgba(255, 255, 255, .06);
+  --cell-frost-top: rgba(255, 255, 255, .12);
   --cell-frost-shadow: rgba(0, 6, 18, .36);
 
   /* ---- 其它 ---- */
@@ -576,8 +576,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
 }
 
 .cell-action-sheet__desc {
@@ -641,8 +641,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -663,8 +663,8 @@
   border-radius: 16px;
   background: var(--cell-alert-bg, var(--cell-tone-blue-soft, rgba(31, 122, 236, .12)));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .35);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%) contrast(106%);
 }
 
 .cell-alert--primary {
@@ -955,8 +955,8 @@
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     inset 0 -1px 1px var(--cell-glass-rim-bot, rgba(16, 40, 80, .08)),
     0 6px 18px rgba(31, 56, 102, .12);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%) contrast(106%);
 }
 
 .cell-btn--primary {
@@ -975,8 +975,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     0 4px 12px rgba(31, 56, 102, .08);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
 }
 
 .cell-btn--danger {
@@ -1087,8 +1087,8 @@
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     inset 0 -1px 0 var(--cell-glass-rim-bot, rgba(16, 40, 80, .10)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%) contrast(106%);
 }
 
 /* ---------- clear ---------- */
@@ -1102,8 +1102,8 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .6),
     0 12px 30px rgba(15, 30, 60, .20);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
   color: #ffffff;
 }
 
@@ -1127,8 +1127,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
 }
 
 /* ---------- none（扁平） ---------- */
@@ -1356,8 +1356,8 @@
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     inset 0 -1px 0 var(--cell-glass-rim-bot, rgba(16, 40, 80, .10)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%) contrast(106%);
   overflow: hidden;
 }
 
@@ -1574,8 +1574,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
@@ -1673,8 +1673,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-shadow-float, 0 24px 64px rgba(15, 30, 60, .28), 0 4px 16px rgba(15, 30, 60, .12));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
   animation: cell-pop-center .24s cubic-bezier(.34, 1.3, .64, 1);
 }
 
@@ -1814,8 +1814,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
 }
 
 .cell-drawer--right .cell-drawer__panel {
@@ -2012,8 +2012,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
@@ -2363,8 +2363,8 @@
   position: relative;
   box-sizing: border-box;
   background: var(--cell-nav-bg, rgba(247, 250, 255, .64));
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(28px) saturate(135%) contrast(106%);
 }
 
 .cell-nav-bar.is-fixed {
@@ -2417,8 +2417,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     0 4px 12px rgba(31, 56, 102, .12);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%) contrast(106%);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -2495,8 +2495,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-shadow-float, 0 24px 64px rgba(15, 30, 60, .28), 0 4px 16px rgba(15, 30, 60, .12));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
   overflow: hidden;
 }
 
@@ -2628,8 +2628,8 @@
   background: var(--cell-slider-track, rgba(255, 255, 255, .52));
   border: 1px solid var(--cell-slider-rail-line, rgba(255, 255, 255, .82));
   box-shadow: inset 0 1px 2px rgba(16, 40, 80, .10);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
 }
 
 .cell-progress__inner {
@@ -2752,8 +2752,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
@@ -2825,8 +2825,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -2840,7 +2840,10 @@
 
 .cell-segmented__track {
   position: relative;
-  display: flex;
+  /* 用等宽网格而不是 flex-basis:0 收缩：容器按「最宽标签 × 选项数」取自然宽度，文字不会被挤压省略 */
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   align-items: stretch;
   border-radius: 999px;
   background: var(--cell-seg-well, rgba(0, 0, 0, .06));
@@ -2868,7 +2871,6 @@
 .cell-segmented__item {
   position: relative;
   z-index: 1;
-  flex: 1 1 0;
   min-width: 0;
   box-sizing: border-box;
   min-height: 36px;
@@ -2937,8 +2939,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   -webkit-tap-highlight-color: transparent;
   transition: border-color .18s ease, box-shadow .18s ease;
 }
@@ -3015,8 +3017,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
 }
 
 .cell-select__title {
@@ -3095,8 +3097,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -3204,8 +3206,8 @@
     0 1px 3px rgba(0, 0, 0, .14),
     0 6px 14px rgba(0, 0, 0, .24),
     0 0 20px 6px rgba(255, 255, 255, .10);
-  backdrop-filter: blur(10px) saturate(170%);
-  -webkit-backdrop-filter: blur(10px) saturate(170%);
+  backdrop-filter: blur(10px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
   transition-property: width, height, margin, background, box-shadow;
 }
 
@@ -3249,8 +3251,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
 }
 
 .cell-stepper.is-disabled {
@@ -3536,8 +3538,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .9)),
     var(--cell-shadow-card, 0 10px 28px rgba(31, 56, 102, .10));
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%) contrast(106%);
 }
 
 .cell-table.is-border {
@@ -3715,8 +3717,8 @@
   background: linear-gradient(180deg, rgba(255, 255, 255, .46) 0%, rgba(255, 255, 255, .24) 100%);
   border: 1px solid var(--cell-glass-border, rgba(255, 255, 255, .74));
   box-shadow: inset 0 1px 2px rgba(16, 40, 80, .08), inset 0 0 0 .5px rgba(255, 255, 255, .5);
-  backdrop-filter: blur(20px) saturate(175%);
-  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(20px) saturate(135%) contrast(106%);
 }
 
 .cell-tabs--pill .cell-tabs__item {
@@ -3848,8 +3850,8 @@
     inset 0 1px 2px rgba(16, 40, 80, .06),
     inset 0 0 0 .5px rgba(255, 255, 255, .6),
     0 1px 2px rgba(31, 56, 102, .05);
-  backdrop-filter: blur(18px) saturate(175%);
-  -webkit-backdrop-filter: blur(18px) saturate(175%);
+  backdrop-filter: blur(18px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%) contrast(106%);
   transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
 }
 
@@ -3914,8 +3916,8 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .18),
     0 16px 40px rgba(10, 20, 40, .28);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(24px) saturate(135%) contrast(106%);
   display: flex;
   flex-direction: column;
   align-items: center;

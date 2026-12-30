@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-30
+
+### 统一液态玻璃材质：三个引擎不再是各写各的
+
+- 新增 `glass/material.js`：材质参数与 GLSL 着色函数集中为单一事实来源，`surface-engine` / `slider-engine` / `dock-engine` 都注入同一段代码：`glassGrade`（饱和 ×1.30 / 对比 ×1.06）、`glassBody` / `glassLensBody`（2% 提亮 + 淡冷白染色）、`glassHairline` / `glassLensHairline`（受光弧白 / 背面暗的游走发丝边）、`glassInnerRing` / `glassLensInnerRing`、`glassGlow`（(1−t)^2.3 × 0.12）、`glassLensSpec`。
+- 对齐此前不一致的地方：Dock 改用与面板相同的淡色调与发丝边（去掉乳白 / 深蓝染色与旧的大范围倒角高光）、透镜折射方向改为凸透镜（向中心采样，与 Surface / Slider 一致）、透镜放大 1.14×、倒角带 0.55×半径、按压折射 ×(1+0.50×lift)；Slider 透镜纳入统一色彩分级（此前不进 grade）。
+- 折射强度按透镜半径对齐：Dock 透镜 4.8 → 7.0（约 0.44×半径），与面板 / 滑块比例一致；`c-liquid-glass` 与渲染器默认 `lensZoom` 统一为 1.14。
+- CSS 侧材质统一：`tokens.mjs` 的 `--cell-glass-*`、`--cell-glass-control-*`、`--cell-btn-glass-*`、`--cell-input-*`、`--cell-frost-*` 改为平铺淡染色 + 细边 + 柔和投影（去掉乳白渐变与硬高光），21 个组件 WXSS 的 `backdrop-filter` 统一为 `saturate(135%) contrast(106%)`。
+
+### 展示站：修复内容裁剪 / 遮挡与缓存错配
+
+- 代码块：演示源码与指南文章中的长行改为自动换行（`pre-wrap` + `overflow-wrap: anywhere`），组件演示与首页步骤卡保留横向滚动并显示细滚动条；所有弹性 / 网格容器补 `min-width: 0`，修复代码块撑破卡片导致右侧被裁掉的问题。
+- 演示选项（Segmented）在窄屏不再被挤压截断；API 表格横向滚动区域补可见滚动条与触摸惯性。
+- `build-site.mjs` 自动给 `site/index.html` 的本地 CSS / JS 加上 `?v=版本号`，避免 GitHub Pages 缓存导致新旧样式 / 脚本混用（例如旧 CSS 配新组件 DOM）而出现布局错乱、内容被遮挡。
+- `c-segmented` 轨道改为等宽网格（`inline-grid` + `grid-auto-columns: 1fr`）：按「最宽标签 × 选项数」取自然宽度，分段文字不再被 flex-basis:0 挤压省略（展示站演示选项、预览内分段控件与小程序同步受益）。
+- 修复直接刷新组件页时演示设置条 / 本页目录不初始化的问题：`app.js` 记录最近一次页面信息，`features.js` 在监听注册后补做一次页面初始化。
+
 ## [0.7.0] - 2026-12-30
 
 **吃自己的狗粮：展示站 https://njhtr.github.io/Cell/ 整站改由 Cell UI 组件搭建**。搭建过程中发现组件库缺少的 3 个组件已补齐（37 → 40 个）。

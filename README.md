@@ -125,6 +125,7 @@
 
 `c-liquid-glass`、`c-tab-bar`、`c-slider`（WebGL 模式）的玻璃不是 CSS 毛玻璃近似，而是 WebGL 片元着色器逐像素计算（移植自微信小程序 `webgl-glass` 实验的着色器与弹簧物理；滑块 / 卡片 / 弹窗的交互形态参考 iOS 26 Liquid Glass 的公开复刻实现）：
 
+- **统一材质**：三个 WebGL 引擎（Dock / Surface / Slider）与全部 CSS 玻璃组件共用同一套材质——`glass/material.js` 集中参数与 GLSL 函数（色彩分级、淡染色玻璃体、发丝高光边、内圈阴影、径向光池、液滴高光点），CSS 侧统一走 `--cell-glass-*` 令牌与 `saturate(135%) contrast(106%)`，所以面板、滑块、Dock 看起来是同一种玻璃；
 - **折射，不画高光**：用圆角矩形的有向距离场（SDF）求边缘法线，在 28px 倒角带内按法线方向偏移采样背景纹理（越贴边弯折越强），R/G/B 三通道错位产生明显色散彩边；玻璃体保持干净——只有极轻提亮、淡染色和一圈很淡的内折射阴影，边缘只留一条游走的发丝高光边（受光弧亮、背面暗，像 conic 渐变一样随手指滑动），不画大面积倒角渐变；
 - **液体交互**：光源方向默认左上、手指按下时转向手指，手指 / 透镜处有柔和径向光池；按住凸透镜会弹性胀大并加深折射（press-time lensing），拖动时沿速度方向拉长成水滴拖尾、松手回弹；Dock、滑块旋钮与透镜共用同一套材质与物理（Dock 选中项升起时折射加深 1.35×、速度拉伸、投影抬高与光池）；
 - **放大透镜**：按住 Dock 选中项时，选中胶囊「升起」为液态透镜——以自身中心缩放采样（`zoom = 1 + 0.22 * lift`），图标与文字被一起放大折射；玻璃面板与滑块的液滴透镜按下时同样胀大 / 弹起，轨道与填充在透镜内被弯折放大；
@@ -229,7 +230,7 @@ Cell/
 ├── miniprogram_dist/          # ★ 核心产物：拷贝这个文件夹即可使用
 │   ├── tokens.wxss            #   主题令牌（浅色 / 深色）—— 由脚本生成
 │   ├── base.wxss              #   48 个 mask 图标 + 动画关键帧 —— 由脚本生成
-│   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / dock-engine / surface-engine / slider-engine）
+│   ├── glass/                 #   WebGL 液态玻璃引擎（core / icons / material / dock-engine / surface-engine / slider-engine）
 │   └── c-*/index.{wxml,wxss,js,json}   # 40 个组件
 ├── demo/                      # 示例小程序（通用组件展厅，微信开发者工具可直接导入）
 │   ├── cell/                  # miniprogram_dist 的同步副本（生成）

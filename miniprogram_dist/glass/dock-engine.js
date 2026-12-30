@@ -9,14 +9,16 @@
  *  - 拖动：透镜跟手（弹簧跟随），速度越快越被拉长压扁；松手吸附到最近项并落回扁平胶囊
  *  - 图标与文字绘制到离屏 2D 画布作为 UI 纹理，被透镜一起放大折射
  *
- * 依赖：glass/core.js、glass/icons.js
+ * 依赖：glass/core.js、glass/icons.js、glass/material.js（与 Surface / Slider 共用同一套材质函数）
  */
 const core = require('./core');
 const icons = require('./icons');
+const { MATERIAL, GLSL: MATERIAL_GLSL } = require('./material');
 
 const FRAG = `
 precision highp float;
 varying vec2 v_uv;
+${MATERIAL_GLSL}
 uniform sampler2D u_bg;
 uniform sampler2D u_ui;
 uniform vec2 u_screen;
@@ -57,13 +59,6 @@ vec2 gradBox(vec2 p, vec2 b, float r) {
 vec3 bgAt(vec2 pos) {
   return texture2D(u_bg, pos / u_screen).rgb;
 }
-// 玻璃后的场景色彩：饱和 +28% / 对比 +6%，像透过液体看到的颜色
-vec3 grade(vec3 c) {
-  float lum = dot(c, vec3(0.299, 0.587, 0.114));
-  c = mix(vec3(lum), c, 1.28);
-  c = (c - 0.5) * 1.06 + 0.5;
-  return max(c, vec3(0.0));
-}
 vec3 blurBg(vec2 pos, float rad) {
   vec3 acc = bgAt(pos) * 0.16;
   acc += (bgAt(pos + vec2(rad, 0.0)) + bgAt(pos - vec2(rad, 0.0))
@@ -88,17 +83,11 @@ vec3 dockGlassAt(vec2 pos, float k, float blurRad, float milk) {
   float nx = clamp(dp.x / dH.x, -1.0, 1.0);
   float ny = clamp(dp.y / dH.y * 0.5 + 0.5, 0.0, 1.0);
 
-  // 干净的玻璃体：饱和提亮的背景模糊 + 极轻染色，不画大面积高光渐变
-  vec3 bgBlur = blurBg(pos, blurRad);
-  vec3 col = mix(grade(bgBlur), u_frostTint, milk);
-  // 极淡的内折射阴影，只压出一点厚度
-  col *= 1.0 - 0.13 * exp(-max(insetD, 0.0) / (2.6 * k));
-  // 一条游走的发丝高光边（conic 渐变 rim）：受光弧白色、背面暗色，随透镜位置滑动
-  float rim = 1.0 - smoothstep(0.0, 1.15 * k, insetD);
-  vec2 L = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
-  float lit = clamp(dot(nD, L) * 0.5 + 0.5, 0.0, 1.0);
-  float litK = smoothstep(0.14, 0.88, lit);
-  col = mix(col, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.34, 0.58, litK));
+  // 统一材质：色彩分级 → 玻璃体（淡染色）→ 内圈阴影 → 发丝高光边（光源随透镜位置滑动）
+  vec3 col = glassBody(glassGrade(blurBg(pos, blurRad)), milk);
+  col *= glassInnerRing(insetD, 1.0);
+  vec2 L = normalize(vec2(${MATERIAL.light[0]} + u_lightX * 0.35, ${MATERIAL.light[1]}));
+  col = glassHairline(col, insetD, ${MATERIAL.panel.rimWidth}, nD, L);
   return col;
 }
 
@@ -113,13 +102,9 @@ void applyFlat(inout vec3 col, vec2 pos, float k, float flatAlpha) {
     vec2 nF = gradBox(fp, fH, fH.y);
     float fny = clamp(fp.y / fH.y * 0.5 + 0.5, 0.0, 1.0);
     vec3 flatCol = mix(col, u_flatTint, u_flatMix * (1.04 - 0.14 * fny));
-    flatCol *= 1.0 - 0.10 * exp(-max(fin, 0.0) / (2.4 * k));
-    // 发丝高光边：受光弧白、背面暗
-    float rimF = 1.0 - smoothstep(0.0, 1.1 * k, fin);
-    vec2 LF = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
-    float litF = clamp(dot(nF, LF) * 0.5 + 0.5, 0.0, 1.0);
-    float litKF = smoothstep(0.14, 0.88, litF);
-    flatCol = mix(flatCol, mix(vec3(0.0), vec3(1.0), litKF), rimF * mix(0.30, 0.52, litKF));
+    flatCol *= glassInnerRing(fin, 1.0);
+    vec2 LF = normalize(vec2(${MATERIAL.light[0]} + u_lightX * 0.35, ${MATERIAL.light[1]}));
+    flatCol = glassHairline(flatCol, fin, ${MATERIAL.panel.rimWidth}, nF, LF);
     col = mix(col, flatCol, aF);
   }
 }
@@ -147,11 +132,8 @@ vec3 lensSceneAt(vec2 pos, float k, float flatAlpha) {
   float dDock = sdRoundBox(pos - dC, dH, dH.y);
   float inside = 1.0 - smoothstep(-0.8, 0.8, dDock);
 
-  vec3 bgCol = grade(blurBg(pos, 0.35 * k));
-  bgCol = mix(bgCol, vec3(0.90, 0.96, 1.0), 0.02);
-
-  vec3 inCol = grade(dockGlassAt(pos, k, 1.6 * k, u_milk * 0.67));
-  inCol = mix(inCol, vec3(0.90, 0.96, 1.0), 0.015);
+  vec3 bgCol = glassLensBody(glassGrade(blurBg(pos, 0.35 * k)));
+  vec3 inCol = glassLensBody(glassGrade(dockGlassAt(pos, k, 1.6 * k, u_milk * 0.67)));
   applyFlat(inCol, pos, k, flatAlpha * 0.3);
   inCol = applyUi(inCol, pos);
 
@@ -187,30 +169,24 @@ void main() {
     lensMask = aBlob;
     if (lensA > 0.002) {
       float inset = -dB;
-      float bezel = 20.0 * k;
+      float bezel = max(1.0, min(bH.x, bH.y) * ${MATERIAL.lens.bezel});
       vec2 n = gradBox(bp, bH, bH.y);
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
       float s = t * t;
       float liftK = clamp(u_lift, 0.0, 1.0);
-      // 按压加深折射（press-time lensing）+ 放大
-      float zoom = 1.0 + 0.22 * liftK;
+      // 放大 + 凸透镜折射（与 Surface / Slider 同方向：向透镜中心采样）+ 按压加深
+      float zoom = 1.0 + 0.14 * liftK;
       vec2 zoomed = bC + bp / zoom;
-      vec2 off = n * s * u_strength * (1.0 + 0.35 * liftK);
+      vec2 off = -n * s * u_strength * (1.0 + ${MATERIAL.press.lens} * liftK);
       vec2 src = zoomed + off;
       float flatAlpha = clamp(1.0 - u_up, 0.0, 1.0);
       vec3 liquid = lensSceneAt(src, k, flatAlpha);
-      // 内圈柔影
-      liquid *= 1.0 - 0.14 * exp(-inset / (2.6 * k));
-      // 发丝高光边：受光弧白、背面暗（同面板 / 滑块的语言）
-      float rim = 1.0 - smoothstep(0.0, 1.25 * k, inset);
-      vec2 L = normalize(vec2(-0.32 + u_lightX * 0.35, -1.0));
-      float lit = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
-      float litK = smoothstep(0.14, 0.88, lit);
-      liquid = mix(liquid, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.32, 0.64, litK));
-      // 顶部柔和液滴高光点（宽而软，按压时略亮）
+      // 统一材质：内圈柔影 → 发丝高光边 → 顶部柔和液滴高光点
+      liquid *= glassLensInnerRing(inset, 1.0);
+      vec2 L = normalize(vec2(${MATERIAL.light[0]} + u_lightX * 0.35, ${MATERIAL.light[1]}));
+      liquid = glassLensHairline(liquid, inset, 1.6, n, L);
       vec2 q = bp / max(bH.y, 1.0);
-      float specDot = exp(-pow(length(q - vec2(-0.30 + u_lightX * 0.25, -0.42)) / 0.36, 2.0));
-      liquid += vec3(1.0) * specDot * (0.05 + 0.07 * liftK);
+      liquid += vec3(1.0) * glassLensSpec(q - vec2(u_lightX * 0.22, 0.0), liftK);
       lensCol = liquid;
     }
   }
@@ -251,7 +227,7 @@ void main() {
     vec2 gC = u_blob.xy + u_blob.zw * 0.5;
     float gR = max(u_blob.z, u_blob.w) * 1.55;
     float gt = clamp(length(frag - gC) / max(gR, 1.0), 0.0, 1.0);
-    float gl = pow(1.0 - gt, 2.3) * 0.12 * clamp(u_lift, 0.0, 1.0);
+    float gl = glassGlow(gt) * ${MATERIAL.glow.alpha} * clamp(u_lift, 0.0, 1.0);
     premul += vec3(1.0) * gl * outA;
   }
 
@@ -281,18 +257,18 @@ const THEMES = {
   light: {
     uiIdle: [0.38, 0.45, 0.55],
     uiActive: [0.075, 0.43, 0.92],
-    frostTint: [0.965, 0.982, 1.0],
-    milk: 0.12,
-    flatTint: [0.995, 0.998, 1.0],
-    flatMix: 0.30,
+    frostTint: [0.955, 0.976, 1.0],
+    milk: 0.03,
+    flatTint: [0.94, 0.97, 1.0],
+    flatMix: 0.20,
   },
   dark: {
     uiIdle: [0.62, 0.72, 0.86],
     uiActive: [0.66, 0.82, 1.0],
-    frostTint: [0.065, 0.13, 0.24],
-    milk: 0.10,
-    flatTint: [0.55, 0.68, 0.86],
-    flatMix: 0.22,
+    frostTint: [0.955, 0.976, 1.0],
+    milk: 0.03,
+    flatTint: [0.94, 0.97, 1.0],
+    flatMix: 0.16,
   },
 };
 
@@ -890,7 +866,7 @@ DockRenderer.prototype._draw = function () {
   gl.uniform4f(this.u.flat, flatCx - flatW / 2, flatCy - flatH / 2, flatW, flatH);
   gl.uniform1f(this.u.up, up);
   gl.uniform1f(this.u.lift, lift);
-  gl.uniform1f(this.u.strength, 4.8 * (1 + 0.10 * lift) * (d.height / 58));
+  gl.uniform1f(this.u.strength, 7.0 * (1 + 0.10 * lift) * (d.height / 58));
   gl.uniform1f(this.u.slotW, this.slotW);
   gl.uniform1f(this.u.dockPad, this.pad);
   gl.uniform1f(this.u.active, shownIdx);

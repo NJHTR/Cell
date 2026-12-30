@@ -476,7 +476,10 @@
     requestAnimationFrame(function () {
       wrap.querySelectorAll('[data-tabs]').forEach(layoutTabs);
     });
-    document.dispatchEvent(new CustomEvent('cell:page', { detail: { comp: comp, wrap: wrap, article: !!comp.article } }));
+    var detail = { comp: comp, wrap: wrap, article: !!comp.article };
+    // 记录最近一次页面信息：features.js 若晚于首次渲染加载，会据此补做演示设置条 / 本页目录初始化
+    window.__cellLastPage = { detail: detail };
+    document.dispatchEvent(new CustomEvent('cell:page', { detail: detail }));
   }
 
   /* ---------------- 预览增强：交互 ---------------- */
@@ -1058,7 +1061,9 @@
       window.scrollTo(0, 0);
     } else {
       renderHome(main);
-      document.dispatchEvent(new CustomEvent('cell:page', { detail: { home: true, wrap: main } }));
+      var homeDetail = { home: true, wrap: main };
+      window.__cellLastPage = { detail: homeDetail };
+      document.dispatchEvent(new CustomEvent('cell:page', { detail: homeDetail }));
       markSidebar('');
       setTopnav(route.anchor === 'start' ? 'start' : 'home');
       if (route.anchor) {

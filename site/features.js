@@ -99,7 +99,7 @@
     targets.forEach(function (t) { if (t.id) spyObserver.observe(t); });
   }
 
-  document.addEventListener('cell:page', function (e) {
+  function handlePageEvent(e) {
     var detail = e.detail || {};
     var wrap = detail.wrap;
     if (wrap && !detail.home) insertDemoSettings(wrap);
@@ -115,7 +115,10 @@
         }, 80);
       }
     }
-  });
+  }
+  document.addEventListener('cell:page', handlePageEvent);
+  // app.js 首次渲染（同步）发生在 features.js 加载之前：这里补做一次初始化，直接刷新组件页也能看到演示设置条与本页目录
+  if (window.__cellLastPage) handlePageEvent(window.__cellLastPage);
 
   /* ---------------- 代码块「复制」 ---------------- */
   document.addEventListener('click', function (e) {

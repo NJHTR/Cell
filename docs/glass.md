@@ -54,10 +54,28 @@ WebGL 画布是独立图层，**无法读取下层 WXML 渲染出来的画面**�
 miniprogram_dist/glass/
 ├── core.js            # 着色器编译、纹理加载（2 的幂走 mipmap，非 2 的幂退回 LINEAR）、弹簧积分 stepSpring、窗口信息
 ├── icons.js           # Canvas 2D 图标：迷你 SVG path 解析器（M/L/H/V/C/S/Q/T/Z）+ 内置图标集
+├── material.js        # 统一材质（单一事实来源）：三个引擎共用的 GLSL 着色函数与数值（glassGrade / glassBody / glassHairline / glassInnerRing / glassGlow / glassLensSpec）
 ├── dock-engine.js     # DockRenderer：Dock 片元着色器 + v10 交互物理 + 离屏 UI 纹理
 ├── surface-engine.js  # SurfaceRenderer：玻璃面板 / 可拖动透镜片元着色器 + 透镜弹簧
 └── slider-engine.js   # SliderRenderer：中性轨道 + 实心填充 + 纯白圆钮，按住弹起为透明玻璃透镜（抓起拖动 / 弹簧滑行）
 ```
+
+### 0. 统一材质（`material.js`）
+
+三个 WebGL 引擎共用同一套材质参数与 GLSL 函数（`glass/material.js`），保证同一张背景上看起来是同一种玻璃：
+
+| 材质 | 规则（Surface / Slider / Dock 完全一致） |
+|---|---|
+| 色彩分级 `glassGrade` | 饱和 ×1.30、对比 ×1.06（透过玻璃看到的场景） |
+| 玻璃体 `glassBody` | 2% 光学提亮 + 淡冷白染色 `rgb(0.955,0.976,1.0)`（面板 `tintAlpha`，透镜固定 0.02） |
+| 发丝高光边 `glassHairline / glassLensHairline` | 面板 1.35px（受光弧白 α0.60 / 背面暗 α0.32）；透镜 1.5px（α0.66 / 0.30）；统一由光源方向 `(-0.382,-0.924)` 驱动（随手指 / 滑块位置轻微偏移） |
+| 内圈阴影 `glassInnerRing / glassLensInnerRing` | `1 − 0.15·exp(−inset/3.2px)`（透镜 0.14 / 3.0px） |
+| 径向光池 `glassGlow` | `(1−t)^2.3 × 0.12` |
+| 液滴高光点 `glassLensSpec` | 左上 (-0.34,-0.40)，σ 0.34，α 0.06 + 0.08×按压 |
+| 折射 | 倒角带权重 `s = t²`、向中心采样（凸透镜）、色散 ±0.09、透镜倒角带 0.55×半径、放大 1.14× |
+| 按压透镜 | 面板折射 ×(1+0.55×press)、透镜折射 ×(1+0.50×press) |
+
+CSS 侧（`c-card` / `c-button` / `c-tabs` pill / `c-segmented` / 输入 / 弹层等）统一走令牌：淡染色平铺（不再用乳白渐变）、细边 + 柔和投影、`backdrop-filter: blur(...) saturate(135%) contrast(106%)`。
 
 ### 1. SurfaceRenderer（`c-liquid-glass`）
 
@@ -79,7 +97,7 @@ miniprogram_dist/glass/
 
 - `dockGlassAt`（底座）：`grade()` 饱和 +28% / 对比 +6% 的背景模糊 + 少量 `frostTint` 染色 + 淡内圈阴影（`0.13 × exp(-inset / 2.6k)`）+ 1.15k 发丝高光边（受光弧白 α≈0.58、背面暗 α≈0.34，随 `u_lightX` 滑动）——去掉旧版的顶部扫光、底部暗边与乳白糊面；
 - `applyFlat`（未按下的选中胶囊）与透镜：同样只有干净玻璃 + 发丝高光边 + 内圈柔影，透镜另加顶部柔和液滴高光点；
-- 按压加深折射：`u_strength × (1 + 0.35 × lift)`；
+- 按压加深折射：`u_strength × (1 + 0.50 × lift)`（与面板 / 滑块的按压透镜一致）；透镜折射方向为凸透镜（向中心采样），与 Surface / Slider 相同；
 - 液滴投影 `lensHalo`：同时压暗 Dock 基座（0.22×）并溢出到面板外，升起时叠加 2.3 次幂径向光池（峰值 0.12 × lift）。
 
 片元着色器绘制四层，全部由 uniform 驱动：
@@ -91,7 +109,7 @@ miniprogram_dist/glass/
 | `u_blob` | 液态透镜矩形（位置 / 宽高随弹簧变化） |
 | `u_flat` | 未按下时的扁平选中胶囊 |
 | `u_up` | 0 → 1：扁平胶囊 → 液态透镜（升起进度） |
-| `u_lift` | 升起高度（0..1，放大 1 + 0.22 × lift，折射 ×(1 + 0.35 × lift) 按压加深） |
+| `u_lift` | 升起高度（0..1，放大 1 + 0.14 × lift，折射 ×(1 + 0.50 × lift) 按压加深） |
 | `u_strength` / `u_slotW` / `u_dockPad` / `u_active` | 折射强度、槽宽、内边距、当前选中项 |
 | `u_lightX` / `u_speed` | 高光随透镜位置 / 速度偏移、亮度随速度变化 |
 | `u_uiIdle` / `u_uiActive` / `u_frostTint` / `u_milk` / `u_flatTint` / `u_flatMix` | 主题着色（light / dark） |
@@ -165,7 +183,7 @@ miniprogram_dist/glass/
 | `tintAlpha` | `Number` | `0.04` | 淡染色强度（0-1），越大玻璃越偏实 |
 | `lens` | `Boolean` | `false` | 开启可拖动凸透镜（按下即跳到手指处，松手停留） |
 | `lensSize` | `Number` | `96` | 透镜直径（px） |
-| `lensZoom` | `Number` | `1.16` | 透镜放大倍率 |
+| `lensZoom` | `Number` | `1.14` | 透镜放大倍率 |
 | `height` | `String` | `''` | 容器高度（如 `"220px"`）；不传则撑满父容器（父级需有明确高度） |
 
 ### 事件

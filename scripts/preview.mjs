@@ -821,6 +821,7 @@ function bundleGlassEngine() {
   const files = {
     core: resolve(DIST, 'glass/core.js'),
     icons: resolve(DIST, 'glass/icons.js'),
+    material: resolve(DIST, 'glass/material.js'),
     'dock-engine': resolve(DIST, 'glass/dock-engine.js'),
     'surface-engine': resolve(DIST, 'glass/surface-engine.js'),
     'slider-engine': resolve(DIST, 'glass/slider-engine.js'),
@@ -829,7 +830,8 @@ function bundleGlassEngine() {
   for (const [id, file] of Object.entries(files)) {
     const code = readFileSync(file, 'utf8')
       .replace(/require\('\.\/core'\)/g, "require('core')")
-      .replace(/require\('\.\/icons'\)/g, "require('icons')");
+      .replace(/require\('\.\/icons'\)/g, "require('icons')")
+      .replace(/require\('\.\/material'\)/g, "require('material')");
     parts.push(`modules[${JSON.stringify(id)}] = function (module, exports, require) {\n${code}\n};`);
   }
   return `

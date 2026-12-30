@@ -7,13 +7,15 @@
  *  - 旋钮：静止是 26px 纯白圆 + 柔和投影；按住 / 拖动时弹起为 32px 液体玻璃透镜（放大加深 + 边缘折射 / 色散 + 发丝高光边 + 径向光池 + 速度拉伸）
  *  - 触摸：按在滑块附近（±24px）抓起并相对拖动不跳变；点轨道任意位置滑块弹簧滑过去
  *
- * 依赖：glass/core.js
+ * 依赖：glass/core.js、glass/material.js（与 Surface / Dock 共用同一套材质函数）
  */
 const core = require('./core');
+const { MATERIAL, GLSL: MATERIAL_GLSL } = require('./material');
 
 const FRAG = `
 precision highp float;
 varying vec2 v_uv;
+${MATERIAL_GLSL}
 uniform sampler2D u_bg;
 uniform vec2 u_screen;
 uniform vec4 u_canvas;
@@ -91,34 +93,29 @@ void main() {
     float lensOn = clamp(u_lift, 0.0, 1.0);
     vec3 lensCol = restCol;
     if (lensOn > 0.002) {
-      // 按住：透明玻璃透镜 —— 放大 + 边缘折射 + 轻微 RGB 色散，看到下方的轨道与湖面
-      float bezel = max(1.0, br * 0.58);
+      // 按住：液滴透镜 —— 放大 + 边缘折射 + 色散（统一材质见 glass/material.js）
+      float bezel = max(1.0, br * ${MATERIAL.lens.bezel});
       float t = clamp(1.0 - inset / bezel, 0.0, 1.0);
       float s = t * t;
-      // 按压加深折射（press-time lensing）+ 放大加深
-      float zoom = 1.0 + 0.12 * lensOn;
+      // 放大加深 + 按压折射
+      float zoom = 1.0 + 0.14 * lensOn;
       vec2 zoomed = bc + bp / zoom;
       vec2 off = -n * s * (5.2 * lensOn);
-      float disp = 0.11 * s * 5.2 * lensOn;
+      float disp = ${MATERIAL.chroma} * s * 5.2 * lensOn;
       // 2×2 柔焦采样（半径 2px），让透镜里的轨道边界与湖面柔和过渡
       vec3 R = (sceneAt(zoomed + off + n * disp + vec2(2.0, 2.0)) + sceneAt(zoomed + off + n * disp - vec2(2.0, 2.0))) * 0.5;
       vec3 G = (sceneAt(zoomed + off + vec2(2.0, -2.0)) + sceneAt(zoomed + off - vec2(2.0, -2.0))) * 0.5;
       vec3 B = (sceneAt(zoomed + off - n * disp + vec2(-2.0, 2.0)) + sceneAt(zoomed + off - n * disp - vec2(-2.0, 2.0))) * 0.5;
-      vec3 glass = vec3(R.r, G.g, B.b);
-      // 干净的玻璃体：轻微冷白 + 内圈柔影 + 柔和液滴高光点（不画大面积反光）
-      glass = mix(glass, vec3(0.92, 0.96, 1.0), 0.10 * lensOn);
-      glass *= 1.0 - 0.12 * exp(-inset / 3.0) * lensOn;
+      // 统一材质：色彩分级 → 玻璃体 → 内圈柔影 → 发丝高光边 → 液滴高光点
+      vec3 glass = glassGrade(vec3(R.r, G.g, B.b));
+      glass = glassLensBody(glass);
+      glass *= mix(1.0, glassLensInnerRing(inset, 1.0), lensOn);
       vec2 q = bp / br;
-      float specDot = exp(-pow(length(q - vec2(-0.30, -0.40)) / 0.34, 2.0));
-      glass += vec3(1.0) * specDot * (0.05 + 0.07 * lensOn) * lensOn;
-      // 发丝高光边：受光弧白、背面暗（同面板 / Dock 的语言）
-      float rim = 1.0 - smoothstep(0.0, 2.0, inset);
-      float lit = clamp(dot(n, normalize(vec2(-0.35, -0.94))) * 0.5 + 0.5, 0.0, 1.0);
-      float litK = smoothstep(0.14, 0.88, lit);
-      glass = mix(glass, mix(vec3(0.0), vec3(1.0), litK), rim * mix(0.28, 0.62, litK));
-      // 底部柔和内阴影（很轻）
-      float bot = smoothstep(0.15, 0.95, n.y) * exp(-max(inset, 0.0) / 5.5);
-      glass = mix(glass, glass * vec3(0.70, 0.79, 0.92), clamp(bot, 0.0, 1.0) * 0.28);
+      glass += vec3(1.0) * glassLensSpec(q, lensOn) * lensOn;
+      // 光源：与 Dock 一致，随滑块位置在左上与右上之间轻微偏移
+      float posN = clamp(u_fill, 0.0, 1.0) * 2.0 - 1.0;
+      vec2 L = normalize(vec2(${MATERIAL.light[0]} + posN * 0.30, ${MATERIAL.light[1]}));
+      glass = glassLensHairline(glass, inset, ${MATERIAL.lens.rimWidth}, n, L);
       lensCol = mix(restCol, glass, smoothstep(0.0, 1.0, lensOn));
     }
     col = lensCol;
@@ -142,7 +139,7 @@ void main() {
   if (lensOnG > 0.002) {
     float gR = max(bh.x, bh.y) * 1.9 + 8.0;
     float gt = clamp(length(frag - bc) / gR, 0.0, 1.0);
-    float gl = pow(1.0 - gt, 2.3) * 0.12 * lensOnG;
+    float gl = glassGlow(gt) * ${MATERIAL.glow.alpha} * lensOnG;
     premul += vec3(1.0) * gl;
     outA = outA + gl * (1.0 - outA);
   }

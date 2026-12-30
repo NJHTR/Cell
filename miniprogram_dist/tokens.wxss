@@ -45,15 +45,15 @@ page,
   --cell-flat-active: #ffffff;
   --cell-solid-bg: #ffffff;
   --cell-solid-line: rgba(16, 40, 80, .07);
-  --cell-input-bg: rgba(255, 255, 255, .58);
-  --cell-input-border: rgba(255, 255, 255, .72);
+  --cell-input-bg: rgba(255, 255, 255, .44);
+  --cell-input-border: rgba(255, 255, 255, .50);
   --cell-switch-off: rgba(120, 120, 128, .20);
   --cell-switch-on: #34C759;
   --cell-seg-well: rgba(0, 0, 0, .06);
   --cell-seg-lens-bg: #ffffff;
   --cell-seg-lens-border: rgba(0, 0, 0, .05);
-  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .14), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
-  --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .18), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 4px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .45);
+  --cell-seg-lens-shadow-held: 0 2px 5px rgba(0, 0, 0, .16), 0 10px 22px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .5);
   --cell-slider-track: rgba(120, 120, 128, .20);
   --cell-slider-rail-line: rgba(255, 255, 255, .40);
   --cell-slider-fill-a: #2E9BFF;
@@ -62,8 +62,8 @@ page,
   --cell-slider-thumb-b: #ffffff;
   --cell-slider-lens-a: rgba(255, 255, 255, .36);
   --cell-slider-lens-b: rgba(255, 255, 255, .16);
-  --cell-btn-glass-a: rgba(255, 255, 255, .72);
-  --cell-btn-glass-b: rgba(255, 255, 255, .44);
+  --cell-btn-glass-a: rgba(255, 255, 255, .52);
+  --cell-btn-glass-b: rgba(255, 255, 255, .46);
   --cell-btn-fill-a: #4BA3FF;
   --cell-btn-fill-b: #0F7BEF;
   --cell-btn-danger-a: #FF6B62;
@@ -78,16 +78,16 @@ page,
   --cell-shadow-float: 0 24px 64px rgba(15, 30, 60, .28), 0 4px 16px rgba(15, 30, 60, .12);
 
   /* ---- 玻璃材质（CSS） ---- */
-  --cell-glass-a: rgba(255, 255, 255, .62);
-  --cell-glass-b: rgba(255, 255, 255, .36);
-  --cell-glass-border: rgba(255, 255, 255, .74);
-  --cell-glass-highlight: rgba(255, 255, 255, .95);
-  --cell-glass-rim-bot: rgba(16, 40, 80, .10);
-  --cell-glass-shadow: 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06);
-  --cell-glass-clear-a: rgba(255, 255, 255, .26);
-  --cell-glass-clear-b: rgba(255, 255, 255, .08);
-  --cell-glass-control-a: rgba(255, 255, 255, .74);
-  --cell-glass-control-b: rgba(255, 255, 255, .50);
+  --cell-glass-a: rgba(255, 255, 255, .44);
+  --cell-glass-b: rgba(255, 255, 255, .44);
+  --cell-glass-border: rgba(255, 255, 255, .52);
+  --cell-glass-highlight: rgba(255, 255, 255, .40);
+  --cell-glass-rim-bot: rgba(16, 40, 80, .04);
+  --cell-glass-shadow: 0 14px 34px rgba(15, 36, 72, .12), 0 2px 6px rgba(15, 36, 72, .05);
+  --cell-glass-clear-a: rgba(255, 255, 255, .22);
+  --cell-glass-clear-b: rgba(255, 255, 255, .16);
+  --cell-glass-control-a: rgba(255, 255, 255, .52);
+  --cell-glass-control-b: rgba(255, 255, 255, .52);
 
   /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(255, 255, 255, .52);
@@ -100,9 +100,9 @@ page,
   --cell-liquid-shadow: rgba(20, 40, 80, .18);
 
   /* ---- 磨砂玻璃（CSS 近似） ---- */
-  --cell-frost-a: rgba(255, 255, 255, .58);
-  --cell-frost-b: rgba(255, 255, 255, .34);
-  --cell-frost-top: rgba(255, 255, 255, .85);
+  --cell-frost-a: rgba(255, 255, 255, .42);
+  --cell-frost-b: rgba(255, 255, 255, .38);
+  --cell-frost-top: rgba(255, 255, 255, .40);
   --cell-frost-shadow: rgba(20, 40, 80, .12);
 
   /* ---- 其它 ---- */
@@ -199,8 +199,8 @@ page,
   --cell-seg-well: rgba(0, 0, 0, .22);
   --cell-seg-lens-bg: rgba(255, 255, 255, .20);
   --cell-seg-lens-border: rgba(255, 255, 255, .22);
-  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .32), 0 4px 12px rgba(0, 0, 0, .28);
-  --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .4), 0 10px 24px rgba(0, 0, 0, .36);
+  --cell-seg-lens-shadow: 0 1px 2px rgba(0, 0, 0, .28), 0 4px 12px rgba(0, 0, 0, .24), inset 0 1px 0 rgba(255, 255, 255, .20);
+  --cell-seg-lens-shadow-held: 0 2px 6px rgba(0, 0, 0, .36), 0 10px 24px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(255, 255, 255, .24);
   --cell-slider-track: rgba(255, 255, 255, .20);
   --cell-slider-rail-line: rgba(255, 255, 255, .28);
   --cell-slider-fill-a: #3FA0FF;
@@ -209,8 +209,8 @@ page,
   --cell-slider-thumb-b: #FFFFFF;
   --cell-slider-lens-a: rgba(255, 255, 255, .24);
   --cell-slider-lens-b: rgba(255, 255, 255, .10);
-  --cell-btn-glass-a: rgba(74, 110, 166, .58);
-  --cell-btn-glass-b: rgba(34, 62, 106, .46);
+  --cell-btn-glass-a: rgba(255, 255, 255, .12);
+  --cell-btn-glass-b: rgba(255, 255, 255, .10);
   --cell-btn-fill-a: #3B9BFF;
   --cell-btn-fill-b: #1F7AEC;
   --cell-btn-danger-a: #FF6B62;
@@ -225,16 +225,16 @@ page,
   --cell-shadow-float: 0 26px 70px rgba(0, 4, 14, .60), 0 4px 18px rgba(0, 4, 14, .35);
 
   /* ---- 玻璃材质（CSS） ---- */
-  --cell-glass-a: rgba(56, 86, 136, .52);
-  --cell-glass-b: rgba(20, 40, 76, .38);
-  --cell-glass-border: rgba(190, 220, 255, .26);
-  --cell-glass-highlight: rgba(255, 255, 255, .32);
-  --cell-glass-rim-bot: rgba(0, 6, 18, .30);
-  --cell-glass-shadow: 0 14px 36px rgba(0, 4, 14, .48), 0 2px 8px rgba(0, 4, 14, .3);
+  --cell-glass-a: rgba(255, 255, 255, .09);
+  --cell-glass-b: rgba(255, 255, 255, .09);
+  --cell-glass-border: rgba(255, 255, 255, .16);
+  --cell-glass-highlight: rgba(255, 255, 255, .14);
+  --cell-glass-rim-bot: rgba(0, 6, 18, .10);
+  --cell-glass-shadow: 0 16px 40px rgba(0, 4, 14, .42), 0 2px 8px rgba(0, 4, 14, .24);
   --cell-glass-clear-a: rgba(70, 110, 170, .28);
   --cell-glass-clear-b: rgba(24, 48, 88, .14);
-  --cell-glass-control-a: rgba(62, 96, 150, .62);
-  --cell-glass-control-b: rgba(28, 52, 92, .50);
+  --cell-glass-control-a: rgba(255, 255, 255, .10);
+  --cell-glass-control-b: rgba(255, 255, 255, .10);
 
   /* ---- 液态玻璃（CSS 近似） ---- */
   --cell-liquid-a: rgba(132, 176, 228, .28);
@@ -247,9 +247,9 @@ page,
   --cell-liquid-shadow: rgba(0, 6, 18, .42);
 
   /* ---- 磨砂玻璃（CSS 近似） ---- */
-  --cell-frost-a: rgba(94, 136, 190, .24);
-  --cell-frost-b: rgba(24, 50, 88, .32);
-  --cell-frost-top: rgba(255, 255, 255, .22);
+  --cell-frost-a: rgba(255, 255, 255, .08);
+  --cell-frost-b: rgba(255, 255, 255, .06);
+  --cell-frost-top: rgba(255, 255, 255, .12);
   --cell-frost-shadow: rgba(0, 6, 18, .36);
 
   /* ---- 其它 ---- */

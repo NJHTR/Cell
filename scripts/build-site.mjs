@@ -15,6 +15,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const pkg = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
 const DIST = resolve(ROOT, 'miniprogram_dist');
 const SITE = resolve(ROOT, 'site');
 
@@ -38,6 +39,7 @@ function bundleGlassEngine() {
   const files = {
     core: resolve(DIST, 'glass/core.js'),
     icons: resolve(DIST, 'glass/icons.js'),
+    material: resolve(DIST, 'glass/material.js'),
     'dock-engine': resolve(DIST, 'glass/dock-engine.js'),
     'surface-engine': resolve(DIST, 'glass/surface-engine.js'),
     'slider-engine': resolve(DIST, 'glass/slider-engine.js'),
@@ -46,7 +48,8 @@ function bundleGlassEngine() {
   for (const [id, file] of Object.entries(files)) {
     const code = readFileSync(file, 'utf8')
       .replace(/require\('\.\/core'\)/g, "require('core')")
-      .replace(/require\('\.\/icons'\)/g, "require('icons')");
+      .replace(/require\('\.\/icons'\)/g, "require('icons')")
+      .replace(/require\('\.\/material'\)/g, "require('material')");
     parts.push(`modules[${JSON.stringify(id)}] = function (module, exports, require) {\n${code}\n};`);
   }
   return `/* Cell UI · glass-engine.js（由 scripts/build-site.mjs 自动生成，来源 miniprogram_dist/glass） */
@@ -83,4 +86,13 @@ if (existsSync(shot)) {
 }
 writeFileSync(resolve(SITE, '.nojekyll'), '');
 console.log('✓ site/.nojekyll');
+// 给 index.html 中的本地 CSS / JS 加版本查询串，避免部署后浏览器缓存混用新旧资源
+const stampIndex = () => {
+  const indexPath = resolve(SITE, 'index.html');
+  let html = readFileSync(indexPath, 'utf8');
+  html = html.replace(/(\.\/[A-Za-z0-9._-]+\.(?:css|js))(?:\?v=[^"']*)?/g, '$1?v=' + pkg.version);
+  writeFileSync(indexPath, html);
+  console.log('✓ site/index.html（资源版本 v' + pkg.version + '）');
+};
+stampIndex();
 console.log('完成：可用任意静态服务器预览 site/，或推送 site/ 内容到 gh-pages 分支。');

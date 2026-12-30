@@ -14,10 +14,12 @@
  * 依赖：glass/core.js
  */
 const core = require('./core');
+const { MATERIAL, GLSL: MATERIAL_GLSL } = require('./material');
 
 const FRAG = `
 precision highp float;
 varying vec2 v_uv;
+${MATERIAL_GLSL}
 uniform sampler2D u_bg;
 uniform vec2 u_screen;
 uniform vec4 u_canvas;
@@ -62,21 +64,14 @@ vec3 blurBg(vec2 pos, float rad) {
         + bgAt(pos + vec2(d.x, -d.y)) + bgAt(pos + vec2(-d.x, d.y))) * 0.07;
   return acc;
 }
-// 玻璃后的场景色彩：饱和 +30% / 对比 +6%，像透过液体看到的颜色，通透不发灰
-vec3 glassTone(vec3 c) {
-  float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
-  c = mix(vec3(lum), c, 1.30);
-  c = (c - 0.5) * 1.06 + 0.5;
-  return max(c, vec3(0.0));
-}
-// 边缘折射采样：倒角带内沿法线把采样点向中心推（s 为折射权重），R/G/B 色散（±9%）
+// 边缘折射采样（材质语言见 material.js）：倒角带内沿法线把采样点向中心推（s 为折射权重），R/G/B 色散
 vec3 refractSample(vec2 pos, vec2 n, float s, float refractPx, float blurRad) {
   vec2 off = -n * s * refractPx;
-  float disp = 0.09 * s * refractPx;
+  float disp = ${MATERIAL.chroma} * s * refractPx;
   vec3 R = blurBg(pos + off + n * disp, blurRad);
   vec3 G = blurBg(pos + off, blurRad);
   vec3 B = blurBg(pos + off - n * disp, blurRad);
-  return glassTone(vec3(R.r, G.g, B.b));
+  return glassGrade(vec3(R.r, G.g, B.b));
 }
 
 void main() {
@@ -99,25 +94,20 @@ void main() {
   float tS = clamp(1.0 - insetS / bezelS, 0.0, 1.0);
   float sS = tS * tS;
   vec3 col = refractSample(frag, nS, sS, u_refract, u_blur);
-  // 干净的玻璃体：极轻提亮 + 淡染色
-  col = mix(col, vec3(1.0), 0.015);
-  col = mix(col, vec3(0.955, 0.976, 1.0), u_tintAlpha + 0.015 * u_press);
-  // 极淡的内折射阴影（inset 0 0 14px -11px rgba(0,0,0,.3) 的等效）：只压出一点厚度，不是硬描边
-  col *= 1.0 - 0.15 * exp(-insetS / 3.2);
+  // 干净的玻璃体：极轻提亮 + 淡染色（统一材质 glassBody）
+  col = glassBody(col, u_tintAlpha + 0.015 * u_press);
+  // 极淡的内折射阴影（统一材质 glassInnerRing）
+  col *= glassInnerRing(insetS, 1.0);
 
-  // 指针 / 透镜辉光：柔和的光池（从中心向外 2.3 次幂衰减）
+  // 指针 / 透镜辉光：柔和的光池（统一材质 glassGlow）
   if (u_glow.z > 0.001) {
     vec2 gp = frag - u_glow.xy;
     float gt = clamp(length(gp) / max(length(shs), 1.0), 0.0, 1.0);
-    float gl = pow(1.0 - gt, 2.3);
-    col += vec3(1.0) * gl * 0.12 * u_glow.z;
+    col += vec3(1.0) * glassGlow(gt) * ${MATERIAL.glow.alpha} * u_glow.z;
   }
 
-  // 一条游走的发丝高光边（conic 渐变 rim）：受光弧白色、背面暗色，随光源方向滑动
-  float rimS = 1.0 - smoothstep(0.0, 1.35, insetS);
-  float lit = clamp(dot(nS, L) * 0.5 + 0.5, 0.0, 1.0);
-  float litK = smoothstep(0.14, 0.88, lit);
-  col = mix(col, mix(vec3(0.0), vec3(1.0), litK), rimS * mix(0.32, 0.60, litK));
+  // 一条游走的发丝高光边（统一材质 glassHairline）：受光弧白色、背面暗色，随光源方向滑动
+  col = glassHairline(col, insetS, ${MATERIAL.panel.rimWidth}, nS, L);
 
   // ---------- 液滴透镜（可拉伸变形） ----------
   vec2 lc = u_lens.xy + u_lens.zw * 0.5;
@@ -141,24 +131,18 @@ void main() {
   if (aL > 0.002) {
     float insetL = -dL;
     vec2 nL = gradBox(lq, lhs, lr);
-    float bezelL = max(1.0, lr * 0.55);
+    float bezelL = max(1.0, lr * ${MATERIAL.lens.bezel});
     float tL = clamp(1.0 - insetL / bezelL, 0.0, 1.0);
     float sL = tL * tL;
     // 放大：以透镜中心为基准采样更小的区域
     vec2 zoomed = lc + lp / u_lensZoom;
     lensCol = refractSample(zoomed, nL, sL, u_lensRefract, 0.5);
-    lensCol = mix(lensCol, vec3(0.94, 0.97, 1.0), 0.02);
-    // 内圈柔影
-    lensCol *= 1.0 - 0.14 * exp(-insetL / 3.0);
-    // 发丝高光边（受光弧亮、背面暗）
-    float rimL = 1.0 - smoothstep(0.0, 1.5, insetL);
-    float litL = clamp(dot(nL, L) * 0.5 + 0.5, 0.0, 1.0);
-    float litKL = smoothstep(0.14, 0.88, litL);
-    lensCol = mix(lensCol, mix(vec3(0.0), vec3(1.0), litKL), rimL * mix(0.30, 0.66, litKL));
-    // 顶部柔和液滴高光（宽而软，像水珠反光；按压时略亮）
+    // 统一材质：淡染色 + 内圈柔影 + 发丝高光边 + 顶部柔和液滴高光点
+    lensCol = glassLensBody(lensCol);
+    lensCol *= glassLensInnerRing(insetL, 1.0);
+    lensCol = glassLensHairline(lensCol, insetL, ${MATERIAL.lens.rimWidth}, nL, L);
     vec2 qL = lp / max(lr, 1.0);
-    float specDot = exp(-pow(length(qL - vec2(-0.34, -0.40)) / 0.34, 2.0));
-    lensCol += vec3(1.0) * specDot * (0.06 + 0.08 * u_press);
+    lensCol += vec3(1.0) * glassLensSpec(qL, u_press);
   }
 
   // 透镜的柔和投影（液滴浮在玻璃上）：面板内部压暗 + 面板外部投影共用同一轮廓
@@ -190,7 +174,7 @@ void main() {
 }
 `;
 
-const DEFAULT_LIGHT = [-0.382, -0.924];
+const DEFAULT_LIGHT = MATERIAL.light;
 
 function SurfaceRenderer(opts) {
   this.canvas = opts.canvas;
@@ -208,7 +192,7 @@ function SurfaceRenderer(opts) {
   this.tintAlpha = opts.tintAlpha === undefined ? 0.04 : opts.tintAlpha;
   this.lensEnabled = !!opts.lens;
   this.lensSize = opts.lensSize || 96;
-  this.lensZoom = opts.lensZoom || 1.18;
+  this.lensZoom = opts.lensZoom || MATERIAL.lens.zoom;
   this.lensRefract = opts.lensRefract || 22;
   this.onReady = opts.onReady || function () {};
   this.onError = opts.onError || function () {};
@@ -471,12 +455,12 @@ SurfaceRenderer.prototype._draw = function () {
   gl.uniform1f(this.u.radius, this.radius);
   gl.uniform1f(this.u.blur, this.blur);
   // 按压时折射加深（liquid-glass-react 的 press-time lensing）
-  gl.uniform1f(this.u.refract, this.refraction * (1 + 0.55 * pressK));
+  gl.uniform1f(this.u.refract, this.refraction * (1 + MATERIAL.press.panel * pressK));
   gl.uniform1f(this.u.tintAlpha, this.tintAlpha);
   gl.uniform4f(this.u.lens, lx, ly, lsize, lsize);
   gl.uniform1f(this.u.lensOn, this.lensEnabled && this.lens.on ? 1 : 0);
   gl.uniform1f(this.u.lensZoom, this.lensZoom);
-  gl.uniform1f(this.u.lensRefract, this.lensRefract * (1 + 0.5 * pressK));
+  gl.uniform1f(this.u.lensRefract, this.lensRefract * (1 + MATERIAL.press.lens * pressK));
   gl.uniform2f(this.u.light, this.light.x / llen, this.light.y / llen);
   gl.uniform3f(this.u.glow, this.lens.x.x, this.lens.y.x, glowK);
   gl.uniform1f(this.u.press, pressK);

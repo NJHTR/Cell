@@ -31,7 +31,7 @@ Component({
     /** 透镜直径（px） */
     lensSize: { type: Number, value: 96 },
     /** 透镜放大倍率 */
-    lensZoom: { type: Number, value: 1.16 },
+    lensZoom: { type: Number, value: 1.14 },
     /** 容器高度，如 "220px"；不传则撑满父容器（父级需有明确高度） */
     height: { type: String, value: '' },
   },

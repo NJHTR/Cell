@@ -49,7 +49,7 @@
         ['tintAlpha', 'number', '0.05', '淡染色强度 0–1'],
         ['lens', 'boolean', 'false', '开启可拖动的液态玻璃透镜'],
         ['lensSize', 'number', '96', '透镜直径（px）'],
-        ['lensZoom', 'number', '1.16', '透镜放大倍率'],
+        ['lensZoom', 'number', '1.14', '透镜放大倍率'],
         ['height', 'string', '—', '容器高度，如 "220px"；不传则撑满父容器'],
       ],
       events: [

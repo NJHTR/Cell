@@ -27,8 +27,8 @@
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     inset 0 -1px 0 var(--cell-glass-rim-bot, rgba(16, 40, 80, .10)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%) contrast(106%);
 }
 
 /* ---------- clear ---------- */
@@ -42,8 +42,8 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .6),
     0 12px 30px rgba(15, 30, 60, .20);
-  backdrop-filter: blur(10px) saturate(160%);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%) contrast(106%);
   color: #ffffff;
 }
 
@@ -67,8 +67,8 @@
   box-shadow:
     inset 0 1px 0 var(--cell-glass-highlight, rgba(255, 255, 255, .95)),
     var(--cell-glass-shadow, 0 12px 32px rgba(31, 56, 102, .14), 0 2px 6px rgba(31, 56, 102, .06));
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(135%) contrast(106%);
+  -webkit-backdrop-filter: blur(30px) saturate(135%) contrast(106%);
 }
 
 /* ---------- none（扁平） ---------- */
