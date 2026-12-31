@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=6" />
+  <link rel="stylesheet" href="./experiment.css?v=7" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -28,6 +28,7 @@
         <a href="#overview">概览</a>
         <a href="#device">设备</a>
         <a href="#exploded">拆解</a>
+        <a href="#family">家族</a>
         <a href="#components">组件</a>
         <a href="#playground">试玩</a>
       </nav>
@@ -197,11 +198,58 @@
       </div>
     </section>
 
+    <!-- ================= FAMILY / 设备家族 ================= -->
+    <section class="family" id="family" aria-labelledby="family-title">
+      <div class="family__panel">
+        <div class="wrap family__wrap">
+          <header class="family__head">
+            <div>
+              <span class="eyebrow eyebrow--light">04 — FAMILY / 设备家族</span>
+              <h2 class="display display--light" id="family-title">Measured,<br /><em class="serif">not imagined.</em></h2>
+            </div>
+            <p class="family__hint">APPLE DIMENSIONAL DRAWINGS · 1 MM = 0.025 BU</p>
+          </header>
+
+          <div class="family__grid">
+            <div class="family__stage" aria-hidden="true">
+              <div class="family__glow"></div>
+              <figure class="fam-shot is-active" data-device="iphone18" data-view="front"><img src="./assets/devices/iphone-18-pro-max-front.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="iphone18" data-view="back"><img src="./assets/devices/iphone-18-pro-max-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="duo" data-view="front"><img src="./assets/devices/iphone-duo-front.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="duo" data-view="back"><img src="./assets/devices/iphone-duo-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="macbook" data-view="front"><img src="./assets/devices/macbook-pro-16.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="watch" data-view="front"><img src="./assets/devices/watch-46-front.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <figure class="fam-shot" data-device="watch" data-view="back"><img src="./assets/devices/watch-46-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
+              <div class="family__views" id="fam-views" role="group" aria-label="切换设备正反面">
+                <button class="fam-view is-active" type="button" data-view="front" aria-pressed="true">正面</button>
+                <button class="fam-view" type="button" data-view="back" aria-pressed="false">背面</button>
+              </div>
+            </div>
+
+            <div class="family__info">
+              <p class="family__lead">四台设备，一套液态玻璃语言。全部按 Apple 官方尺寸图以毫米建模、影棚渲染。</p>
+              <ul class="fam-list" id="fam-list">
+                <li><button class="fam-btn is-active" type="button" data-device="iphone18" aria-pressed="true"><span class="fam-num">01</span><span class="fam-name">iPhone 18 Pro Max<small>6.9″ · 三摄</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
+                <li><button class="fam-btn" type="button" data-device="duo" aria-pressed="false"><span class="fam-num">02</span><span class="fam-name">iPhone Duo<small>折叠 · 双屏</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
+                <li><button class="fam-btn" type="button" data-device="macbook" aria-pressed="false"><span class="fam-num">03</span><span class="fam-name">MacBook Pro 16<small>16″ · 铝金属</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
+                <li><button class="fam-btn" type="button" data-device="watch" aria-pressed="false"><span class="fam-num">04</span><span class="fam-name">Apple Watch 46 mm<small>Series 12</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
+              </ul>
+              <dl class="fam-specs" id="fam-specs">
+                <div><dt>尺寸</dt><dd id="fam-size">163.43 × 77.98 × 8.75 mm</dd></div>
+                <div><dt>屏幕</dt><dd id="fam-screen">156.31 × 72.86 mm 活跃区</dd></div>
+                <div><dt>看点</dt><dd id="fam-note">全宽相机台阶 · 三摄 · 相机控制键</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= COMPONENTS ================= -->
     <section class="kit" id="components">
       <div class="wrap">
         <div class="sec-head">
-          <span class="eyebrow">04 — COMPONENTS / 组件</span>
+          <span class="eyebrow">05 — COMPONENTS / 组件</span>
           <span class="sec-meta">40 ATOMIC PARTS · 8 FEATURED</span>
         </div>
         <div class="kit__head">
@@ -289,7 +337,7 @@
     <section class="play" id="playground">
       <div class="wrap play__inner">
         <div class="play__copy">
-          <span class="eyebrow eyebrow--light">05 — PLAYGROUND / 试一下</span>
+          <span class="eyebrow eyebrow--light">06 — PLAYGROUND / 试一下</span>
           <h2 class="display display--light" data-reveal>Touch it.<br /><em class="serif">It answers.</em></h2>
           <p data-reveal>按一下、拨一下、拖一下——和 3D 渲染里是同一套形态。</p>
           <div class="play__readout">
@@ -322,7 +370,7 @@
     <footer class="foot">
       <div class="wrap">
         <div class="foot__top">
-          <span class="eyebrow eyebrow--light">06 — END / 实验场 01</span>
+          <span class="eyebrow eyebrow--light">07 — END / 实验场 01</span>
           <span class="sec-meta sec-meta--light">CELL UI · 2026</span>
         </div>
         <h2 class="foot__big">Let’s make it <em class="serif">liquid.</em></h2>
@@ -334,7 +382,7 @@
             <a href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub 源码 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <p class="foot__credit">视觉与文案为 Cell UI 原创；版式研究参考：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Ethnocare、BOY redesign、MUUUUU.ORG。建模源文件见 3d/blend/device-kit.blend、3d/blend/studio-kit.blend。</p>
+        <p class="foot__credit">视觉与文案为 Cell UI 原创；版式研究参考：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Ethnocare、BOY redesign、MUUUUU.ORG。设备家族尺寸来自 Apple 官方 Dimensional Drawings，仅作尺寸研究，不含 Apple 标志。</p>
         <div class="foot__bottom">
           <span>© 2026 Cell UI · MIT License</span>
           <a href="#top">回到顶部 ↑</a>
@@ -347,6 +395,6 @@
   <div class="jp" id="jp" aria-hidden="true">
     <canvas class="jp__canvas" id="jp-canvas" width="1200" height="1200"></canvas>
   </div>
-  <script src="./experiment.js?v=6" defer></script>
+  <script src="./experiment.js?v=7" defer></script>
 </body>
 </html>

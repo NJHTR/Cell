@@ -548,6 +548,65 @@
   jpInit();
   [150, 450, 900, 1500, 2400].forEach(function (ms) { window.setTimeout(jpRemeasure, ms); });
 
+  /* ---------------- 设备家族 ---------------- */
+  var famRoot = document.getElementById('family');
+  if (famRoot) {
+    var FAM = {
+      iphone18: { size: '163.43 × 77.98 × 8.75 mm', screen: '156.31 × 72.86 mm 活跃区 · 边宽 2.56', note: '全宽相机台阶 · 三摄 · 相机控制键', views: ['front', 'back'] },
+      duo: { size: '84.10 × 117.80 × 11.30 mm', screen: '外屏 77.17 × 112.28 mm · 内屏 164.60 × 117.80 mm', note: '折叠双屏 · 双摄横岛 · 铰链脊', views: ['front', 'back'] },
+      macbook: { size: '352.93 × 244.23 mm · 厚 15.05 / 17.61 mm', screen: '344.20 × 223.52 mm · 顶部刘海', note: '铝金属一体机身 · 键盘 / 触控板 / 接口', views: ['front'] },
+      watch: { size: '40.58 × 46.84 mm（含表冠 42.55）', screen: '32.45 × 36.69 mm 活跃区', note: '传感器圆顶 · 齿纹表冠 · 运动表带', views: ['front', 'back'] }
+    };
+    var famBtns = Array.prototype.slice.call(famRoot.querySelectorAll('.fam-btn'));
+    var famViewBtns = Array.prototype.slice.call(famRoot.querySelectorAll('.fam-view'));
+    var famShots = Array.prototype.slice.call(famRoot.querySelectorAll('.fam-shot'));
+    var famViewsWrap = document.getElementById('fam-views');
+    var famSize = document.getElementById('fam-size');
+    var famScreen = document.getElementById('fam-screen');
+    var famNote = document.getElementById('fam-note');
+    var famCur = 'iphone18', famView = 'front';
+    function famApply() {
+      var d = FAM[famCur];
+      if (!d) return;
+      var hasBack = d.views.indexOf('back') !== -1;
+      if (famView === 'back' && !hasBack) famView = 'front';
+      famShots.forEach(function (f) {
+        var on = f.getAttribute('data-device') === famCur && f.getAttribute('data-view') === famView;
+        f.classList.toggle('is-active', on);
+      });
+      famBtns.forEach(function (b) {
+        var on = b.getAttribute('data-device') === famCur;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (famViewsWrap) famViewsWrap.classList.toggle('is-single', !hasBack);
+      famViewBtns.forEach(function (v) {
+        var on = v.getAttribute('data-view') === famView;
+        v.classList.toggle('is-active', on);
+        v.setAttribute('aria-pressed', on ? 'true' : 'false');
+        v.disabled = !hasBack;
+      });
+      if (famSize) famSize.textContent = d.size;
+      if (famScreen) famScreen.textContent = d.screen;
+      if (famNote) famNote.textContent = d.note;
+    }
+    famBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        famCur = b.getAttribute('data-device');
+        famView = 'front';
+        famApply();
+      });
+    });
+    famViewBtns.forEach(function (v) {
+      v.addEventListener('click', function () {
+        if (v.disabled) return;
+        famView = v.getAttribute('data-view');
+        famApply();
+      });
+    });
+    famApply();
+  }
+
   /* ---------------- Playground 控件 ---------------- */
   var readBtn = document.getElementById('read-btn');
   var readSwitch = document.getElementById('read-switch');
