@@ -4,17 +4,22 @@
 
 ## [Unreleased]
 
-### 新增独立实验页 `site/experiment/`（实验场 01）：CSS 3D 环面 + 编辑式剖面 + 索引画廊
+### 新增独立实验页 `site/experiment/`（实验场 01）：编辑式产品发布页 + 概念手机 3D 建模
 
-先拉取并拆解三个参考站（MUUUUU.ORG 的 WebGL/3D 分类页、Ethnocare、BOY redesign；研究笔记见 `docs/research/webgl-3d-design-refs.md`，原始源码只保存在本地 gitignore 的 `scripts/.site-preview/refs/`），在不改动主站首页（v0.9.2）的前提下新增独立实验页面（`/experiment/`）：
+拉取并拆解了更多参考站（首轮：MUUUUU.ORG、Ethnocare、BOY redesign；二轮：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Orgnzm、Zap Energy；研究笔记见 `docs/research/webgl-3d-design-refs.md`，原始源码只保存在本地 gitignore 的 `scripts/.site-preview/refs*`），在不改动主站首页（v0.9.2）的前提下把独立实验页 `/experiment/` 整体重做为「概念设备发布站」：
 
-- **Hero · CSS 3D 环面**：8 张全幅影棚渲染卡（button / switch / slider / lens / panel / emblem / dock / search）绕 Y 轴排成环面并始终朝向相机；自动慢转、按住拖动带惯性、方向键旋转、悬停暂停，随滚动多转 110° 并配合视差；黑底 `#05070c` + 蓝光 + 胶片噪点，双层巨字 `LIQUID / GLASS™` + Instrument Serif 斜体句，中央 `hero.webp` 以圆角影棚画框悬浮在环面前方。
-- **01 — Anatomy / 剖面**：三章 `01 / 02 / 03` 巨号描边数字 + 倾斜深色产品卡（lens / switch / slider 影棚特写）+ 规格表，数字与卡片随滚动做反向视差；卡底部嵌真实可交互的白色按钮、玻璃开关与可拖动 / 键盘操作的滑块。
-- **02 — Index / 索引**：左侧深蓝竖向粘性轨 + `#e9ecf1` 灰底 4 列画廊，8 张精选组件卡（button / input / switch / slider / progress / dialog / tab-bar / liquid-glass），分类胶囊筛选联动计数；悬停出现 LIVE 标记与纯 CSS 微场景预览（按钮上浮、搜索框聚焦光标、开关滑动、滑块推进、进度条生长、弹窗上浮、Dock 指示器滑动、透镜放大）；卡片可跳转主站对应组件文档。
-- **收尾**：描边大字 Marquee + 黑底圆角叠压页脚 `CELL·UI` 与参考说明；全页响应式（390px 双列画廊、移动端环面重新构图），支持 `prefers-reduced-motion` 与键盘操作。
-- **影棚级 3D 重做**（`scripts/blender/studio_common.py` + `build_studio_kit.py`）：用超椭球鹅卵石玻璃壳、磨砂内嵌、3D 浮雕文字「Continue」、曲边四角星、放大镜、Dock 图标与铬制星标重新建模 8 个单件 + Hero 组合（`studio-kit`）；Principled 透射 + Volume Absorption + Thin Film 材质；80×80 深色高光地面倒影、对镜头隐藏的渐变背景墙（`scripts/blender/assets/studio-bg.jpg`，可选 `node scripts/blender/make_studio_bg.mjs` 重新生成）、条形柔光箱与冷暖轮廓条灯、Khronos PBR Neutral 色彩、景深与 Fog Glow 泛光；输出 `site/experiment/assets/studio/*.webp`（9 张，1760×1320 / 1440×1080）并保存 `3d/blend/studio-kit.blend`、`3d/glb/studio-kit.glb`。
-- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/studio/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
-- **测试**：`scripts/test-site.mjs` 116 → 125 项（新增实验页渲染、环面自动旋转 / 拖动、开关、滑块、筛选、悬停预览等 9 项断言，并让测试服务器对目录 `/experiment/` 返回 index.html），全部通过。
+- **编辑式版式**：纸感底 `#efeee9` + 四列细网格线 + 顶部固定纸感导航；超大字重 Inter Tight 搭配 Instrument Serif 斜体与 Geist Mono 编号；电光蓝 `#1a55ff` 跑马灯与 Playground 色块；深色圆角故事区与页脚叠层。彻底移除之前「转转的」CSS 3D 环形展台。
+- **新 3D 建模：Cell UI 概念手机**（`scripts/blender/build_device.py`）：超椭球扁平钛金属中框、圆角平面屏幕网格（带 UV 映射 `phone-screen.jpg` 发光贴图 + 玻璃清漆反射）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环 + 镜头芯、闪光灯 / LiDAR、四枚侧键；输出 `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600）并保存 `3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；锁屏 UI 由 `scripts/blender/make_phone_screen.mjs` 生成（时钟、天气 / 音乐小组件、播放器、日程与圆环电量）。
+- **页面结构**：
+  - Hero：左侧超大标题 `Liquid glass, in hand.` + 中文导语与双按钮；右侧 4:5 手机主视觉圆角画框（倾斜 2°、蓝光晕、LIVE UI 角标、悬浮胶囊）；底部四列数据条。
+  - 01 Overview：`A design system you can see through.` 大标题 + 右侧说明与规格表。
+  - 02 On Device / 滚动叙事：深色圆角大面板内左侧粘性手机画框，随滚动在三张渲染（正面 / 屏幕特写 / 背面）间交叉淡入并切换步骤、进度条与编号；移动端改为每步内嵌大图。
+  - 03 Components：`Every control, a lens.` 编辑式图录（2 大 + 3 + 3 共 8 张影棚渲染卡），悬停放大 + 箭头反转，全部链接主站文档。
+  - 04 Playground：电光蓝色块内真实可交互的玻璃按钮（按下态 + 读数）、开关（ON/OFF）、滑块（拖动 / 键盘 + 读数）。
+  - 05 Footer：黑底圆角页脚 `Let's make it liquid.` 与链接、版式参考说明。
+- **影棚级 3D 组件重做**（`scripts/blender/studio_common.py` + `build_studio_kit.py`）：超椭球果冻玻璃壳、磨砂内嵌、3D 浮雕文字「Continue」、曲边四角星、放大镜、Dock 图标与铬制星标，8 个单件 + Hero 组合；Principled 透射 + Volume Absorption + Thin Film；深色高光地面倒影、对镜头隐藏的渐变背景墙（`studio-bg.jpg`）、条形柔光箱、Khronos PBR Neutral、景深与 Fog Glow。输出 `site/experiment/assets/studio/*.webp` 与 `3d/blend/studio-kit.blend`、`3d/glb/studio-kit.glb`。
+- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
+- **测试**：`scripts/test-site.mjs` 125 项全部通过（实验页断言更新为手机主视觉加载、滚动叙事步骤切换、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html）。
 
 ## [0.9.2] - 2026-12-31
 

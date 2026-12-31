@@ -52,7 +52,7 @@ def reset_studio(samples=160, res=(1280, 900), bg_offset=(0.0, 0.0), bg_scale=1.
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, floor_z))
     floor = bpy.context.object
     floor.name = 'Floor'
-    floor.scale = (80, 80, 1)
+    floor.scale = (220, 220, 1)
     fm = common._principled('FloorM', **{
         'Base Color': (0.012, 0.018, 0.034, 1.0),
         'Metallic': floor_metal,

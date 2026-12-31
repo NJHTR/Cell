@@ -3,408 +3,315 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#05070c" />
-  <title>Cell UI — 实验场 01 · Liquid Glass in the round</title>
-  <meta name="description" content="Cell UI 实验场 01：CSS 3D 液态玻璃环形展台、组件剖面与编辑式组件索引。以 Ethnocare、BOY redesign、MUUUUU.ORG 的结构为参考的原创视觉实验。" />
+  <meta name="theme-color" content="#efeee9" />
+  <title>Cell UI — 实验场 01 · Liquid glass, in hand.</title>
+  <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="./experiment.css?v=1" />
+  <link rel="stylesheet" href="./experiment.css?v=2" />
 </head>
 <body>
-  <a class="skip" href="#anatomy">跳到正文</a>
+  <a class="skip" href="#overview">跳到正文</a>
+  <div class="page-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
-  <header class="ex-nav" id="ex-nav">
-    <a class="ex-nav__brand" href="../" aria-label="Cell UI 主站">
-      <span class="ex-nav__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.6c.9 5.2 4.2 8.5 9.4 9.4-5.2.9-8.5 4.2-9.4 9.4-.9-5.2-4.2-8.5-9.4-9.4 5.2-.9 8.5-4.2 9.4-9.4Z" fill="currentColor"/></svg>
-      </span>
-      <span class="ex-nav__name">Cell UI</span>
-      <span class="ex-nav__badge">EXPERIMENT 01</span>
-    </a>
-    <nav class="ex-nav__links" aria-label="页面章节">
-      <a href="#ring">环形</a>
-      <a href="#anatomy">剖面</a>
-      <a href="#index">索引</a>
-    </nav>
-    <a class="ex-nav__cta" href="../">返回主站 <span aria-hidden="true">↗</span></a>
+  <header class="hdr" id="site-header">
+    <div class="hdr__inner">
+      <a class="brand" href="../" aria-label="Cell UI 主站">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 2.6c.9 5.2 4.2 8.5 9.4 9.4-5.2.9-8.5 4.2-9.4 9.4-.9-5.2-4.2-8.5-9.4-9.4 5.2-.9 8.5-4.2 9.4-9.4Z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand__name">Cell UI</span>
+        <span class="brand__badge">EXPERIMENT 01</span>
+      </a>
+      <span class="hdr__meta">LIQUID GLASS — DESIGN STUDY</span>
+      <nav class="hdr__nav" aria-label="页面章节">
+        <a href="#overview">概览</a>
+        <a href="#device">设备</a>
+        <a href="#components">组件</a>
+        <a href="#playground">试玩</a>
+      </nav>
+      <div class="hdr__actions">
+        <a class="hdr__ghost" href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="hdr__cta" href="../">返回主站 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
   </header>
 
   <main>
-    <!-- ============ HERO / CSS 3D RING ============ -->
-    <section class="hero" id="ring" aria-label="液态玻璃环形展台">
-      <div class="hero__glow" aria-hidden="true"></div>
-      <div class="hero__grain" aria-hidden="true"></div>
-
-      <div class="hero__type" aria-hidden="true">
-        <span class="hero__word">LIQUID</span>
-        <span class="hero__word">GLASS<span class="hero__tm">™</span></span>
-      </div>
-      <p class="hero__script serif" aria-hidden="true">see through everything</p>
-
-      <div class="ring-stage" id="ring-stage" role="group" aria-label="组件环形展台，按住左右拖动可旋转">
-        <div class="ring" id="ring">
-          <article class="ring__item" style="--i:0">
-            <img class="ring__img" src="./assets/studio/button.webp" alt="c-button 液态玻璃按钮" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">01</span>
-            <span class="ring__meta"><span class="ring__name">c-button</span><span class="ring__sub">按钮 · BUTTON</span></span>
-          </article>
-          <article class="ring__item" style="--i:1">
-            <img class="ring__img" src="./assets/studio/switch.webp" alt="c-switch 液态玻璃开关" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">02</span>
-            <span class="ring__meta"><span class="ring__name">c-switch</span><span class="ring__sub">开关 · SWITCH</span></span>
-          </article>
-          <article class="ring__item" style="--i:2">
-            <img class="ring__img" src="./assets/studio/slider.webp" alt="c-slider 液态玻璃滑块" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">03</span>
-            <span class="ring__meta"><span class="ring__name">c-slider</span><span class="ring__sub">滑块 · SLIDER</span></span>
-          </article>
-          <article class="ring__item" style="--i:3">
-            <img class="ring__img" src="./assets/studio/lens.webp" alt="c-liquid-glass 玻璃透镜" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">04</span>
-            <span class="ring__meta"><span class="ring__name">c-liquid-glass</span><span class="ring__sub">折射 · REFRACTION</span></span>
-          </article>
-          <article class="ring__item" style="--i:4">
-            <img class="ring__img" src="./assets/studio/panel.webp" alt="c-card 液态玻璃面板" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">05</span>
-            <span class="ring__meta"><span class="ring__name">c-card</span><span class="ring__sub">面板 · SURFACE</span></span>
-          </article>
-          <article class="ring__item" style="--i:5">
-            <img class="ring__img" src="./assets/studio/emblem.webp" alt="Cell UI 品牌徽标" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">06</span>
-            <span class="ring__meta"><span class="ring__name">Emblem</span><span class="ring__sub">徽标 · MARK</span></span>
-          </article>
-          <article class="ring__item" style="--i:6">
-            <img class="ring__img" src="./assets/studio/dock.webp" alt="c-tab-bar 液态玻璃 Dock" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">07</span>
-            <span class="ring__meta"><span class="ring__name">c-tab-bar</span><span class="ring__sub">标签栏 · DOCK</span></span>
-          </article>
-          <article class="ring__item" style="--i:7">
-            <img class="ring__img" src="./assets/studio/search.webp" alt="c-search-bar 液态玻璃搜索栏" width="1440" height="1080" draggable="false" />
-            <span class="ring__no">08</span>
-            <span class="ring__meta"><span class="ring__name">c-search-bar</span><span class="ring__sub">搜索栏 · SEARCH</span></span>
-          </article>
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero__meta-row">
+          <span>CELL UI — EXPERIMENT 01</span>
+          <span class="hero__meta-center">LIQUID GLASS DESIGN SYSTEM</span>
+          <span>2026 · 40 COMPONENTS · 0 DEPS</span>
         </div>
-      </div>
 
-      <div class="hero__art" id="hero-art" aria-hidden="true">
-        <img src="./assets/studio/hero.webp" alt="" width="1760" height="1320" draggable="false" />
-      </div>
+        <div class="hero__grid">
+          <div class="hero__copy">
+            <p class="eyebrow">A study in glass &amp; touch</p>
+            <h1>Liquid glass,<br /><em class="serif">in hand.</em></h1>
+            <p class="hero__lead">我们把 Cell UI 的液态玻璃组件库装进了一台概念设备：同一套令牌、同一束折射光，从微信小程序延伸到一块 6.1″ 的屏幕里。</p>
+            <div class="hero__actions">
+              <a class="btn btn--dark" href="#device">看设备细节 <span aria-hidden="true">↓</span></a>
+              <a class="btn btn--line" href="#components">浏览组件 <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
 
-      <div class="hero__bottom">
-        <p class="hero__meta">INTERACTIVE STUDY — 01<br />CSS 3D · BLENDER ASSETS · ZERO WEBGL</p>
-        <p class="hero__hint"><span class="hero__hint-dot" aria-hidden="true"></span>按住拖动，旋转环面</p>
-        <a class="hero__scroll" href="#anatomy">滚动看剖面 <span aria-hidden="true">↓</span></a>
+          <div class="hero__visual">
+            <figure class="phone-frame">
+              <img src="./assets/device/phone-hero.webp" alt="Cell UI 液态玻璃界面运行在 3D 手机模型上的主视觉" width="1280" height="1600" />
+              <span class="tag tag--tl">01 — DEVICE</span>
+              <span class="tag tag--tr"><i aria-hidden="true"></i>LIVE UI</span>
+              <figcaption>Cell UI on concept hardware · Blender / Cycles</figcaption>
+            </figure>
+            <div class="hero__badge"><span class="dot" aria-hidden="true"></span>40 个原子组件 · 全部零依赖</div>
+          </div>
+        </div>
+
+        <div class="hero__stats">
+          <div><b>40</b><span>原子组件</span></div>
+          <div><b>0</b><span>运行时依赖</span></div>
+          <div><b>26<small>→32px</small></b><span>滑块透镜</span></div>
+          <div><b>MIT</b><span>开源许可</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- ============ LIGHT SHELL ============ -->
-    <div class="shell">
+    <!-- ================= TICKER ================= -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <span>Liquid Glass</span><i>✦</i><span>WeChat Mini Program</span><i>✦</i><span>40 Atomic Components</span><i>✦</i><span>Zero Dependencies</span><i>✦</i><span>Blender × Cycles</span><i>✦</i><span>2026</span><i>✦</i>
+        <span>Liquid Glass</span><i>✦</i><span>WeChat Mini Program</span><i>✦</i><span>40 Atomic Components</span><i>✦</i><span>Zero Dependencies</span><i>✦</i><span>Blender × Cycles</span><i>✦</i><span>2026</span><i>✦</i>
+      </div>
+    </div>
 
-      <!-- ---------- ANATOMY ---------- -->
-      <section class="anatomy" id="anatomy" aria-labelledby="anatomy-title">
-        <div class="wrap">
-          <header class="sec-head" data-reveal>
-            <p class="eyebrow">01 — ANATOMY / 剖面</p>
-            <h2 class="sec-title" id="anatomy-title">Every control is a <em class="serif">lens.</em></h2>
-            <div class="sec-head__row">
-              <p class="sec-lead">把控件放大，看清它为什么看起来是液态的：先有光，再有形态，最后才有动作。</p>
-              <p class="sec-side">THREE STUDIES<br />REFRACTION · FORM · MOTION</p>
+    <!-- ================= OVERVIEW ================= -->
+    <section class="overview" id="overview">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">01 — OVERVIEW / 概览</span>
+          <span class="sec-meta">DESIGN SYSTEM · v0.10 EXPERIMENT</span>
+        </div>
+        <div class="overview__grid">
+          <h2 class="display" data-reveal>A design system you can <em class="serif">see through.</em></h2>
+          <div class="overview__side" data-reveal>
+            <p>液态玻璃不是一层磨砂，而是一套完整的设计约束：厚玻璃的折射、发丝般的边缘高光、按压时弹起的透镜，以及克制的间距与字阶。</p>
+            <p>实验场 01 把 40 个原子组件重新放回一台概念手机里——锁屏、小组件、音乐播放器和控制中心，全部由 Cell UI 的令牌与组件形态生成。</p>
+            <dl class="spec-list">
+              <div><dt>STACK</dt><dd>WXML / WXSS / WebGL</dd></div>
+              <div><dt>3D</dt><dd>Blender 4.5 · Cycles</dd></div>
+              <div><dt>TYPE</dt><dd>Inter Tight · Instrument Serif</dd></div>
+              <div><dt>STATUS</dt><dd>Independent study</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ON DEVICE / STORY ================= -->
+    <section class="story-wrap" id="device">
+      <div class="story" id="story" data-step="0">
+        <div class="story__bg" aria-hidden="true"></div>
+        <div class="wrap story__wrap">
+          <header class="story__head">
+            <div>
+              <span class="eyebrow eyebrow--light">02 — ON DEVICE / 上手</span>
+              <h2 class="display display--light" data-reveal>Built for the <em class="serif">glass age.</em></h2>
             </div>
+            <p class="story__hint">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></p>
           </header>
 
-          <!-- Chapter 01 -->
-          <article class="chapter" data-chapter data-reveal>
-            <span class="chapter__num" aria-hidden="true">01</span>
-            <div class="chapter__grid">
-              <div class="chapter__media">
-                <figure class="tilt-card tilt-card--a" data-tilt>
-                  <div class="shot"><img src="./assets/studio/lens.webp" alt="抛光玻璃透镜球" width="1440" height="1080" loading="lazy" /></div>
-                  <figcaption><span>FIG. 01</span><span>STUDIO LENS · BLENDER CYCLES</span></figcaption>
-                </figure>
+          <div class="story__grid">
+            <div class="story__visual" aria-hidden="true">
+              <div class="story__stack" id="story-stack">
+                <img class="story__img is-active" src="./assets/device/phone-front.webp" alt="" width="1280" height="1600" />
+                <img class="story__img" src="./assets/device/phone-screen.webp" alt="" width="1280" height="1600" />
+                <img class="story__img" src="./assets/device/phone-back.webp" alt="" width="1280" height="1600" />
+                <span class="story__label" id="story-label">01 / 03 — FRONT</span>
               </div>
-              <div class="chapter__copy">
-                <p class="kicker">01 / REFRACTION · 折射</p>
-                <h3>Light bends.<br /><em class="serif">So does the interface.</em></h3>
-                <p class="desc">液态玻璃不是贴上去的质感，而是一滴被压进圆角的光。Cell UI 的每一枚控件都从一颗透镜开始——先决定折射、边缘高光与厚度，再谈颜色。</p>
-                <dl class="specs">
-                  <div><dt>IOR</dt><dd>1.50</dd></div>
-                  <div><dt>ROUGHNESS</dt><dd>0.012</dd></div>
-                  <div><dt>RENDER</dt><dd>Cycles / OptiX</dd></div>
-                </dl>
+              <div class="story__meta">
+                <span class="story__dots" aria-hidden="true"><span class="is-active">01</span><span>02</span><span>03</span></span>
+                <span class="story__progress"><i id="story-bar"></i></span>
+                <span id="story-fraction">01 / 03</span>
               </div>
             </div>
-          </article>
 
-          <!-- Chapter 02 -->
-          <article class="chapter chapter--flip" data-chapter data-reveal>
-            <span class="chapter__num" aria-hidden="true">02</span>
-            <div class="chapter__grid">
-              <div class="chapter__media">
-                <figure class="tilt-card tilt-card--b" data-tilt>
-                  <div class="shot"><img src="./assets/studio/switch.webp" alt="液态玻璃开关" width="1440" height="1080" loading="lazy" /></div>
-                  <div class="tilt-card__controls">
-                    <button class="mini-btn" id="mini-btn" type="button">Press me <span aria-hidden="true">→</span></button>
-                    <button class="mini-switch is-on" id="mini-switch" type="button" role="switch" aria-checked="true" aria-label="切换开关">
-                      <span class="mini-switch__knob" aria-hidden="true"></span>
-                    </button>
-                  </div>
-                  <figcaption><span>FIG. 02</span><span>SWITCH + BUTTON</span></figcaption>
-                </figure>
-              </div>
-              <div class="chapter__copy">
-                <p class="kicker">02 / FORM · 形态</p>
-                <h3>Shape you<br /><em class="serif">can touch.</em></h3>
-                <p class="desc">把 2D 胶囊截面挤出、再收一道小倒角，玻璃就有了可以被指尖读懂的体积。拨一下开关、按一下按钮——反馈发生在手指之下，而不是屏幕之上。</p>
-                <dl class="specs">
-                  <div><dt>BEVEL</dt><dd>0.045</dd></div>
-                  <div><dt>COAT</dt><dd>0.5</dd></div>
-                  <div><dt>PRESS</dt><dd>try it ←</dd></div>
-                </dl>
-              </div>
-            </div>
-          </article>
+            <div class="story__steps">
+              <article class="story__step is-active" data-index="0">
+                <img class="story__step-img" src="./assets/device/phone-front.webp" alt="手机正面：Cell UI 液态玻璃锁屏" width="1280" height="1600" loading="lazy" />
+                <span class="step-no">01 / 03 — LOCK SCREEN</span>
+                <h3>Lock screen,<br /><em class="serif">reimagined.</em></h3>
+                <p>磨砂玻璃小组件、实时天气、音乐卡片和圆环电量，全部落在同一块 6.1″ 玻璃面板之下——壁纸的色彩穿过控件，控件也折射壁纸。</p>
+                <ul class="step-specs"><li>6.1″ Glass Display</li><li>Frosted Widgets</li><li>Dynamic Island</li></ul>
+              </article>
 
-          <!-- Chapter 03 -->
-          <article class="chapter" data-chapter data-reveal>
-            <span class="chapter__num" aria-hidden="true">03</span>
-            <div class="chapter__grid">
-              <div class="chapter__media">
-                <figure class="tilt-card tilt-card--c" data-tilt>
-                  <div class="shot"><img src="./assets/studio/slider.webp" alt="液态玻璃滑块" width="1440" height="1080" loading="lazy" /></div>
-                  <div class="tilt-card__slider">
-                    <div class="mini-slider" id="mini-slider" role="slider" tabindex="0" aria-label="液态玻璃滑块" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62">
-                      <div class="mini-slider__track"><div class="mini-slider__fill"></div></div>
-                      <div class="mini-slider__thumb"></div>
-                    </div>
-                    <span class="mini-slider__value" id="mini-slider-value">62</span>
-                  </div>
-                  <figcaption><span>FIG. 03</span><span>SLIDER + SURFACE</span></figcaption>
-                </figure>
-              </div>
-              <div class="chapter__copy">
-                <p class="kicker">03 / MOTION · 动作</p>
-                <h3>Motion, held<br /><em class="serif">in glass.</em></h3>
-                <p class="desc">轨道是磨砂的，填充是通透的，旋钮在按下时弹起成一颗透明透镜。拖动下面的滑块——填充与旋钮一起走，像液体被推着向前。</p>
-                <dl class="specs">
-                  <div><dt>TRACK</dt><dd>6 px</dd></div>
-                  <div><dt>KNOB</dt><dd>26 → 32 px</dd></div>
-                  <div><dt>INPUT</dt><dd>drag ←</dd></div>
-                </dl>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+              <article class="story__step" data-index="1">
+                <img class="story__step-img" src="./assets/device/phone-screen.webp" alt="手机屏幕上半部分特写：时钟与玻璃小组件" width="1280" height="1600" loading="lazy" />
+                <span class="step-no">02 / 03 — SCREEN DETAIL</span>
+                <h3>The control center,<br /><em class="serif">up close.</em></h3>
+                <p>凑近看：每一道圆角、发丝边和内阴影，都来自 Cell UI 的真实组件规范——页面里的按钮、开关与滑块，和这块屏幕共享同一套令牌。</p>
+                <ul class="step-specs"><li>1.5px Hairline</li><li>Frosted Cards</li><li>Token Driven</li></ul>
+              </article>
 
-      <!-- ---------- INDEX / GALLERY ---------- -->
-      <section class="index" id="index" aria-labelledby="index-title">
-        <div class="index__body">
-          <aside class="index__rail" aria-hidden="true">
-            <span class="index__rail-text">组件索引 · INDEX</span>
-            <span class="index__rail-mark">40</span>
-          </aside>
-
-          <div class="index__main">
-            <header class="index__head" data-reveal>
-              <p class="eyebrow">02 — INDEX / 索引</p>
-              <h2 class="sec-title" id="index-title">A small library of <em class="serif">glass.</em></h2>
-              <div class="index__intro">
-                <p class="sec-lead">像翻一本设计年鉴那样翻组件：八张精选卡片，悬停即可预览它的动作。全部 40 个原子组件都在主站文档里。</p>
-                <p class="index__count"><span id="index-count">8</span> / 8 SELECTED</p>
-              </div>
-            </header>
-
-            <div class="filters" role="group" aria-label="按分类筛选组件">
-              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">全部 <span>8</span></button>
-              <button class="filter" type="button" data-filter="basic" aria-pressed="false">基础 <span>1</span></button>
-              <button class="filter" type="button" data-filter="form" aria-pressed="false">表单 <span>3</span></button>
-              <button class="filter" type="button" data-filter="data" aria-pressed="false">数据 <span>1</span></button>
-              <button class="filter" type="button" data-filter="feedback" aria-pressed="false">反馈 <span>1</span></button>
-              <button class="filter" type="button" data-filter="nav" aria-pressed="false">导航 <span>1</span></button>
-              <button class="filter" type="button" data-filter="glass" aria-pressed="false">玻璃 <span>1</span></button>
-            </div>
-
-            <div class="grid" id="gallery">
-              <!-- c-button -->
-              <a class="post" href="../#/c/button" data-cat="basic" data-reveal>
-                <div class="post__thumb thumb-button">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">基础 · BASIC</span>
-                  <div class="pv-btns">
-                    <span class="pv-pill pv-pill--primary">Get started <b aria-hidden="true">→</b></span>
-                    <span class="pv-pill pv-pill--ghost">Docs</span>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-button <span>·</span> 按钮</h3>
-                  <p class="post__desc">玻璃 / 实心 / 危险，按下去有回弹。</p>
-                  <div class="post__foot"><span>LIQUID GLASS</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-input -->
-              <a class="post" href="../#/c/input" data-cat="form" data-reveal>
-                <div class="post__thumb thumb-input">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">表单 · FORM</span>
-                  <div class="pv-search">
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                    <span class="pv-search__text">Search components</span>
-                    <span class="pv-search__caret" aria-hidden="true"></span>
-                    <kbd>⌘ K</kbd>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-input <span>·</span> 输入框</h3>
-                  <p class="post__desc">清空、前后图标、聚焦时的蓝色发丝线。</p>
-                  <div class="post__foot"><span>FORM</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-switch -->
-              <a class="post" href="../#/c/switch" data-cat="form" data-reveal>
-                <div class="post__thumb thumb-switch">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">表单 · FORM</span>
-                  <div class="pv-switch-row">
-                    <span class="pv-switch-label">Liquid mode</span>
-                    <span class="pv-switch"><span class="pv-switch__knob"></span></span>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-switch <span>·</span> 开关</h3>
-                  <p class="post__desc">蓝色玻璃轨道 + 陶瓷球旋钮。</p>
-                  <div class="post__foot"><span>FORM</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-slider -->
-              <a class="post" href="../#/c/slider" data-cat="form" data-reveal>
-                <div class="post__thumb thumb-slider">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">表单 · FORM</span>
-                  <div class="pv-slider">
-                    <div class="pv-slider__track"><div class="pv-slider__fill"></div></div>
-                    <div class="pv-slider__knob"></div>
-                  </div>
-                  <span class="pv-slider__num">62</span>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-slider <span>·</span> 滑块</h3>
-                  <p class="post__desc">26px 白钮，按住弹起成透明透镜。</p>
-                  <div class="post__foot"><span>FORM</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-progress -->
-              <a class="post" href="../#/c/progress" data-cat="data" data-reveal>
-                <div class="post__thumb thumb-progress">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">数据 · DATA</span>
-                  <div class="pv-progress">
-                    <div class="pv-progress__top"><span>Syncing library</span><b>72%</b></div>
-                    <div class="pv-bar"><i class="pv-bar__a"></i></div>
-                    <div class="pv-bar"><i class="pv-bar__b"></i></div>
-                    <div class="pv-bar"><i class="pv-bar__c"></i></div>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-progress <span>·</span> 进度条</h3>
-                  <p class="post__desc">中性轨道 + Apple 系统色填充。</p>
-                  <div class="post__foot"><span>DATA</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-dialog -->
-              <a class="post" href="../#/c/dialog" data-cat="feedback" data-reveal>
-                <div class="post__thumb thumb-dialog">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">反馈 · FEEDBACK</span>
-                  <div class="pv-dialog">
-                    <span class="pv-dialog__ico" aria-hidden="true"></span>
-                    <b>确认更新？</b>
-                    <span class="pv-dialog__sub">将同步 40 个组件到最新版本。</span>
-                    <div class="pv-dialog__btns">
-                      <i class="pv-mini pv-mini--ghost">取消</i>
-                      <i class="pv-mini pv-mini--primary">更新</i>
-                    </div>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-dialog <span>·</span> 弹窗</h3>
-                  <p class="post__desc">26px 圆角弹窗，进出都有弹性。</p>
-                  <div class="post__foot"><span>FEEDBACK</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-tab-bar -->
-              <a class="post" href="../#/c/tab-bar" data-cat="nav" data-reveal>
-                <div class="post__thumb thumb-tabs">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">导航 · NAVIGATION</span>
-                  <div class="pv-tabs">
-                    <span class="pv-tabs__pill" aria-hidden="true"></span>
-                    <span class="pv-tab pv-tab--home" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-                    <span class="pv-tab" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="4.5" y="4.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>
-                    <span class="pv-tab pv-tab--heart" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
-                    <span class="pv-tab" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.2 20c.6-4 3.2-6 6.8-6s6.2 2 6.8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-                  </div>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-tab-bar <span>·</span> 底部标签栏</h3>
-                  <p class="post__desc">悬浮玻璃 Dock，当前项滑出胶囊。</p>
-                  <div class="post__foot"><span>NAVIGATION</span><span>2026</span></div>
-                </div>
-              </a>
-
-              <!-- c-liquid-glass -->
-              <a class="post" href="../#/c/liquid-glass" data-cat="glass" data-reveal>
-                <div class="post__thumb thumb-glass">
-                  <span class="post__live"><i></i>LIVE</span>
-                  <span class="post__cat">玻璃 · GLASS</span>
-                  <img class="pv-lens" src="./assets/studio/lens.webp" alt="液态玻璃透镜" width="1440" height="1080" loading="lazy" />
-                  <span class="pv-glass__tag">STUDIO · LENS</span>
-                </div>
-                <div class="post__meta">
-                  <h3 class="post__title">c-liquid-glass <span>·</span> 液态玻璃</h3>
-                  <p class="post__desc">WebGL 真折射引擎，手机与 Dock 共用。</p>
-                  <div class="post__foot"><span>GLASS ENGINE</span><span>2026</span></div>
-                </div>
-              </a>
-            </div>
-
-            <div class="marquee" aria-hidden="true">
-              <div class="marquee__track">
-                <span>40 COMPONENTS</span><span>—</span><span>ZERO DEPENDENCIES</span><span>—</span><span>LIQUID GLASS</span><span>—</span><span>BLENDER 3D</span><span>—</span><span>CSS 3D</span><span>—</span>
-                <span>40 COMPONENTS</span><span>—</span><span>ZERO DEPENDENCIES</span><span>—</span><span>LIQUID GLASS</span><span>—</span><span>BLENDER 3D</span><span>—</span><span>CSS 3D</span><span>—</span>
-              </div>
+              <article class="story__step" data-index="2">
+                <img class="story__step-img" src="./assets/device/phone-back.webp" alt="手机背面：三摄玻璃岛与钛金属中框" width="1280" height="1600" loading="lazy" />
+                <span class="step-no">03 / 03 — BACK</span>
+                <h3>Just as considered,<br /><em class="serif">turned over.</em></h3>
+                <p>背面同样是一块设计过的玻璃：三摄玻璃岛、金属镜环与钛金属中框，由 Blender 建模、Cycles 逐帧渲染，连倒影都留在影棚里。</p>
+                <ul class="step-specs"><li>Triple Lens Island</li><li>Titanium Frame</li><li>Blender 4.5 · Cycles</li></ul>
+              </article>
             </div>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- ============ FOOTER ============ -->
-    <footer class="ex-footer">
+    <!-- ================= COMPONENTS ================= -->
+    <section class="kit" id="components">
       <div class="wrap">
-        <p class="eyebrow eyebrow--light">03 — END / 实验场 01</p>
-        <h2 class="ex-footer__big" aria-label="Cell UI">CELL<span class="serif">·</span>UI</h2>
-        <div class="ex-footer__grid">
-          <p class="ex-footer__note">一次关于「液态玻璃还能怎么被展示」的视觉实验：用 CSS 3D 环面代替 WebGL 拆解，把组件放回设计年鉴的语境里。主站保持原样，这里只负责好玩。</p>
-          <div class="ex-footer__links">
+        <div class="sec-head">
+          <span class="eyebrow">03 — COMPONENTS / 组件</span>
+          <span class="sec-meta">40 ATOMIC PARTS · 8 FEATURED</span>
+        </div>
+        <div class="kit__head">
+          <h2 class="display" data-reveal>Every control,<br /><em class="serif">a lens.</em></h2>
+          <p class="kit__lead" data-reveal>从按钮、开关到滑块与 Dock，每个组件都先以 Blender 建模、在影棚里被认真打光，再回到小程序里，以真实的透射玻璃与弹簧曲线运行。</p>
+        </div>
+
+        <div class="bento">
+          <a class="card card--half" href="../#/c/liquid-glass" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/emblem.webp" alt="Cell UI 液态玻璃品牌徽标" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>Emblem <span>·</span> 品牌徽标</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>圆角玻璃方块加一颗曲边四角星：把品牌压进一块透镜里。</p>
+              <div class="card__foot"><span>BRAND MARK · 01</span><span>BLENDER / CYCLES</span></div>
+            </div>
+          </a>
+
+          <a class="card card--half" href="../#/c/liquid-glass" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/lens.webp" alt="液态玻璃透镜球渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-liquid-glass <span>·</span> 液态玻璃</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>WebGL 真折射引擎：滑块、Dock 与面板共用的透镜材质。</p>
+              <div class="card__foot"><span>GLASS ENGINE · 02</span><span>WEBGL / LENS</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/button" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/button.webp" alt="c-button 液态玻璃按钮渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-button <span>·</span> 按钮</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>透射玻璃壳里嵌着磨砂标签，按下去有回弹。</p>
+              <div class="card__foot"><span>FORM · 03</span><span>STUDIO</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/switch" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/switch.webp" alt="c-switch 液态玻璃开关渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-switch <span>·</span> 开关</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>蓝色玻璃轨道加陶瓷球旋钮，像一颗放在玻璃上的棋子。</p>
+              <div class="card__foot"><span>FORM · 04</span><span>STUDIO</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/slider" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/slider.webp" alt="c-slider 液态玻璃滑块渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-slider <span>·</span> 滑块</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>磨砂轨道、蓝色玻璃填充与三颗刻度，按住还能弹起成透镜。</p>
+              <div class="card__foot"><span>FORM · 05</span><span>STUDIO</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/tab-bar" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/dock.webp" alt="c-tab-bar 液态玻璃 Dock 渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-tab-bar <span>·</span> 底部标签栏</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>透明玻璃胶囊里放四枚圆角图标，当前项单独发亮。</p>
+              <div class="card__foot"><span>NAVIGATION · 06</span><span>STUDIO</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/card" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/panel.webp" alt="c-card 液态玻璃卡片面板渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-card <span>·</span> 卡片面板</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>玻璃方块里嵌入磨砂条、蓝玻璃圆珠和一枚迷你开关。</p>
+              <div class="card__foot"><span>DATA · 07</span><span>STUDIO</span></div>
+            </div>
+          </a>
+
+          <a class="card" href="../#/c/search-bar" data-reveal>
+            <figure class="card__media"><img src="./assets/studio/search.webp" alt="c-search-bar 液态玻璃搜索栏渲染" width="1440" height="1080" loading="lazy" /></figure>
+            <div class="card__meta">
+              <div class="card__row"><h3>c-search-bar <span>·</span> 搜索栏</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
+              <p>白瓷放大镜、磨砂输入条和蓝色光标，全装在一条玻璃里。</p>
+              <div class="card__foot"><span>FORM · 08</span><span>STUDIO</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PLAYGROUND ================= -->
+    <section class="play" id="playground">
+      <div class="wrap play__inner">
+        <div class="play__copy">
+          <span class="eyebrow eyebrow--light">04 — PLAYGROUND / 试一下</span>
+          <h2 class="display display--light" data-reveal>Touch it.<br /><em class="serif">It answers.</em></h2>
+          <p data-reveal>这不是视频，也不是贴图。按一下按钮、拨动开关、拖动滑块——它们和 3D 渲染里的是同一套形态。</p>
+          <div class="play__readout">
+            <span>SWITCH <b id="read-switch">ON</b></span>
+            <span>SLIDER <b id="read-slider">62</b></span>
+            <span>BUTTON <b id="read-btn">READY</b></span>
+          </div>
+        </div>
+        <div class="play__stage" data-reveal>
+          <div class="lab lab--btn">
+            <span class="lab__label">01 / BUTTON</span>
+            <button class="big-btn" id="big-btn" type="button"><span>Press me</span><b aria-hidden="true">→</b></button>
+          </div>
+          <div class="lab lab--switch">
+            <span class="lab__label">02 / SWITCH</span>
+            <button class="big-switch is-on" id="big-switch" type="button" role="switch" aria-checked="true" aria-label="液态玻璃开关"><span class="big-switch__knob" aria-hidden="true"></span></button>
+          </div>
+          <div class="lab lab--slider">
+            <span class="lab__label">03 / SLIDER</span>
+            <div class="big-slider" id="big-slider" role="slider" tabindex="0" aria-label="液态玻璃滑块" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62">
+              <div class="big-slider__track"><div class="big-slider__fill"></div></div>
+              <div class="big-slider__thumb"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="foot">
+      <div class="wrap">
+        <div class="foot__top">
+          <span class="eyebrow eyebrow--light">05 — END / 实验场 01</span>
+          <span class="sec-meta sec-meta--light">CELL UI · 2026</span>
+        </div>
+        <h2 class="foot__big">Let’s make it <em class="serif">liquid.</em></h2>
+        <div class="foot__grid">
+          <p class="foot__note">实验场 01 是 Cell UI 的一次视觉实验：把 40 个原子组件放进一台概念设备，用 Blender 建模与 Cycles 渲染，再用 HTML / CSS / 少量 JS 把页面搭出来。主站保持 v0.9.2 原样。</p>
+          <div class="foot__links">
             <a href="../">组件文档 <span aria-hidden="true">↗</span></a>
             <a href="../#/c/liquid-glass">液态玻璃引擎 <span aria-hidden="true">↗</span></a>
             <a href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub 源码 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <p class="ex-footer__credit">结构参考：Ethnocare（3D 产品叙事）· BOY redesign（CSS 3D 环形构图）· MUUUUU.ORG（编辑式案例索引）。视觉、文案与 3D 资产均为 Cell UI 原创。</p>
-        <div class="ex-footer__bottom">
+        <p class="foot__credit">视觉与文案为 Cell UI 原创；版式研究参考：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Ethnocare、BOY redesign、MUUUUU.ORG。建模源文件见 3d/blend/device-kit.blend、3d/blend/studio-kit.blend。</p>
+        <div class="foot__bottom">
           <span>© 2026 Cell UI · MIT License</span>
-          <a href="#ring">回到顶部 ↑</a>
+          <a href="#top">回到顶部 ↑</a>
         </div>
       </div>
     </footer>
   </main>
 
-  <script src="./experiment.js?v=1" defer></script>
+  <script src="./experiment.js?v=2" defer></script>
 </body>
 </html>

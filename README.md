@@ -52,10 +52,10 @@
 
 <img src="docs/images/3d-kit-dark.webp" alt="Cell UI 3D 液态玻璃资产" width="720" />
 
-- 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit` · `studio-kit`（GLB / OBJ / STL / BLEND）
+- 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit` · `studio-kit` · `device-kit`（GLB / OBJ / STL / BLEND）
 - 渲染：`site/assets/3d/*.webp`（透明背景，深浅主题通用）
 - 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`
-- 实验场 01：独立实验页 `site/experiment/`（线上 `/experiment/`）——CSS 3D 环面、组件剖面与编辑式索引画廊，不改动首页；3D 视觉使用影棚级重做的 `studio-kit` 渲染（`site/experiment/assets/studio/*.webp`，`scripts/blender/build_studio_kit.py` + `studio_common.py`）；参考站拆解笔记见 [docs/research/webgl-3d-design-refs.md](./docs/research/webgl-3d-design-refs.md)
+- 实验场 01：独立实验页 `site/experiment/`（线上 `/experiment/`）——编辑式产品发布页：概念手机 Blender 建模（`device-kit`）+ 滚动叙事 + 8 个影棚组件图录 + 互动 Playground，不改动首页；参考站拆解笔记见 [docs/research/webgl-3d-design-refs.md](./docs/research/webgl-3d-design-refs.md)
 - 详情见 [3d/README.md](./3d/README.md)
 
 ---

@@ -64,3 +64,29 @@
   - 色彩管理改用 **Khronos PBR Neutral**（保留饱和色、不过度压暗高光），景深 f/4 + Compositor Fog Glow 泛光。
 - **产出**：`switch / button / slider / lens / emblem / panel / dock / search` 8 个单件 + `hero` 组合（1760×1320，224 samples），保存在 `site/experiment/assets/studio/*.webp`；同时保存 `3d/blend/studio-kit.blend` 与 `3d/glb/studio-kit.glb`。
 - **页面重构**：Hero 环面卡从透明小图改为全幅影棚照片卡（底部渐变压暗 + 白字标签），中央主视觉改为圆角影棚画框；剖面章节卡改为深色产品卡 + 底部可交互控件（白色按钮 / 玻璃开关 / 滑块）；索引里的液态玻璃卡直接使用透镜影棚图。
+
+
+---
+
+## 追加：二次改版——从「环面」转向编辑式产品发布页
+
+用户反馈第一版实验页「布局不好、转转的没啥用、没啥设计感」，并建议多拉几个网站看布局、建模也不必局限于现有组件。于是又从 MUUUUU.ORG 的 WebGL/3D 列表里拉取了 8 个站点源码 / 截图（本地 gitignored `scripts/.site-preview/refs2/`）：
+
+- **Nadnova Studio**（`nadnova.com`）：极简编辑式版式——浅灰 `#ececec` 画布、贯穿页面的细十字网格线、四角微型 mono 标注、中央 3D 黑色哑光雕塑 + 红色刻度圆环、左下超大字标题；服务区是编号 01/02/03 的大行 + 标签 pills，红色仅作点缀。  
+- **Farm Minerals**（`farmminerals.com`）：全画幅 3D 产品摄影 + 编辑式营销页——暗绿摄影棚里悬浮药片与圆柱底座、左上超大标题、右侧两行标语、圆角信息卡；滚动到水下场景，产品被水花包裹、背景超大描边文字；产品卡片三列（绿底白字 + 图 + 大段说明）。  
+- **OTTO**（`ottoobjects.com`）：日式极简产品页——近白背景、极小号细体导航、居中 3D 花瓶（16 个 canvas / 可交互）、大量留白与细线稿。  
+- **Bymonolog**（`bymonolog.com`）：纸张质感底 + 超大无衬线标题占满右侧、左侧短文案与黑色小按钮；项目列表用大图 + 右侧编号 / 标题 / 数据块。  
+- **Orgnzm Studio**：巨大黑字标题（顶部）、红色整屏色块 + 超大字、黑白圆角胶囊按钮、细网格。  
+- **Zap Energy**：亮黄大色块上放黑色衬线标题，下面全幅工业摄影，编辑式杂志感。  
+- `switchblade-awwwards`（已暂停）、`pdgorille`（加载中白屏）未能采样。
+
+**吸收到新版实验页的设计原则**
+
+1. **明确的编辑网格与纸感底色**：`#efeee9` 纸感底 + 四列发丝网格线 + mono 编号 / 细线分隔（Nadnova、Bymonolog）；只用黑、纸白与电光蓝 `#1a55ff` 三种主色。
+2. **用「产品发布」替代「转转的展台」**：建模换成 **Cell UI 概念手机**（`build_device.py`）：超椭球钛金属中框、圆角屏幕网格 + 锁屏 UI 贴图、灵动岛、深蓝玻璃背板 + 三摄岛；4 张 4:5 影棚渲染（hero / front / screen 特写 / back）成为整页主角。Hero 直接采用编辑式左右分栏 + 手机画框（Bymonolog 的大字 + Farm Minerals 的产品摄影）。
+3. **有意义的滚动**：深色圆角故事区复刻 Ethnocare 的「粘性画面 + 步骤滚动」，左侧手机画框随滚动在三张渲染间交叉淡入（正面 → 锁屏特写 → 背面），右侧 01/02/03 步骤文案淡入；移动端退化为每步内嵌大图。
+4. **图录式组件区**：`Every control, a lens.` 2+3+3 共 8 张 4:3 影棚渲染卡（Farm Minerals 产品卡 + Bymonolog 项目列表），悬停放大 / 箭头反色。
+5. **可玩的蓝色色块**：整屏电光蓝 Playground（Orgnzm 色块冲击）里放真实可按 / 可拨 / 可拖的按钮、开关、滑块与读数，取代无意义的自动旋转。
+6. **收尾**：黑底圆角页脚 `Let's make it liquid.` 与大字收束（Zap Energy / Orgnzm 的大字胆量）。
+
+**新增 / 更新文件**：`scripts/blender/build_device.py`、`studio_common.py`、`assets/{studio-bg.jpg,phone-screen.jpg}`、`make_studio_bg.mjs`、`make_phone_screen.mjs`；`3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；`site/experiment/assets/device/*.webp`；`site/experiment/{index.html,experiment.css,experiment.js}` 整体重写。
