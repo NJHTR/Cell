@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=7" />
+  <link rel="stylesheet" href="./experiment.css?v=8" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -28,8 +28,8 @@
         <a href="#overview">概览</a>
         <a href="#device">设备</a>
         <a href="#exploded">拆解</a>
-        <a href="#family">家族</a>
-        <a href="#components">组件</a>
+        <a href="#library">组件</a>
+        <a href="#components">3D</a>
         <a href="#playground">试玩</a>
       </nav>
       <div class="hdr__actions">
@@ -198,49 +198,164 @@
       </div>
     </section>
 
-    <!-- ================= FAMILY / 设备家族 ================= -->
-    <section class="family" id="family" aria-labelledby="family-title">
-      <div class="family__panel">
-        <div class="wrap family__wrap">
-          <header class="family__head">
-            <div>
-              <span class="eyebrow eyebrow--light">04 — FAMILY / 设备家族</span>
-              <h2 class="display display--light" id="family-title">Measured,<br /><em class="serif">not imagined.</em></h2>
-            </div>
-            <p class="family__hint">APPLE DIMENSIONAL DRAWINGS · 1 MM = 0.025 BU</p>
-          </header>
+    <!-- ================= LIBRARY / 组件陈列 ================= -->
+    <section class="cg-sec" id="library" aria-labelledby="library-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">04 — LIBRARY / 组件陈列</span>
+          <span class="sec-meta">40 ATOMIC COMPONENTS · MULTIPLE STATES</span>
+        </div>
+        <div class="cg-head">
+          <h2 class="display" id="library-title" data-reveal>40 controls,<br /><em class="serif">every state.</em></h2>
+          <p class="cg-lead" data-reveal>每个组件都有多种形态与状态：主次按钮、开关、滑块、分段、搜索、步进、标签、进度、标签栏……全部真实可交互，不是截图。</p>
+        </div>
 
-          <div class="family__grid">
-            <div class="family__stage" aria-hidden="true">
-              <div class="family__glow"></div>
-              <figure class="fam-shot is-active" data-device="iphone18" data-view="front"><img src="./assets/devices/iphone-18-pro-max-front.webp" alt="" width="1200" height="1500" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="iphone18" data-view="back"><img src="./assets/devices/iphone-18-pro-max-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="duo" data-view="front"><img src="./assets/devices/iphone-duo-front.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="duo" data-view="back"><img src="./assets/devices/iphone-duo-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="macbook" data-view="front"><img src="./assets/devices/macbook-pro-16.webp" alt="" width="1600" height="1200" loading="lazy" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="watch" data-view="front"><img src="./assets/devices/watch-46-front.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
-              <figure class="fam-shot" data-device="watch" data-view="back"><img src="./assets/devices/watch-46-back.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async" /></figure>
-              <div class="family__views" id="fam-views" role="group" aria-label="切换设备正反面">
-                <button class="fam-view is-active" type="button" data-view="front" aria-pressed="true">正面</button>
-                <button class="fam-view" type="button" data-view="back" aria-pressed="false">背面</button>
+        <div class="cg" id="cg">
+          <!-- Button -->
+          <article class="cg__tile cg__tile--7" data-reveal>
+            <header class="cg__head"><span class="cg__idx">01</span><h3>Button <small>按钮</small></h3><span class="cg__meta">PRIMARY · GLASS · ICON · DANGER · DISABLED</span></header>
+            <div class="cg__body cg__row">
+              <button class="gc-btn gc-btn--primary" type="button" data-cg-btn><span>继续</span><b aria-hidden="true">→</b></button>
+              <button class="gc-btn" type="button" data-cg-btn><span>次要</span></button>
+              <button class="gc-btn gc-btn--ghost" type="button" data-cg-btn><span>文字</span></button>
+              <button class="gc-btn gc-btn--danger" type="button" data-cg-btn><span>删除</span></button>
+              <button class="gc-btn gc-btn--icon" type="button" data-cg-btn aria-label="添加"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+              <button class="gc-btn" type="button" data-cg-btn disabled><span>禁用</span></button>
+              <button class="gc-btn gc-btn--sm gc-btn--primary" type="button" data-cg-btn><span>Small</span></button>
+              <button class="gc-btn gc-btn--lg" type="button" data-cg-btn><span>Large</span></button>
+            </div>
+            <p class="cg__foot">主按钮 · 玻璃次按钮 · 文字 · 危险 · 圆形图标 · 三档尺寸</p>
+          </article>
+
+          <!-- Switch -->
+          <article class="cg__tile cg__tile--5" data-reveal>
+            <header class="cg__head"><span class="cg__idx">02</span><h3>Switch <small>开关</small></h3><span class="cg__meta">ON · OFF · SMALL</span></header>
+            <div class="cg__body cg__row cg__row--gap">
+              <button class="gc-sw is-on" type="button" role="switch" aria-checked="true" aria-label="开关 开" data-cg-switch><span></span></button>
+              <button class="gc-sw" type="button" role="switch" aria-checked="false" aria-label="开关 关" data-cg-switch><span></span></button>
+              <button class="gc-sw gc-sw--sm is-on" type="button" role="switch" aria-checked="true" aria-label="小号开关" data-cg-switch><span></span></button>
+              <button class="gc-sw gc-sw--sm" type="button" role="switch" aria-checked="false" aria-label="小号开关关" data-cg-switch><span></span></button>
+              <button class="gc-sw is-on" type="button" role="switch" aria-checked="true" aria-label="禁用开关" disabled data-cg-switch><span></span></button>
+            </div>
+            <p class="cg__foot">大号 / 小号 · 开 / 关 · 禁用 · 旋钮带回弹</p>
+          </article>
+
+          <!-- Slider -->
+          <article class="cg__tile cg__tile--7" data-reveal>
+            <header class="cg__head"><span class="cg__idx">03</span><h3>Slider <small>滑块</small></h3><span class="cg__meta">GLASS THUMB · THREE VALUES</span></header>
+            <div class="cg__body cg__col">
+              <div class="gc-slide-row"><span class="gc-slide-lab">亮度</span><div class="gc-slider" role="slider" tabindex="0" aria-label="亮度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="32" data-cg-slider style="--v:32"><div class="gc-slider__track"><i></i></div><div class="gc-slider__thumb"></div></div><b class="gc-slide-val">32</b></div>
+              <div class="gc-slide-row"><span class="gc-slide-lab">音量</span><div class="gc-slider" role="slider" tabindex="0" aria-label="音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="62" data-cg-slider style="--v:62"><div class="gc-slider__track"><i></i></div><div class="gc-slider__thumb"></div></div><b class="gc-slide-val">62</b></div>
+              <div class="gc-slide-row"><span class="gc-slide-lab">进度</span><div class="gc-slider" role="slider" tabindex="0" aria-label="进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="86" data-cg-slider style="--v:86"><div class="gc-slider__track"><i></i></div><div class="gc-slider__thumb"></div></div><b class="gc-slide-val">86</b></div>
+            </div>
+            <p class="cg__foot">拖动或方向键调整 · 按住旋钮弹起为玻璃透镜</p>
+          </article>
+
+          <!-- Segmented -->
+          <article class="cg__tile cg__tile--5" data-reveal>
+            <header class="cg__head"><span class="cg__idx">04</span><h3>Segmented <small>分段</small></h3><span class="cg__meta">THREE OPTIONS</span></header>
+            <div class="cg__body cg__col">
+              <div class="gc-seg" role="group" aria-label="视图切换" data-cg-seg>
+                <button class="is-active" type="button" aria-pressed="true">概览</button>
+                <button type="button" aria-pressed="false">细节</button>
+                <button type="button" aria-pressed="false">数据</button>
+              </div>
+              <div class="gc-seg gc-seg--sm" role="group" aria-label="小号分段" data-cg-seg>
+                <button type="button" aria-pressed="false">日</button>
+                <button class="is-active" type="button" aria-pressed="true">周</button>
+                <button type="button" aria-pressed="false">月</button>
+                <button type="button" aria-pressed="false">年</button>
               </div>
             </div>
+            <p class="cg__foot">大号 / 小号 · 单选项胶囊</p>
+          </article>
 
-            <div class="family__info">
-              <p class="family__lead">四台设备，一套液态玻璃语言。全部按 Apple 官方尺寸图以毫米建模、影棚渲染。</p>
-              <ul class="fam-list" id="fam-list">
-                <li><button class="fam-btn is-active" type="button" data-device="iphone18" aria-pressed="true"><span class="fam-num">01</span><span class="fam-name">iPhone 18 Pro Max<small>6.9″ · 三摄</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
-                <li><button class="fam-btn" type="button" data-device="duo" aria-pressed="false"><span class="fam-num">02</span><span class="fam-name">iPhone Duo<small>折叠 · 双屏</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
-                <li><button class="fam-btn" type="button" data-device="macbook" aria-pressed="false"><span class="fam-num">03</span><span class="fam-name">MacBook Pro 16<small>16″ · 铝金属</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
-                <li><button class="fam-btn" type="button" data-device="watch" aria-pressed="false"><span class="fam-num">04</span><span class="fam-name">Apple Watch 46 mm<small>Series 12</small></span><span class="fam-arrow" aria-hidden="true">→</span></button></li>
-              </ul>
-              <dl class="fam-specs" id="fam-specs">
-                <div><dt>尺寸</dt><dd id="fam-size">163.43 × 77.98 × 8.75 mm</dd></div>
-                <div><dt>屏幕</dt><dd id="fam-screen">156.31 × 72.86 mm 活跃区</dd></div>
-                <div><dt>看点</dt><dd id="fam-note">全宽相机台阶 · 三摄 · 相机控制键</dd></div>
-              </dl>
+          <!-- Search -->
+          <article class="cg__tile cg__tile--4" data-reveal>
+            <header class="cg__head"><span class="cg__idx">05</span><h3>Search <small>搜索</small></h3></header>
+            <div class="cg__body cg__col">
+              <label class="gc-search">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.2-3.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="search" value="liquid glass" aria-label="搜索组件" data-cg-search />
+                <button class="gc-search__clear" type="button" aria-label="清空搜索" data-cg-clear>×</button>
+                <span class="gc-kbd">⌘K</span>
+              </label>
+              <span class="gc-chip">已输入 <b id="cg-search-out">liquid glass</b></span>
             </div>
-          </div>
+            <p class="cg__foot">输入 / 清空 · 快捷键标签</p>
+          </article>
+
+          <!-- Stepper + Choice -->
+          <article class="cg__tile cg__tile--4" data-reveal>
+            <header class="cg__head"><span class="cg__idx">06</span><h3>Stepper <small>步进与选择</small></h3></header>
+            <div class="cg__body cg__col">
+              <div class="gc-step" data-cg-step>
+                <button type="button" data-step="-1" aria-label="减少">−</button>
+                <output id="cg-step-val">3</output>
+                <button type="button" data-step="1" aria-label="增加">＋</button>
+              </div>
+              <div class="cg__row cg__row--gap">
+                <label class="gc-check"><input type="checkbox" checked data-cg-check /><span class="gc-check__box" aria-hidden="true"></span>通知</label>
+                <label class="gc-check"><input type="radio" name="cg-radio" checked /><span class="gc-check__box gc-check__box--radio" aria-hidden="true"></span>浅色</label>
+                <label class="gc-check"><input type="radio" name="cg-radio" /><span class="gc-check__box gc-check__box--radio" aria-hidden="true"></span>深色</label>
+              </div>
+            </div>
+            <p class="cg__foot">步进器 · 复选 · 单选</p>
+          </article>
+
+          <!-- Progress -->
+          <article class="cg__tile cg__tile--4" data-reveal>
+            <header class="cg__head"><span class="cg__idx">07</span><h3>Progress <small>进度</small></h3></header>
+            <div class="cg__body cg__col">
+              <div class="gc-prog"><i style="width:32%;--c:#1a55ff"></i></div>
+              <div class="gc-prog"><i style="width:64%;--c:#30b95a"></i></div>
+              <div class="gc-prog"><i style="width:86%;--c:#ff8a3c"></i></div>
+              <div class="cg__row cg__row--gap">
+                <span class="gc-ring" style="--p:86"><b>86%</b></span>
+                <div class="gc-prog-nums"><span>32%</span><span>64%</span><span>86%</span></div>
+              </div>
+            </div>
+            <p class="cg__foot">条形进度 · 圆环进度</p>
+          </article>
+
+          <!-- Tabs -->
+          <article class="cg__tile cg__tile--7" data-reveal>
+            <header class="cg__head"><span class="cg__idx">08</span><h3>Tab Bar <small>标签栏</small></h3><span class="cg__meta">FOUR TABS · ACTIVE SLIDE</span></header>
+            <div class="cg__body cg__col">
+              <div class="gc-tabs" role="tablist" aria-label="标签栏" data-cg-tabs>
+                <button class="is-active" type="button" role="tab" aria-selected="true"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>首页</button>
+                <button type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m20 20-3.2-3.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>搜索</button>
+                <button type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m3 13 9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>玻璃</button>
+                <button type="button" role="tab" aria-selected="false"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>设置</button>
+              </div>
+              <div class="cg__row cg__row--gap">
+                <span class="gc-pill">首页 <b>4</b></span>
+                <span class="gc-pill gc-pill--blue">搜索 <b>12</b></span>
+                <span class="gc-pill">玻璃 <b>8</b></span>
+              </div>
+            </div>
+            <p class="cg__foot">玻璃胶囊 · 当前项高亮 · 可点击切换</p>
+          </article>
+
+          <!-- Tags & Badges -->
+          <article class="cg__tile cg__tile--5" data-reveal>
+            <header class="cg__head"><span class="cg__idx">09</span><h3>Tag &amp; Badge <small>标签与徽标</small></h3></header>
+            <div class="cg__body cg__col">
+              <div class="cg__row cg__row--gap">
+                <span class="gc-tag gc-tag--blue">液态玻璃</span>
+                <span class="gc-tag gc-tag--green">已就绪</span>
+                <span class="gc-tag gc-tag--orange">预览</span>
+                <span class="gc-tag gc-tag--red">废弃</span>
+                <span class="gc-tag">中性</span>
+              </div>
+              <div class="cg__row cg__row--gap">
+                <span class="gc-ava"><i></i><i></i><i></i><em>+5</em></span>
+                <span class="gc-badge-wrap"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b class="gc-badge">3</b></span>
+                <span class="gc-badge-wrap"><i class="gc-dot"></i>在线</span>
+              </div>
+            </div>
+            <p class="cg__foot">五色标签 · 头像叠放 · 数字徽标 / 状态点</p>
+          </article>
         </div>
       </div>
     </section>
@@ -249,8 +364,8 @@
     <section class="kit" id="components">
       <div class="wrap">
         <div class="sec-head">
-          <span class="eyebrow">05 — COMPONENTS / 组件</span>
-          <span class="sec-meta">40 ATOMIC PARTS · 8 FEATURED</span>
+          <span class="eyebrow">05 — 3D / 影棚形态</span>
+          <span class="sec-meta">8 STUDIO RENDERS · BLENDER / CYCLES</span>
         </div>
         <div class="kit__head">
           <h2 class="display" data-reveal>Every control,<br /><em class="serif">a lens.</em></h2>
@@ -382,7 +497,7 @@
             <a href="https://github.com/NJHTR/Cell" target="_blank" rel="noopener">GitHub 源码 <span aria-hidden="true">↗</span></a>
           </div>
         </div>
-        <p class="foot__credit">视觉与文案为 Cell UI 原创；版式研究参考：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Ethnocare、BOY redesign、MUUUUU.ORG。设备家族尺寸来自 Apple 官方 Dimensional Drawings，仅作尺寸研究，不含 Apple 标志。</p>
+        <p class="foot__credit">视觉与文案为 Cell UI 原创；版式研究参考：Nadnova Studio、Farm Minerals、Bymonolog、OTTO、Ethnocare、BOY redesign、MUUUUU.ORG。组件形态与 3D 渲染均为 Cell UI 原创。</p>
         <div class="foot__bottom">
           <span>© 2026 Cell UI · MIT License</span>
           <a href="#top">回到顶部 ↑</a>
@@ -395,6 +510,6 @@
   <div class="jp" id="jp" aria-hidden="true">
     <canvas class="jp__canvas" id="jp-canvas" width="1200" height="1200"></canvas>
   </div>
-  <script src="./experiment.js?v=7" defer></script>
+  <script src="./experiment.js?v=8" defer></script>
 </body>
 </html>
