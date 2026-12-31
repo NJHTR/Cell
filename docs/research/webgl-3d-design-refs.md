@@ -152,3 +152,12 @@
   - **Zone D（On Device → Exploded 飞行交接）**：`yEx - 0.82vh → yEx` 从故事槽位插值到 `.exploded__stage` 方形舞台，同时绕垂直轴翻转（`scaleX = |cos(πs)|`，侧立瞬间从背面切到拆解 `frame-01`），落位与 `#ex-canvas` 的 frame-01 完全重合；飞行期间给 `.exploded` 加 `.is-awaiting` 隐藏原位画布与光晕，抵达即移除并交接，继续原有 40 帧拆解交互。
 - **布局改动**：Hero `.phone-frame` 在 journey 模式下隐藏原位图仅留占位矩形；`.story__stack` 隐藏三张旧图保留槽位与蓝色柔光；Overview 新增右列 `#jp-park`（≤980px 隐藏）；CSS 新增 `.jp` / `.jp__canvas` 与 `body.journey-on` 规则；资源版本 `?v=5`。
 - **测试**：`scripts/test-site.mjs` 增至 140 项（新增：Hero 由常驻画布接管、journey 帧可加载、故事步骤 02/03 切到特写与背面帧、离开故事区飞行翻转、抵达拆解舞台交接原位画布、移动端回退不启用）。
+
+
+---
+
+## 第五次迭代：滚动流畅度优化 + 文案减法
+
+- **性能诊断与修复**：① 手机舞台画布改为固定 1200×1200 元素、只用 `transform: translate3d → rotate → scale → translate(-600,-600)` 定位（纯合成，不改 width/height），移除两个大半径 CSS `drop-shadow`，投影改在画布内用径向渐变绘制；② `onScrollFrame` 先集中读所有矩形再统一写样式，消除强制同步回流；③ 拆解 40 帧 + 4 层特写 + meta 改为接近拆解区懒加载，所有帧 `img.decode()` 预解码；④ 拆解画布用 `exDrawnKey` 只在帧号/聚焦/尺寸变化时重绘，标签改用 transform 定位并去掉 backdrop-filter；⑤ 手机经过顶栏时 `body.journey-cover` 关闭顶栏 backdrop-filter。
+- **文案减法**：压缩全页长段落为短句（Hero/Overview/故事三步/拆解/图录/Playground/页脚）。
+- 测试 140 项全部通过（journey Hero 断言改为检查 1200px 固定画布 + 无 CSS filter + transform 缩放）。

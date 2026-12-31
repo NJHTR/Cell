@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=5" />
+  <link rel="stylesheet" href="./experiment.css?v=6" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -52,7 +52,7 @@
           <div class="hero__copy">
             <p class="eyebrow">A study in glass &amp; touch</p>
             <h1>Liquid glass,<br /><em class="serif">in hand.</em></h1>
-            <p class="hero__lead">我们把 Cell UI 的液态玻璃组件库装进了一台概念设备：同一套令牌、同一束折射光，从微信小程序延伸到一块 6.1″ 的屏幕里。</p>
+            <p class="hero__lead">把 Cell UI 的液态玻璃组件库，装进一台 6.1″ 的概念手机。</p>
             <div class="hero__actions">
               <a class="btn btn--dark" href="#device">看设备细节 <span aria-hidden="true">↓</span></a>
               <a class="btn btn--line" href="#components">浏览组件 <span aria-hidden="true">↗</span></a>
@@ -95,8 +95,8 @@
             <h2 class="display" data-reveal>A design system you can <em class="serif">see through.</em></h2>
             <div class="overview__side" data-reveal>
               <div class="overview__paras">
-                <p>液态玻璃不是一层磨砂，而是一套完整的设计约束：厚玻璃的折射、发丝般的边缘高光、按压时弹起的透镜，以及克制的间距与字阶。</p>
-                <p>实验场 01 把 40 个原子组件重新放回一台概念手机里——锁屏、小组件、音乐播放器和控制中心，全部由 Cell UI 的令牌与组件形态生成。</p>
+                <p>厚玻璃的折射、发丝高光与按压回弹，是被约束过的液态玻璃。</p>
+                <p>锁屏、小组件、播放器与控制中心，全部由 Cell UI 的令牌与组件生成。</p>
               </div>
               <dl class="spec-list">
                 <div><dt>STACK</dt><dd>WXML / WXSS / WebGL</dd></div>
@@ -138,7 +138,7 @@
                 <img class="story__step-img" src="./assets/device/phone-front.webp" alt="手机正面：Cell UI 液态玻璃锁屏" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">01 / 03 — LOCK SCREEN</span>
                 <h3>Lock screen,<br /><em class="serif">reimagined.</em></h3>
-                <p>磨砂玻璃小组件、实时天气、音乐卡片和圆环电量，全部落在同一块 6.1″ 玻璃面板之下——壁纸的色彩穿过控件，控件也折射壁纸。</p>
+                <p>磨砂小组件、实时天气、音乐卡片与圆环电量，都落在同一块玻璃之下。</p>
                 <ul class="step-specs"><li>6.1″ Glass Display</li><li>Frosted Widgets</li><li>Dynamic Island</li></ul>
               </article>
 
@@ -146,7 +146,7 @@
                 <img class="story__step-img story__step-img--screen" src="./assets/device/phone-screen.webp" alt="手机屏幕上半部分特写：时钟与玻璃小组件" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">02 / 03 — SCREEN DETAIL</span>
                 <h3>The control center,<br /><em class="serif">up close.</em></h3>
-                <p>凑近看：每一道圆角、发丝边和内阴影，都来自 Cell UI 的真实组件规范——页面里的按钮、开关与滑块，和这块屏幕共享同一套令牌。</p>
+                <p>圆角、发丝边与内阴影，都来自 Cell UI 的真实组件规范。</p>
                 <ul class="step-specs"><li>1.5px Hairline</li><li>Frosted Cards</li><li>Token Driven</li></ul>
               </article>
 
@@ -154,7 +154,7 @@
                 <img class="story__step-img" src="./assets/device/phone-back.webp" alt="手机背面：三摄玻璃岛与钛金属中框" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">03 / 03 — BACK</span>
                 <h3>Just as considered,<br /><em class="serif">turned over.</em></h3>
-                <p>背面同样是一块设计过的玻璃：三摄玻璃岛、金属镜环与钛金属中框，由 Blender 建模、Cycles 逐帧渲染，连倒影都留在影棚里。</p>
+                <p>三摄玻璃岛、金属镜环与钛金属中框，Blender 建模、Cycles 渲染。</p>
                 <ul class="step-specs"><li>Triple Lens Island</li><li>Titanium Frame</li><li>Blender 4.5 · Cycles</li></ul>
               </article>
             </div>
@@ -179,7 +179,7 @@
           <aside class="exploded__panel">
             <span class="eyebrow">03 — EXPLODED / 拆解</span>
             <h2 class="display" id="exploded-title">Take it<br /><em class="serif">apart.</em></h2>
-            <p class="exploded__lead">向下滚动，手机会旋转着贴近镜头，再被拉开——屏幕玻璃、钛金属中框、玻璃背板与三摄模组在平移、翻转与镜头推拉中逐层展开。点击任意一层，靠近看看它的材质与做法。</p>
+            <p class="exploded__lead">向下滚动：旋转、展开、推拉。点击任意一层，看看它的材质。</p>
             <ul class="layer-list" id="ex-list">
             <li><button class="layer-btn" type="button" data-layer="screen"><span class="layer-num">01</span><span class="layer-name">屏幕玻璃<small>Display Glass</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
             <li><button class="layer-btn" type="button" data-layer="frame"><span class="layer-num">02</span><span class="layer-name">钛金属中框<small>Titanium Frame</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
@@ -206,7 +206,7 @@
         </div>
         <div class="kit__head">
           <h2 class="display" data-reveal>Every control,<br /><em class="serif">a lens.</em></h2>
-          <p class="kit__lead" data-reveal>从按钮、开关到滑块与 Dock，每个组件都先以 Blender 建模、在影棚里被认真打光，再回到小程序里，以真实的透射玻璃与弹簧曲线运行。</p>
+          <p class="kit__lead" data-reveal>每个组件先建模、打光，再回到小程序里以真实玻璃与弹簧曲线运行。</p>
         </div>
 
         <div class="bento">
@@ -214,7 +214,7 @@
             <figure class="card__media"><img src="./assets/studio/emblem.webp" alt="Cell UI 液态玻璃品牌徽标" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>Emblem <span>·</span> 品牌徽标</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>圆角玻璃方块加一颗曲边四角星：把品牌压进一块透镜里。</p>
+              <p>圆角玻璃方块里压进一颗曲边四角星。</p>
               <div class="card__foot"><span>BRAND MARK · 01</span><span>BLENDER / CYCLES</span></div>
             </div>
           </a>
@@ -223,7 +223,7 @@
             <figure class="card__media"><img src="./assets/studio/lens.webp" alt="液态玻璃透镜球渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-liquid-glass <span>·</span> 液态玻璃</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>WebGL 真折射引擎：滑块、Dock 与面板共用的透镜材质。</p>
+              <p>WebGL 真折射引擎：滑块、Dock 与面板共用同一块透镜。</p>
               <div class="card__foot"><span>GLASS ENGINE · 02</span><span>WEBGL / LENS</span></div>
             </div>
           </a>
@@ -232,7 +232,7 @@
             <figure class="card__media"><img src="./assets/studio/button.webp" alt="c-button 液态玻璃按钮渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-button <span>·</span> 按钮</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>透射玻璃壳里嵌着磨砂标签，按下去有回弹。</p>
+              <p>透射玻璃壳里嵌磨砂标签，按下有回弹。</p>
               <div class="card__foot"><span>FORM · 03</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -241,7 +241,7 @@
             <figure class="card__media"><img src="./assets/studio/switch.webp" alt="c-switch 液态玻璃开关渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-switch <span>·</span> 开关</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>蓝色玻璃轨道加陶瓷球旋钮，像一颗放在玻璃上的棋子。</p>
+              <p>蓝色玻璃轨道加陶瓷球旋钮。</p>
               <div class="card__foot"><span>FORM · 04</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -250,7 +250,7 @@
             <figure class="card__media"><img src="./assets/studio/slider.webp" alt="c-slider 液态玻璃滑块渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-slider <span>·</span> 滑块</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>磨砂轨道、蓝色玻璃填充与三颗刻度，按住还能弹起成透镜。</p>
+              <p>磨砂轨道、蓝玻璃填充，按住弹起成透镜。</p>
               <div class="card__foot"><span>FORM · 05</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -259,7 +259,7 @@
             <figure class="card__media"><img src="./assets/studio/dock.webp" alt="c-tab-bar 液态玻璃 Dock 渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-tab-bar <span>·</span> 底部标签栏</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>透明玻璃胶囊里放四枚圆角图标，当前项单独发亮。</p>
+              <p>透明玻璃胶囊里的四枚图标，当前项发亮。</p>
               <div class="card__foot"><span>NAVIGATION · 06</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -268,7 +268,7 @@
             <figure class="card__media"><img src="./assets/studio/panel.webp" alt="c-card 液态玻璃卡片面板渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-card <span>·</span> 卡片面板</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>玻璃方块里嵌入磨砂条、蓝玻璃圆珠和一枚迷你开关。</p>
+              <p>玻璃方块里嵌磨砂条、蓝玻璃圆珠与迷你开关。</p>
               <div class="card__foot"><span>DATA · 07</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -277,7 +277,7 @@
             <figure class="card__media"><img src="./assets/studio/search.webp" alt="c-search-bar 液态玻璃搜索栏渲染" width="1440" height="1080" loading="lazy" /></figure>
             <div class="card__meta">
               <div class="card__row"><h3>c-search-bar <span>·</span> 搜索栏</h3><span class="card__arrow" aria-hidden="true">↗</span></div>
-              <p>白瓷放大镜、磨砂输入条和蓝色光标，全装在一条玻璃里。</p>
+              <p>白瓷放大镜、磨砂输入条与蓝色光标。</p>
               <div class="card__foot"><span>FORM · 08</span><span>STUDIO</span></div>
             </div>
           </a>
@@ -291,7 +291,7 @@
         <div class="play__copy">
           <span class="eyebrow eyebrow--light">05 — PLAYGROUND / 试一下</span>
           <h2 class="display display--light" data-reveal>Touch it.<br /><em class="serif">It answers.</em></h2>
-          <p data-reveal>这不是视频，也不是贴图。按一下按钮、拨动开关、拖动滑块——它们和 3D 渲染里的是同一套形态。</p>
+          <p data-reveal>按一下、拨一下、拖一下——和 3D 渲染里是同一套形态。</p>
           <div class="play__readout">
             <span>SWITCH <b id="read-switch">ON</b></span>
             <span>SLIDER <b id="read-slider">62</b></span>
@@ -327,7 +327,7 @@
         </div>
         <h2 class="foot__big">Let’s make it <em class="serif">liquid.</em></h2>
         <div class="foot__grid">
-          <p class="foot__note">实验场 01 是 Cell UI 的一次视觉实验：把 40 个原子组件放进一台概念设备，用 Blender 建模与 Cycles 渲染，再用 HTML / CSS / 少量 JS 把页面搭出来。主站保持 v0.9.2 原样。</p>
+          <p class="foot__note">把 40 个原子组件放进一台概念设备：Blender 建模、Cycles 渲染，HTML / CSS / 少量 JS 搭成。主站保持 v0.9.2 原样。</p>
           <div class="foot__links">
             <a href="../">组件文档 <span aria-hidden="true">↗</span></a>
             <a href="../#/c/liquid-glass">液态玻璃引擎 <span aria-hidden="true">↗</span></a>
@@ -347,6 +347,6 @@
   <div class="jp" id="jp" aria-hidden="true">
     <canvas class="jp__canvas" id="jp-canvas" width="1200" height="1200"></canvas>
   </div>
-  <script src="./experiment.js?v=5" defer></script>
+  <script src="./experiment.js?v=6" defer></script>
 </body>
 </html>

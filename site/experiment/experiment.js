@@ -47,27 +47,48 @@
   function onScrollFrame() {
     scrollTicking = false;
     var y = window.scrollY || window.pageYOffset || 0;
+    var vh = window.innerHeight;
+    /* 集中读取：本帧所有布局读取放在任何样式写入之前，避免强制同步回流 */
+    var reads = { y: y, vh: vh };
+    if (story && storySteps.length) {
+      reads.storyRect = story.getBoundingClientRect();
+      reads.stepCenters = [];
+      for (var i = 0; i < storySteps.length; i++) {
+        var sr = storySteps[i].getBoundingClientRect();
+        reads.stepCenters.push(sr.top + sr.height * 0.5);
+      }
+    }
+    if (exRoot) reads.exRect = exRoot.getBoundingClientRect();
+    if (JOURNEY_ON && jpM) {
+      reads.hero = jpRect(jpM.heroSlot);
+      reads.park = jpRect(jpM.parkSlot);
+      reads.storySlot = jpRect(jpM.storySlot);
+      reads.exStage = jpRect(jpM.exStage);
+    }
+    /* 拆解序列接近视口时再懒加载 */
+    if (!exLoaded) {
+      var nearEx = JOURNEY_ON && jpM ? (y > jpM.d0 - vh * 1.5) : (reads.exRect && reads.exRect.top < vh * 1.5);
+      if (nearEx) exLoad();
+    }
+    /* 以下为写入 */
     if (hdr) {
       if (y > 10) hdr.setAttribute('data-scrolled', 'true');
       else hdr.removeAttribute('data-scrolled');
     }
     if (story && storySteps.length) {
-      var vh = window.innerHeight;
-      var rect = story.getBoundingClientRect();
+      var rect = reads.storyRect;
       // 当前步骤：中心离视口中心最近的 step
       var best = 0, bestD = Infinity;
-      for (var i = 0; i < storySteps.length; i++) {
-        var r = storySteps[i].getBoundingClientRect();
-        var c = r.top + r.height * 0.5;
-        var d = Math.abs(c - vh * 0.5);
-        if (d < bestD) { bestD = d; best = i; }
+      for (var j = 0; j < reads.stepCenters.length; j++) {
+        var d = Math.abs(reads.stepCenters[j] - vh * 0.5);
+        if (d < bestD) { bestD = d; best = j; }
       }
       // 桌面端：进入故事区前保持第 1 步；移动端按最近步骤展示
       if (rect.bottom < vh * 0.2) best = storySteps.length - 1;
       setStep(best);
     }
-    updateExploded();
-    updateJourney();
+    updateExploded(reads.exRect);
+    updateJourney(reads);
   }
   function onScroll() {
     if (!scrollTicking) {
@@ -94,22 +115,22 @@
   var EX_LAYERS = {
     screen: {
       tag: '01 / 04 · DISPLAY GLASS', title: '屏幕玻璃 · Display Glass',
-      desc: '6.1″ 玻璃面板与灵动岛：锁屏时钟、磨砂小组件、音乐卡片和圆环电量都落在这一层之下，屏幕本身还带一层清漆反射。',
+      desc: '6.1″ 玻璃面板与灵动岛；时钟、小组件、音乐卡片与圆环电量都在这一层之下。',
       specs: [['材质', 'Ion-exchange 玻璃'], ['尺寸', '6.1″ · R 0.30'], ['表面', '1.5px 发丝边 · Dynamic Island']]
     },
     frame: {
       tag: '02 / 04 · TITANIUM FRAME', title: '钛金属中框 · Titanium Frame',
-      desc: '一体成型的钛金属边框，把耳机孔、扬声器、天线断点都收进圆角里；四枚实体按键在拆解时仍留在框中。',
+      desc: '一体成型钛金属边框，四枚实体按键在拆解时留在框中。',
       specs: [['材质', 'Grade 5 钛金属'], ['按键', '电源 · 音量 ×2 · 操作键'], ['工艺', '喷砂 + 高光倒角']]
     },
     back: {
       tag: '03 / 04 · BACK GLASS', title: '玻璃背板 · Back Glass',
-      desc: '一整块深蓝玻璃背板，清漆层反射影棚的冷蓝与暖橙光；上面没有 logo，只留给光影。',
+      desc: '一整块深蓝玻璃背板，清漆层映出影棚的冷蓝与暖橙。',
       specs: [['材质', '深蓝玻璃'], ['镀层', 'Coat 0.9'], ['厚度', '0.045']]
     },
     camera: {
       tag: '04 / 04 · CAMERA MODULE', title: '三摄模组 · Camera Module',
-      desc: '拆解时三摄模组会翻转过来：玻璃岛、三枚金属镜环、镜片与闪光灯 / LiDAR 作为一组独立部件悬浮在右侧。',
+      desc: '翻转后露出玻璃岛、三枚金属镜环、镜片与闪光灯 / LiDAR。',
       specs: [['镜片', '3 × 玻璃镜组'], ['镜环', '金属抛光'], ['附件', '闪光灯 + LiDAR']]
     }
   };
@@ -125,18 +146,27 @@
   var exFocus = null;
   var exFocusAt = 0;
   var EX_N = 40;
+  var exLoaded = false;
+  var exDrawnKey = '';
+  var exStageW = 0, exStageH = 0;
+  var exLabelsShown = false;
 
   function exPad(n) { return n < 10 ? '0' + n : String(n); }
-  if (exRoot && exCanvas && exCtx) {
+  function exDecode(im) { if (im && im.decode) im.decode().catch(function () {}); }
+  function exLoad() {
+    if (exLoaded || !exRoot || !exCanvas || !exCtx) return;
+    exLoaded = true;
     for (var fi = 1; fi <= EX_N; fi++) {
       var im = new Image();
       im.src = './assets/exploded/frame-' + exPad(fi) + '.webp';
+      exDecode(im);
       im.onload = function () { if (!exFocus) exDraw(); };
       exFrames.push(im);
     }
     Object.keys(EX_LAYERS).forEach(function (k) {
       var li = new Image();
       li.src = './assets/exploded/layers/' + k + '.webp';
+      exDecode(li);
       li.onload = function () { if (exFocus === k) exDraw(); };
       exLayerImgs[k] = li;
     });
@@ -146,16 +176,20 @@
         updateExploded();
       }).catch(function () {});
     }
+  }
+  if (exRoot && exCanvas && exCtx) {
     if ('ResizeObserver' in window) {
       new ResizeObserver(function () { exSize(); }).observe(exStage);
     }
     window.addEventListener('resize', exSize, { passive: true });
     exSize();
+    if (window.scrollY > 0 && exRoot.getBoundingClientRect().top < window.innerHeight * 1.5) exLoad();
   }
 
   function exSize() {
     if (!exCanvas || !exStage) return;
     var r = exStage.getBoundingClientRect();
+    exStageW = r.width; exStageH = r.height;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = Math.max(1, Math.round(r.width * dpr));
     var h = Math.max(1, Math.round(r.height * dpr));
@@ -163,28 +197,37 @@
       exCanvas.width = w;
       exCanvas.height = h;
     }
+    exDrawnKey = '';
     exDraw();
   }
 
   function exDraw() {
     if (!exCtx || !exCanvas) return;
     var w = exCanvas.width, h = exCanvas.height;
-    exCtx.clearRect(0, 0, w, h);
+    var key, im;
     if (exFocus) {
-      var li = exLayerImgs[exFocus];
-      if (li && li.complete && li.naturalWidth) {
-        var m = 0.035;
-        var sc = Math.min((w * (1 - m * 2)) / li.naturalWidth, (h * (1 - m * 2)) / li.naturalHeight);
-        var dw = li.naturalWidth * sc, dh = li.naturalHeight * sc;
-        exCtx.drawImage(li, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      }
+      im = exLayerImgs[exFocus];
+      key = 'f:' + exFocus + ':' + w + 'x' + h;
+      if (key === exDrawnKey) return;
+      if (!(im && im.complete && im.naturalWidth)) return;
+      exCtx.clearRect(0, 0, w, h);
+      var m = 0.035;
+      var sc = Math.min((w * (1 - m * 2)) / im.naturalWidth, (h * (1 - m * 2)) / im.naturalHeight);
+      var dw = im.naturalWidth * sc, dh = im.naturalHeight * sc;
+      exCtx.drawImage(im, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      exDrawnKey = key;
       return;
     }
     var n = exFrames.length - 1;
     if (n < 0) return;
     var idx = Math.round(clamp(exProgress, 0, 1) * n);
-    var im = exFrames[idx];
-    if (im && im.complete && im.naturalWidth) exCtx.drawImage(im, 0, 0, w, h);
+    im = exFrames[idx];
+    key = 'n:' + idx + ':' + w + 'x' + h;
+    if (key === exDrawnKey) return;
+    if (!(im && im.complete && im.naturalWidth)) return;
+    exCtx.clearRect(0, 0, w, h);
+    exCtx.drawImage(im, 0, 0, w, h);
+    exDrawnKey = key;
   }
 
   function exSetSpecs(rows) {
@@ -230,10 +273,10 @@
     exLabelBtns.forEach(function (b) { b.classList.remove('is-active'); });
     updateExploded();
   }
-  function updateExploded() {
+  function updateExploded(rectArg) {
     if (!exRoot) return;
     var vh = window.innerHeight;
-    var rect = exRoot.getBoundingClientRect();
+    var rect = rectArg || exRoot.getBoundingClientRect();
     var total = Math.max(1, exRoot.offsetHeight - vh);
     var p = clamp(-rect.top / total, 0, 1);
     exProgress = p;
@@ -245,26 +288,29 @@
       var ff = pos - fi1;
       var fi2 = Math.min(maxIdx, fi1 + 1);
       var on = p > 0.62 ? clamp((p - 0.62) / 0.16, 0, 1) : 0;
-      exLabelBtns.forEach(function (btn) {
-        var key = btn.getAttribute('data-layer');
-        var p1, p2;
-        if (exMeta && exMeta.anchors && exMeta.anchors[key]) {
-          p1 = exMeta.anchors[key][fi1] || [0.5, 0.5];
-          p2 = exMeta.anchors[key][fi2] || p1;
-        } else {
-          var end = (EX_FALLBACK[key] && EX_FALLBACK[key][0]) || [0.5, 0.5];
-          p1 = [0.5 + (end[0] - 0.5) * (fi1 / maxIdx), 0.5 + (end[1] - 0.5) * (fi1 / maxIdx)];
-          p2 = [0.5 + (end[0] - 0.5) * (fi2 / maxIdx), 0.5 + (end[1] - 0.5) * (fi2 / maxIdx)];
-        }
-        var u = p1[0] + (p2[0] - p1[0]) * ff;
-        var v = p1[1] + (p2[1] - p1[1]) * ff;
-        var off = EX_LABEL_OFFSET[key] || [0, 0];
-        btn.style.left = (u * 100).toFixed(2) + '%';
-        btn.style.top = ((1 - v) * 100).toFixed(2) + '%';
-        btn.style.transform = 'translate(-50%, -50%) translate(' + off[0] + 'px, ' + off[1] + 'px)';
-        btn.style.opacity = on.toFixed(3);
-        btn.classList.toggle('is-visible', on > 0.5);
-      });
+      if (on > 0.001 || exLabelsShown) {
+        var sw = exStageW || 1, sh = exStageH || 1;
+        exLabelBtns.forEach(function (btn) {
+          var key = btn.getAttribute('data-layer');
+          var p1, p2;
+          if (exMeta && exMeta.anchors && exMeta.anchors[key]) {
+            p1 = exMeta.anchors[key][fi1] || [0.5, 0.5];
+            p2 = exMeta.anchors[key][fi2] || p1;
+          } else {
+            var end = (EX_FALLBACK[key] && EX_FALLBACK[key][0]) || [0.5, 0.5];
+            p1 = [0.5 + (end[0] - 0.5) * (fi1 / maxIdx), 0.5 + (end[1] - 0.5) * (fi1 / maxIdx)];
+            p2 = [0.5 + (end[0] - 0.5) * (fi2 / maxIdx), 0.5 + (end[1] - 0.5) * (fi2 / maxIdx)];
+          }
+          var u = p1[0] + (p2[0] - p1[0]) * ff;
+          var v = p1[1] + (p2[1] - p1[1]) * ff;
+          var off = EX_LABEL_OFFSET[key] || [0, 0];
+          // 只用 transform 定位（合成层），不再每帧改 left/top 触发布局
+          btn.style.transform = 'translate(' + (u * sw).toFixed(1) + 'px,' + ((1 - v) * sh).toFixed(1) + 'px) translate(-50%,-50%) translate(' + off[0] + 'px,' + off[1] + 'px)';
+          btn.style.opacity = on.toFixed(3);
+          btn.classList.toggle('is-visible', on > 0.5);
+        });
+        exLabelsShown = on > 0.001;
+      }
     }
     exDraw();
   }
@@ -294,12 +340,14 @@
   var JOURNEY_ON = false;
   var jpM = null;
   var JP_N = 30;
-  var jpHero = new Image(); jpHero.src = './assets/device/phone-hero.webp';
+  function jpDecode(im) { if (im && im.decode) im.decode().catch(function () {}); }
+  var jpHero = new Image(); jpHero.src = './assets/device/phone-hero.webp'; jpDecode(jpHero);
   var jpFrames = [];
-  var jpExFirst = new Image(); jpExFirst.src = './assets/exploded/frame-01.webp';
+  var jpExFirst = new Image(); jpExFirst.src = './assets/exploded/frame-01.webp'; jpDecode(jpExFirst);
   for (var jfi = 1; jfi <= JP_N; jfi++) {
     var jfiImg = new Image();
     jfiImg.src = './assets/journey/frame-' + exPad(jfi) + '.webp';
+    jpDecode(jfiImg);
     jfiImg.onload = function () { if (JOURNEY_ON) updateJourney(); };
     jpFrames.push(jfiImg);
   }
@@ -346,14 +394,38 @@
     return { vh: vh, heroSlot: heroSlot, parkSlot: parkSlot, storySlot: storySlot, exStage: exStageEl, a0: a0, a1: a1, b0: b0, b1: b1, c0: c0, c1: c1, c2: c2, d0: d0, d1: d1 };
   }
 
+  var jpCover = false;
+  var JP_BASE = 1200;
   function jpPlace(box, rot, opacity) {
-    jpCanvas.style.width = box.w.toFixed(2) + 'px';
-    jpCanvas.style.height = box.h.toFixed(2) + 'px';
-    jpCanvas.style.transform = 'translate3d(' + box.x.toFixed(2) + 'px,' + box.y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
-    jpCanvas.style.opacity = opacity.toFixed(3);
+    // 固定 1200×1200 画布元素，只用 transform 定位 / 旋转 / 缩放（纯合成层，不再每帧改 width/height）
+    var cx = box.x + box.w * 0.5, cy = box.y + box.h * 0.5;
+    var sx = box.w / JP_BASE, sy = box.h / JP_BASE;
+    jpCanvas.style.transform = 'translate3d(' + cx.toFixed(2) + 'px,' + cy.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg) scale(' + sx.toFixed(5) + ',' + sy.toFixed(5) + ') translate(-600px,-600px)';
+    if (jpCanvas.style.opacity !== opacity) jpCanvas.style.opacity = opacity;
+    var cover = opacity !== '0' && box.y < 68 && box.y + box.h > 0 && box.x < window.innerWidth && box.x + box.w > 0;
+    if (cover !== jpCover) {
+      jpCover = cover;
+      document.body.classList.toggle('journey-cover', cover);
+    }
   }
 
-  function jpDrawFrame(img, box, flip, maskK) {
+  function jpShadow(bw, bh, k) {
+    var rx = bw * 0.40, ry = bh * 0.095;
+    jpCtx.save();
+    jpCtx.translate(bw * 0.5, bh * 0.875);
+    jpCtx.scale(Math.max(0.1, k), ry / rx);
+    var g = jpCtx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    g.addColorStop(0, 'rgba(10, 20, 50, 0.30)');
+    g.addColorStop(0.55, 'rgba(10, 20, 50, 0.12)');
+    g.addColorStop(1, 'rgba(10, 20, 50, 0)');
+    jpCtx.fillStyle = g;
+    jpCtx.beginPath();
+    jpCtx.arc(0, 0, rx, 0, Math.PI * 2);
+    jpCtx.fill();
+    jpCtx.restore();
+  }
+
+  function jpDrawFrame(img, box, flip, maskK, tone) {
     if (!jpCtx) return;
     var cw = jpCanvas.width, ch = jpCanvas.height;
     jpCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -366,6 +438,8 @@
     if (ia > bw / bh) { dw = bw; dh = bw / ia; } else { dh = bh; dw = bh * ia; }
     var k = Math.abs(Math.cos(flip || 0));
     if (k < 0.015) { jpCtx.setTransform(1, 0, 0, 1, 0, 0); return; }
+    // 纸面上的投影画在画布内（廉价径向渐变），替代昂贵的 CSS drop-shadow 滤镜
+    if (tone === 'light') jpShadow(bw, bh, Math.min(1, k * 1.6));
     var fw = dw * k;
     jpCtx.drawImage(img, (bw - fw) / 2, (bh - dh) / 2, fw, dh);
     if (maskK && maskK > 0.01) {
@@ -380,18 +454,24 @@
     jpCtx.setTransform(1, 0, 0, 1, 0, 0);
   }
 
-  function updateJourney() {
+  function updateJourney(f) {
     if (!JOURNEY_ON || !jpM || !jp || !jpCanvas || !jpCtx) return;
-    var y = window.scrollY || 0;
+    var y = f && typeof f.y === 'number' ? f.y : (window.scrollY || 0);
     var M = jpM;
     if (y >= M.d1) {
-      jpCanvas.style.opacity = '0';
-      jp.dataset.phase = 'off';
-      if (exRoot) exRoot.classList.remove('is-awaiting');
+      if (jp.dataset.phase !== 'off') {
+        jpCanvas.style.opacity = '0';
+        jp.dataset.phase = 'off';
+        if (jpCover) { jpCover = false; document.body.classList.remove('journey-cover'); }
+      }
+      if (exRoot && exRoot.classList.contains('is-awaiting')) exRoot.classList.remove('is-awaiting');
       return;
     }
-    if (exRoot) exRoot.classList.add('is-awaiting');
-    var heroRect = jpRect(M.heroSlot), parkRect = jpRect(M.parkSlot), storyRect = jpRect(M.storySlot), exRect = jpRect(M.exStage);
+    if (exRoot && !exRoot.classList.contains('is-awaiting')) exRoot.classList.add('is-awaiting');
+    var heroRect = f && f.hero ? f.hero : jpRect(M.heroSlot);
+    var parkRect = f && f.park ? f.park : jpRect(M.parkSlot);
+    var storyRect = f && f.storySlot ? f.storySlot : jpRect(M.storySlot);
+    var exRect = f && f.exStage ? f.exStage : jpRect(M.exStage);
     var box, rot = 0, img = null, flip = 0, tone = 'light', phase = 'hero', maskK = 0;
     if (y <= M.a1) {
       var sA = y <= M.a0 ? 0 : jpSmooth((y - M.a0) / (M.a1 - M.a0));
@@ -434,8 +514,8 @@
     }
     jp.dataset.phase = phase;
     jp.dataset.tone = tone;
-    jpPlace(box, rot, 1);
-    jpDrawFrame(img, box, flip, maskK);
+    jpPlace(box, rot, '1');
+    jpDrawFrame(img, box, flip, maskK, tone);
   }
 
   function jpInit() {
@@ -449,6 +529,8 @@
     } else {
       JOURNEY_ON = false;
       document.body.classList.remove('journey-on');
+      document.body.classList.remove('journey-cover');
+      jpCover = false;
       jpCanvas.style.opacity = '0';
       jp.dataset.phase = 'off';
       if (exRoot) exRoot.classList.remove('is-awaiting');
