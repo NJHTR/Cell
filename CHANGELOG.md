@@ -37,7 +37,7 @@
 - **文案减法**：精简 Hero 导语、Overview 两段说明、On Device 三步说明、Exploded 导语与四层描述、组件图录 8 张卡片说明、Playground 说明与页脚说明，只保留一句短文案；标题与结构标签不变。
 - **缓存**：`experiment.css` / `experiment.js` 的资源版本升至 `?v=6`（此前 `?v=2` 被浏览器缓存导致新 HTML 配旧脚本、拆解画布空白），并在 HTML 注释提醒每次改动后递增。
 - **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio,exploded,journey}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
-- **测试**：`scripts/test-site.mjs` 144 项全部通过（实验页断言：手机主视觉加载、贯穿画布在 Hero 接管、连续序列帧加载、故事步骤 02/03 切到特写与背面帧、飞向拆解舞台翻转、抵达后交接原位画布、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 40 帧元数据、设备家族 4 台设备切换 / 正反面 / 单图模式 / 规格同步、移动端回退、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html 并补齐 `.woff2` / `.webp` MIME）。
+- **测试**：`scripts/test-site.mjs` 148 项全部通过（实验页断言：手机主视觉加载、贯穿画布在 Hero 接管、连续序列帧加载、故事步骤 02/03 切到特写与背面帧、飞向拆解舞台翻转、抵达后交接原位画布、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 40 帧元数据、组件陈列 9 卡 / 8 按钮 / 5 开关 / 3 滑块、开关切换、滑块拖动与标签同步、分段切换、标签栏切换、步进器、复选框、搜索清空、移动端回退、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html 并补齐 `.woff2` / `.webp` MIME）。
 
 ### 按 Apple 官方尺寸图建模真实设备（iPhone 18 Pro Max / iPhone Duo / MacBook Pro 16 / Apple Watch Series 12 46mm）
 
@@ -47,7 +47,10 @@
 - **建模**：iPhone 18 Pro Max（163.43×77.98×8.75 mm，活跃屏 156.31×72.86、边宽 2.56、台阶 2.78 + 镜片 2.11、全宽相机台阶三摄、相机控制键）；iPhone Duo 折叠态（84.10×117.80×11.30、外屏 77.17×112.28、双摄横岛、φ6.07 开孔、铰链脊）；MacBook Pro 16（352.93×244.23、厚 15.05/17.61、脚垫 φ21.20、键盘 / 触控板 / 接口 / 刘海）；Apple Watch 46mm（表壳 40.58×46.84、玻璃 38.60×44.84、活跃区 32.45×36.69、厚度 9.85/12.33、齿纹表冠 + 橙色环、传感器圆顶 + 8 点、运动表带）。
 - **贴图**：新增 `make_duo_screen.mjs`、`make_laptop_screen.mjs`、`make_watch_face.mjs`。
 - **产出**：`site/experiment/assets/devices/{iphone-18-pro-max-front,iphone-18-pro-max-back,iphone-duo-front,iphone-duo-back,macbook-pro-16,watch-46-front,watch-46-back}.webp`（RGBA 透明底；未包含 Apple 标志）。
-- **实验页新章节 `04 — FAMILY / 设备家族`**：深色圆角面板（`Measured, not imagined.`）内左侧深色舞台 + 蓝色柔光展示 7 张透明底渲染，右侧 4 行设备切换列表（iPhone 18 Pro Max / iPhone Duo / MacBook Pro 16 / Apple Watch 46 mm）与三行规格（尺寸 / 屏幕 / 看点），舞台底部「正面 / 背面」胶囊切换（MacBook 单图模式自动隐藏）；切换时图片交叉淡入 + 缩放，规格同步更新；移动端上下堆叠。`site/experiment/` 其余章节顺延为 05 组件 / 06 试玩 / 07 页脚，导航新增「家族」，资源版本升至 `?v=7`；页脚注明尺寸来源且不含 Apple 标志。
+- **实验页新章节 `04 — FAMILY / 设备家族`**：深色圆角面板（`Measured, not imagined.`）内左侧深色舞台 + 蓝色柔光展示 7 张透明底渲染，右侧 4 行设备切换列表（iPhone 18 Pro Max / iPhone Duo / MacBook Pro 16 / Apple Watch 46 mm）与三行规格（尺寸 / 屏幕 / 看点），舞台底部「正面 / 背面」胶囊切换（MacBook 单图模式自动隐藏）；切换时图片交叉淡入 + 缩放，规格同步更新；移动端上下堆叠。`site/experiment/` 其余章节顺延为 05 组件 / 06 试玩 / 07 页脚，导航新增「家族」，资源版本升至 `?v=7`；页脚注明尺寸来源且不含 Apple 标志。（后按用户反馈「看网站不知道在干啥」将该章节替换为交互式组件陈列，见下条；设备家族渲染图保留在 `site/experiment/assets/devices/`。）
+- **实验页新章节 `04 — LIBRARY / 组件陈列`（替换 FAMILY 章节）**：把网站重心拉回 Cell UI 的组件本身——`40 controls, every state.` 下 9 张组件卡、多种形态同时展示且全部真实可交互：
+  - Button（主 / 玻璃次 / 文字 / 危险 / 图标 / 禁用 / Small / Large，8 形态，点击回弹）；Switch（大 / 小 × 开 / 关 + 禁用，5 个，可切换 + 回弹旋钮）；Slider（亮度 32 / 音量 62 / 进度 86 三条，可拖动与方向键调整，按住弹起玻璃旋钮）；Segmented（大号 3 项 / 小号 4 项，可切换）；Search（已填 + 清空按钮 + ⌘K 标签，输入实时同步）；Stepper + Checkbox + Radio（步进器可加减、复选可取消、单选可换）；Progress（三条彩色进度条 + 圆环进度 86%）；Tab Bar（4 个带图标的标签，可点击切换 + 计数胶囊）；Tag & Badge（五色标签、头像叠放 +5、数字徽标、状态点）。
+  - 旧组件图录改为 `05 — 3D / 影棚形态`（保留 8 张影棚渲染卡并链接主站文档）；Playground / 页脚顺延为 06 / 07；导航改为 概览 / 设备 / 拆解 / 组件 / 3D / 试玩；资源版本 `?v=8`；实验页文案明确「全部真实可交互，不是截图」。
 
 ## [0.9.2] - 2026-12-31
 

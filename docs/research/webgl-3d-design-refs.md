@@ -170,3 +170,14 @@
 - 将按 Apple 官方尺寸图建模的四台设备接入实验页：新增 `04 — FAMILY / 设备家族` 深色圆角面板（`Measured, not imagined.`），左侧舞台 + 右侧 4 台设备切换 + 规格表 + 正面/背面切换；iPhone 18 Pro Max（163.43 × 77.98 × 8.75 mm）、iPhone Duo（84.10 × 117.80 × 11.30 mm）、MacBook Pro 16（352.93 × 244.23 mm）、Apple Watch 46 mm（40.58 × 46.84 mm）。
 - 设计取舍：没有把贯穿全页的概念手机直接替换成真机（需重渲 Hero / 30 帧 On Device / 40 帧拆解约 80 帧，且会丢掉四台设备的多样性），而是让概念手机叙事与真实尺寸设备家族并存——先虚构产品体验，再给真实尺度参照。
 - 其余章节顺延为 05 Components / 06 Playground / 07 Footer，导航加「家族」，资源版本 `?v=7`；测试 144 项通过。
+
+
+---
+
+## 第七次迭代：把重心拉回组件——交互式组件陈列
+
+用户反馈「看这个网站不知道在干啥；可以弄我们的组件，好好设计组件，有多个展示也行」：
+
+- 移除 04 FAMILY（真实设备家族）在页面主流程中的位置（渲染图与建模脚本保留在 `site/experiment/assets/devices/`、`scripts/blender/build_apple_devices.py`），由新的 **`04 — LIBRARY / 组件陈列`**（`40 controls, every state.`）替代，明确网站主旨 = Cell UI 液态玻璃组件库。
+- 9 张组件卡同时展示多种形态与状态并全部可交互：Button 8 形态、Switch 5 形态、Slider 3 条可拖、Segmented 大小两套、Search（清空 + ⌘K）、Stepper + 复选 / 单选、Progress 条 + 圆环、Tab Bar 4 项、Tag & Badge / 头像叠放。
+- 原组件图录更名 `05 — 3D / 影棚形态`；导航：概览 / 设备 / 拆解 / 组件 / 3D / 试玩；资源版本 `?v=8`；测试 148 项通过。
