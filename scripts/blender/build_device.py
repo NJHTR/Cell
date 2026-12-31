@@ -1,5 +1,5 @@
 """实验场 01 · 3D 手机设备建模与影棚渲染（Blender 4.5 / Cycles）
-输出：site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp
+输出：site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp（RGBA 透明底抠像，直接落在页面底色上）
 用法：blender.exe -b --python scripts/blender/build_device.py
 环境变量 PREVIEW=1 输出小样到 scripts/.site-preview/device/；ONLY=hero,front,screen,back
 """
@@ -12,6 +12,7 @@ from studio_common import superquad, torus, render_shot, frame_camera
 from mathutils import Matrix, Vector
 
 PREVIEW = os.environ.get('PREVIEW', '0') == '1'
+TRANS = os.environ.get('TRANS', '1') == '1'
 ONLY = [s.strip() for s in os.environ.get('ONLY', '').split(',') if s.strip()]
 OUT = os.path.join(ROOT, 'scripts', '.site-preview', 'device') if PREVIEW else os.path.join(ROOT, 'site', 'experiment', 'assets', 'device')
 os.makedirs(OUT, exist_ok=True)
@@ -149,12 +150,18 @@ def place(objs, rx, ry, rz, loc):
 def make_shot(name, rx, ry, rz, loc_z, target, width, height, elev=27, margin=1.12, fstop=5.0, lens=78, bg_offset=(0.0, 0.0), bg_scale=1.0, bg_rot=0.0, floor_rough=0.24):
     t0 = time.time()
     scene = sc.reset_studio(samples=SAMPLES, res=RES, bg_offset=bg_offset, bg_scale=bg_scale, bg_rot=bg_rot, floor_rough=floor_rough)
+    if TRANS:
+        scene.render.film_transparent = True
+        scene.use_nodes = False
+        fl = bpy.data.objects.get('Floor')
+        if fl:
+            fl.visible_camera = False
     objs = build_phone()
     place(objs, rx, ry, rz, (0, 0, loc_z))
     frame_camera(scene, target=target, width=width, height=height, elev=elev, lens=lens, aspect=RES[0] / RES[1], margin=margin, fstop=fstop)
     out = os.path.join(OUT, name + '.webp')
     scene.render.image_settings.file_format = 'WEBP'
-    scene.render.image_settings.color_mode = 'RGB'
+    scene.render.image_settings.color_mode = 'RGBA' if TRANS else 'RGB'
     scene.render.image_settings.quality = 90 if PREVIEW else 92
     scene.render.filepath = out
     bpy.ops.render.render(write_still=True)

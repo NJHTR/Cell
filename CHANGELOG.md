@@ -10,6 +10,7 @@
 
 - **编辑式版式**：纸感底 `#efeee9` + 四列细网格线 + 顶部固定纸感导航；超大字重 Inter Tight 搭配 Instrument Serif 斜体与 Geist Mono 编号；电光蓝 `#1a55ff` 跑马灯与 Playground 色块；深色圆角故事区与页脚叠层。彻底移除之前「转转的」CSS 3D 环形展台。
 - **新 3D 建模：Cell UI 概念手机**（`scripts/blender/build_device.py`）：超椭球扁平钛金属中框、圆角平面屏幕网格（带 UV 映射 `phone-screen.jpg` 发光贴图 + 玻璃清漆反射）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环 + 镜头芯、闪光灯 / LiDAR、四枚侧键；输出 `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600）并保存 `3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；锁屏 UI 由 `scripts/blender/make_phone_screen.mjs` 生成（时钟、天气 / 音乐小组件、播放器、日程与圆环电量）。
+- **减法：手机透明抠像**：四张手机渲染改为 RGBA 透明底（`film_transparent` + 隐藏地面 / 背景墙，保留屏幕发光与金属反射）；Hero 去掉深蓝画框，手机直接落在纸面并带柔和投影与轻微浮动；设备滚动叙事去掉画框与底板，正面 / 背面悬浮在深色面板上并加蓝色径向柔光，屏幕特写底部渐隐；移动端同样使用透明抠像。
 - **页面结构**：
   - Hero：左侧超大标题 `Liquid glass, in hand.` + 中文导语与双按钮；右侧 4:5 手机主视觉圆角画框（倾斜 2°、蓝光晕、LIVE UI 角标、悬浮胶囊）；底部四列数据条。
   - 01 Overview：`A design system you can see through.` 大标题 + 右侧说明与规格表。

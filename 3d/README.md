@@ -16,7 +16,7 @@
 | `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
 | `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
 | `studio-kit` | 影棚级液态玻璃组件组：Emblem / Switch / Button / Slider / Lens / Panel / Dock / Search + Hero 组合；超椭球果冻体、磨砂内嵌、3D 浮雕文字、星标 / 放大镜 / Dock 图标，带抛光地面倒影、渐变背景墙与条形柔光箱（Khronos PBR Neutral + 景深 + 泛光） | `glb/studio-kit.glb`、`blend/studio-kit.blend` | `site/experiment/assets/studio/*.webp`（8 个单件 + Hero，全画幅） |
-| `device-kit` | 概念手机：超椭球扁平钛金属中框、圆角屏幕网格（UV 映射锁屏 UI 贴图 + 玻璃清漆）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环、闪光灯 / LiDAR、侧键；4 个影棚机位 | `glb/device-kit.glb`、`blend/device-kit.blend` | `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600） |
+| `device-kit` | 概念手机：超椭球扁平钛金属中框、圆角屏幕网格（UV 映射锁屏 UI 贴图 + 玻璃清漆）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环、闪光灯 / LiDAR、侧键；4 个影棚机位 | `glb/device-kit.glb`、`blend/device-kit.blend` | `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600，RGBA 透明底） |
 
 目录结构：
 
@@ -53,7 +53,7 @@ BLENDER_BIN="/path/to/blender" npm run render:3d
 - `scripts/blender/studio_common.py` —— 影棚级渲染库：超椭球建模、玻璃 / 磨砂 / 立体材质、隐藏渐变背景墙、反光深色地面、条形柔光箱、自动构图相机、景深与泛光合成
 - `scripts/blender/build_studio_kit.py` —— 实验场 01 的 8 个组件单件与 Hero 组合；输出 `site/experiment/assets/studio/*.webp`，并保存 `3d/blend/studio-kit.blend` 与 `3d/glb/studio-kit.glb`
 - `scripts/blender/assets/studio-bg.jpg` —— 手绘渐变影棚背景（可由 `node scripts/blender/make_studio_bg.mjs` 重新生成，需 Playwright）
-- `scripts/blender/build_device.py` —— 概念手机建模与 4 机位渲染（`phone-hero / phone-front / phone-screen / phone-back`），保存 `device-kit.blend` 与 `device-kit.glb`
+- `scripts/blender/build_device.py` —— 概念手机建模与 4 机位透明底渲染（`phone-hero / phone-front / phone-screen / phone-back`，`film_transparent` RGBA；`TRANS=0` 可切回带背景版本），保存 `device-kit.blend` 与 `device-kit.glb`
 - `scripts/blender/assets/phone-screen.jpg` —— 手机锁屏 UI 贴图（`node scripts/blender/make_phone_screen.mjs` 用 Playwright 渲染生成）
 
 默认使用 Cycles GPU（优先 OptiX，失败回退 CPU）；`render:3d` 会依次运行全部 `build_*.py`（含影棚套件），约 5–7 分钟完成全部导出与渲染；也可单独运行 `blender.exe -b --python scripts/blender/build_device.py` 或 `build_studio_kit.py`（设置 `PREVIEW=1` 输出小样到 `scripts/.site-preview/studio/`，`ONLY=switch,hero` 只渲染指定对象）。

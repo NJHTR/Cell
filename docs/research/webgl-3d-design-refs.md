@@ -90,3 +90,5 @@
 6. **收尾**：黑底圆角页脚 `Let's make it liquid.` 与大字收束（Zap Energy / Orgnzm 的大字胆量）。
 
 **新增 / 更新文件**：`scripts/blender/build_device.py`、`studio_common.py`、`assets/{studio-bg.jpg,phone-screen.jpg}`、`make_studio_bg.mjs`、`make_phone_screen.mjs`；`3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；`site/experiment/assets/device/*.webp`；`site/experiment/{index.html,experiment.css,experiment.js}` 整体重写。
+
+**后续减法**：用户指出手机渲染自带的蓝色摄影棚背景过于抢眼，于是四张手机图全部改为透明底抠像（`build_device.py` 默认 `TRANS=1`：`film_transparent` + 隐藏地面/背景墙，保留屏幕发光、金属反射与高光）；Hero 去掉深蓝画框直接落在纸面上，故事区去掉画框让手机悬浮在深色面板上并加径向蓝色柔光，屏幕特写底部用 CSS mask 渐隐。
