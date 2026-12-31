@@ -1,6 +1,6 @@
 # Cell UI · 3D 资产（Blender / Cycles）
 
-用 **Blender 4.5 LTS** 脚本建模、Cycles（OptiX GPU）渲染生成的 Cell UI 液态玻璃 3D 资产，原始模型与导出文件都在这里；首页 Hero / 底部 CTA 使用的是 `site/assets/3d/` 里的透明 WebP 渲染图。
+用 **Blender 4.5 LTS** 脚本建模、Cycles（OptiX GPU）渲染生成的 Cell UI 液态玻璃 3D 资产，原始模型与导出文件都在这里；首页 Hero / 底部 CTA 使用 `site/assets/3d/` 里的透明 WebP 渲染图，实验场 01 使用 `site/experiment/assets/studio/` 的影棚全画幅渲染。
 
 ![3D glass kit](../docs/images/3d-kit-dark.webp)
 
@@ -15,6 +15,7 @@
 | `glass-lens` | 抛光玻璃透镜球 | `glb/obj/stl` | `site/assets/3d/glass-lens.webp` |
 | `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
 | `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
+| `studio-kit` | 影棚级液态玻璃组件组：Emblem / Switch / Button / Slider / Lens / Panel / Dock / Search + Hero 组合；超椭球果冻体、磨砂内嵌、3D 浮雕文字、星标 / 放大镜 / Dock 图标，带抛光地面倒影、渐变背景墙与条形柔光箱（Khronos PBR Neutral + 景深 + 泛光） | `glb/studio-kit.glb`、`blend/studio-kit.blend` | `site/experiment/assets/studio/*.webp`（8 个单件 + Hero，全画幅） |
 
 目录结构：
 
@@ -23,7 +24,7 @@
 ├── glb/        # glTF 2.0 二进制（含 Principled 材质，玻璃使用 KHR_materials_transmission）
 ├── obj/        # 通用网格（不含材质）
 ├── stl/        # 3D 打印网格（不含材质）
-├── blend/      # Blender 源文件（cell-emblem.blend / hero-kit.blend）
+├── blend/      # Blender 源文件（cell-emblem.blend / hero-kit.blend / studio-kit.blend）
 └── README.md
 ```
 
@@ -48,8 +49,11 @@ BLENDER_BIN="/path/to/blender" npm run render:3d
 - `scripts/blender/build_emblem.py` —— 建模 `cell-emblem`，导出 glb/obj/stl/blend，渲染 `emblem-hero.webp` 与 `docs/images/3d-emblem.webp`
 - `scripts/blender/build_glass_kit.py` —— 建模 button / switch / slider / lens / panel，导出全部模型，渲染单件透明图、`hero-kit.webp`、`cta-emblem.webp` 与 `docs/images/3d-kit-dark.webp`
 - `scripts/blender/common.py` —— 公共库（材质、灯光、相机、胶囊/星形建模、导出与渲染封装）
+- `scripts/blender/studio_common.py` —— 影棚级渲染库：超椭球建模、玻璃 / 磨砂 / 立体材质、隐藏渐变背景墙、反光深色地面、条形柔光箱、自动构图相机、景深与泛光合成
+- `scripts/blender/build_studio_kit.py` —— 实验场 01 的 8 个组件单件与 Hero 组合；输出 `site/experiment/assets/studio/*.webp`，并保存 `3d/blend/studio-kit.blend` 与 `3d/glb/studio-kit.glb`
+- `scripts/blender/assets/studio-bg.jpg` —— 手绘渐变影棚背景（可由 `node scripts/blender/make_studio_bg.mjs` 重新生成，需 Playwright）
 
-默认使用 Cycles GPU（优先 OptiX，失败回退 CPU）；约 1–2 分钟可完成全部导出与 8 张渲染图。
+默认使用 Cycles GPU（优先 OptiX，失败回退 CPU）；`render:3d` 会依次运行全部 `build_*.py`（含影棚套件），约 4–6 分钟完成全部导出与渲染；也可单独运行 `blender.exe -b --python scripts/blender/build_studio_kit.py`（设置 `PREVIEW=1` 输出小样到 `scripts/.site-preview/studio/`，`ONLY=switch,hero` 只渲染指定对象）。
 
 ## 许可
 

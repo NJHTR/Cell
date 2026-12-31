@@ -46,4 +46,21 @@
 | MUUUUU：编辑式索引 | 「02 — INDEX / 索引」左侧深蓝竖向粘性轨 `组件索引 · INDEX`，`#e9ecf1` 灰底 + 4 列 16:11 圆角缩略图、8 张精选卡、分类胶囊筛选、悬停 LIVE 标记与纯 CSS 微场景预览（按钮上浮、搜索框聚焦光标、开关滑动、滑块推进、进度条生长、弹窗上浮、Dock 指示器滑动、透镜放大） |
 | 参考站共有的收尾 | 描边大字 Marquee + 黑底圆角叠压页脚 `CELL·UI`、链接与参考说明 |
 
-独立页不改变主站首页（v0.9.2）的任何渲染；字体 Inter Tight 与 Instrument Serif 为 SIL OFL 开源字体，自托管在 `site/experiment/fonts/`；3D 图片来自 `site/assets/3d/*.webp`，按透明像素包围盒裁剪后放在 `site/experiment/assets/`。
+独立页不改变主站首页（v0.9.2）的任何渲染；字体 Inter Tight 与 Instrument Serif 为 SIL OFL 开源字体，自托管在 `site/experiment/fonts/`；首版 3D 图片来自 `site/assets/3d/*.webp`（按透明像素包围盒裁剪后放在 `site/experiment/assets/`）；该版本被反馈偏丑后已整体替换为下文重做的 `studio-kit` 影棚渲染（`site/experiment/assets/studio/`）。
+
+
+---
+
+## 追加：3D 资产重做（影棚级建模与渲染）
+
+首版实验页沿用了旧的简单图元渲染，被指出「丑、需要好好建模」，于是重做了 Blender 管线：
+
+- **建模**（`scripts/blender/studio_common.py` + `build_studio_kit.py`）：用**超椭球（superquadric）鹅卵石体**取代低段数倒角盒子——`superquad(a,b,c,e1,e2)` 通过两个指数控制方圆与厚度圆弧，得到连续光滑的果冻体玻璃壳；配合磨砂玻璃内嵌胶囊、3D 浮雕文字（Segoe UI Bold → mesh，「Continue」）、曲边四角星（厚倒角）、放大镜（圆环 + 手柄）、Dock 小图标与铬制星标、球形陶瓷旋钮、蓝色玻璃填充与刻度点。
+- **材质**：Principled BSDF（Transmission 1.0、IOR 1.48–1.50、Coat 0.9、Thin Film 110–180nm）+ Volume Absorption 体积吸收（清玻淡蓝、蓝玻深蓝、青玻青绿）；磨砂标签用高粗糙度 + 约 40% 透射 + 微自发光；陶瓷旋钮高光清漆；镀铬小星标。
+- **影棚**：
+  - 80×80 深色高光地面（Metallic 0.55 / Roughness 0.22）铺满画面并倒映物体；镜头俯视 27–34° 时地面无缝充当背景，避免地平线接缝。
+  - 渐变背景墙 `scripts/blender/assets/studio-bg.jpg`（1600×1000 手绘蓝 / 紫 / 暖橙光斑 + 颗粒 + 暗角）**对镜头隐藏**，只参与地面反射与玻璃折射——既保留深邃渐变，又不会出现硬边光斑；放在 y=40 的远处，保证俯视广角下所有地面反射光线都能采样到。
+  - 条形柔光箱（左侧主条 / 顶部条 / 右侧补光条）+ 冷暖轮廓条灯 + 低强度大圆盘柔光：玻璃大面上的反射由「整块白椭圆」变为细长高光线条；配合圆盘柔光只留柔和渐变。隐藏的彩色光板用 Light Path 对镜头与反射隐藏，仅参与透射折射。
+  - 色彩管理改用 **Khronos PBR Neutral**（保留饱和色、不过度压暗高光），景深 f/4 + Compositor Fog Glow 泛光。
+- **产出**：`switch / button / slider / lens / emblem / panel / dock / search` 8 个单件 + `hero` 组合（1760×1320，224 samples），保存在 `site/experiment/assets/studio/*.webp`；同时保存 `3d/blend/studio-kit.blend` 与 `3d/glb/studio-kit.glb`。
+- **页面重构**：Hero 环面卡从透明小图改为全幅影棚照片卡（底部渐变压暗 + 白字标签），中央主视觉改为圆角影棚画框；剖面章节卡改为深色产品卡 + 底部可交互控件（白色按钮 / 玻璃开关 / 滑块）；索引里的液态玻璃卡直接使用透镜影棚图。

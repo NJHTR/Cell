@@ -17,9 +17,9 @@
   var stage = document.getElementById('ring-stage');
   var ring = document.getElementById('ring');
   var items = ring ? Array.prototype.slice.call(ring.querySelectorAll('.ring__item')) : [];
-  var baseAngle = -22.5;     // 让两枚前卡分列左右，把中心让给主视觉（c-button / c-switch）
+  var baseAngle = -24;       // 让两枚前卡分列左右，把中心让给主视觉（c-button / c-switch）
   var velocity = 0;
-  var autoSpeed = 7;         // deg / s
+  var autoSpeed = 4.5;       // deg / s
   var dragging = false;
   var hoverPause = false;
   var dragMoved = 0;
@@ -32,7 +32,7 @@
   function layoutRing() {
     if (!ring || !items.length) return;
     var w = window.innerWidth;
-    ringR = Math.min(452, Math.max(230, w * 0.315));
+    ringR = Math.min(500, Math.max(230, w * 0.35));
     // 移动端把卡片半径略收紧，避免前卡完全盖住中心主视觉
     if (w <= 760) ringR = Math.min(320, Math.max(200, w * 0.54));
   }
