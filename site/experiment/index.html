@@ -26,6 +26,7 @@
       <nav class="hdr__nav" aria-label="页面章节">
         <a href="#overview">概览</a>
         <a href="#device">设备</a>
+        <a href="#exploded">拆解</a>
         <a href="#components">组件</a>
         <a href="#playground">试玩</a>
       </nav>
@@ -156,11 +157,45 @@
       </div>
     </section>
 
+    <!-- ================= EXPLODED ================= -->
+    <section class="exploded" id="exploded" aria-labelledby="exploded-title">
+      <div class="exploded__sticky">
+        <div class="wrap exploded__grid">
+          <div class="exploded__stage" id="ex-stage">
+            <canvas class="exploded__canvas" id="ex-canvas" width="1200" height="1200" aria-label="手机分层爆炸图，滚动拆解，点击任意层查看细节"></canvas>
+            <div class="exploded__labels" id="ex-labels">
+            <button class="ex-label" type="button" data-layer="screen" tabindex="-1"><i aria-hidden="true"></i>01 屏幕玻璃</button>
+            <button class="ex-label" type="button" data-layer="frame" tabindex="-1"><i aria-hidden="true"></i>02 钛金属中框</button>
+            <button class="ex-label" type="button" data-layer="back" tabindex="-1"><i aria-hidden="true"></i>03 玻璃背板</button>
+            <button class="ex-label" type="button" data-layer="camera" tabindex="-1"><i aria-hidden="true"></i>04 三摄模组</button>
+            </div>
+          </div>
+          <aside class="exploded__panel">
+            <span class="eyebrow">03 — EXPLODED / 拆解</span>
+            <h2 class="display" id="exploded-title">Take it<br /><em class="serif">apart.</em></h2>
+            <p class="exploded__lead">向下滚动，一台手机会在眼前分层展开——屏幕玻璃、钛金属中框、玻璃背板与三摄模组。点击任意一层，靠近看看它的材质与做法。</p>
+            <ul class="layer-list" id="ex-list">
+            <li><button class="layer-btn" type="button" data-layer="screen"><span class="layer-num">01</span><span class="layer-name">屏幕玻璃<small>Display Glass</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
+            <li><button class="layer-btn" type="button" data-layer="frame"><span class="layer-num">02</span><span class="layer-name">钛金属中框<small>Titanium Frame</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
+            <li><button class="layer-btn" type="button" data-layer="back"><span class="layer-num">03</span><span class="layer-name">玻璃背板<small>Back Glass</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
+            <li><button class="layer-btn" type="button" data-layer="camera"><span class="layer-num">04</span><span class="layer-name">三摄模组<small>Camera Module</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
+            </ul>
+            <div class="layer-card" id="ex-card" hidden>
+              <div class="layer-card__head"><span id="ex-card-tag">01 / 04</span><button class="layer-card__close" id="ex-close" type="button" aria-label="关闭图层详情">×</button></div>
+              <h3 id="ex-title">屏幕玻璃</h3>
+              <p id="ex-desc"></p>
+              <dl id="ex-specs"></dl>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- ================= COMPONENTS ================= -->
     <section class="kit" id="components">
       <div class="wrap">
         <div class="sec-head">
-          <span class="eyebrow">03 — COMPONENTS / 组件</span>
+          <span class="eyebrow">04 — COMPONENTS / 组件</span>
           <span class="sec-meta">40 ATOMIC PARTS · 8 FEATURED</span>
         </div>
         <div class="kit__head">
@@ -248,7 +283,7 @@
     <section class="play" id="playground">
       <div class="wrap play__inner">
         <div class="play__copy">
-          <span class="eyebrow eyebrow--light">04 — PLAYGROUND / 试一下</span>
+          <span class="eyebrow eyebrow--light">05 — PLAYGROUND / 试一下</span>
           <h2 class="display display--light" data-reveal>Touch it.<br /><em class="serif">It answers.</em></h2>
           <p data-reveal>这不是视频，也不是贴图。按一下按钮、拨动开关、拖动滑块——它们和 3D 渲染里的是同一套形态。</p>
           <div class="play__readout">
@@ -281,7 +316,7 @@
     <footer class="foot">
       <div class="wrap">
         <div class="foot__top">
-          <span class="eyebrow eyebrow--light">05 — END / 实验场 01</span>
+          <span class="eyebrow eyebrow--light">06 — END / 实验场 01</span>
           <span class="sec-meta sec-meta--light">CELL UI · 2026</span>
         </div>
         <h2 class="foot__big">Let’s make it <em class="serif">liquid.</em></h2>

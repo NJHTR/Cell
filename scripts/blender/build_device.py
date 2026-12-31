@@ -168,25 +168,26 @@ def make_shot(name, rx, ry, rz, loc_z, target, width, height, elev=27, margin=1.
     print('DONE', name, round(time.time() - t0, 1), 's ->', out)
 
 
-# 正面 3/4 主视觉
-if want('hero'):
-    make_shot('phone-hero', rx=66, ry=-24, rz=-5, loc_z=1.0, target=(0, 0, 0.92), width=4.2, height=5.7, elev=27, margin=1.06, bg_offset=(0.02, 0.02), bg_scale=1.0)
-# 正面（故事章节 01）
-if want('front'):
-    make_shot('phone-front', rx=67, ry=-14, rz=-3, loc_z=1.0, target=(0, 0, 0.95), width=3.6, height=5.4, elev=27, margin=1.1, bg_offset=(0.14, 0.02), bg_scale=1.12, bg_rot=180)
-# 屏幕上半特写（故事章节 02）
-if want('screen'):
-    make_shot('phone-screen', rx=68, ry=-12, rz=-2, loc_z=1.0, target=(0, -0.15, 1.76), width=2.55, height=3.3, elev=26, margin=1.08, fstop=4.0, bg_offset=(-0.1, 0.05), bg_scale=1.12, lens=86)
-# 背面 3/4（故事章节 03）
-if want('back'):
-    make_shot('phone-back', rx=66, ry=158, rz=4, loc_z=1.0, target=(0, 0, 0.95), width=4.1, height=5.6, elev=27, margin=1.08, bg_offset=(-0.08, 0.04), bg_scale=1.1, bg_rot=180, floor_rough=0.27)
+if __name__ == '__main__':
+    # 正面 3/4 主视觉
+    if want('hero'):
+        make_shot('phone-hero', rx=66, ry=-24, rz=-5, loc_z=1.0, target=(0, 0, 0.92), width=4.2, height=5.7, elev=27, margin=1.06, bg_offset=(0.02, 0.02), bg_scale=1.0)
+    # 正面（故事章节 01）
+    if want('front'):
+        make_shot('phone-front', rx=67, ry=-14, rz=-3, loc_z=1.0, target=(0, 0, 0.95), width=3.6, height=5.4, elev=27, margin=1.1, bg_offset=(0.14, 0.02), bg_scale=1.12, bg_rot=180)
+    # 屏幕上半特写（故事章节 02）
+    if want('screen'):
+        make_shot('phone-screen', rx=68, ry=-12, rz=-2, loc_z=1.0, target=(0, -0.15, 1.76), width=2.55, height=3.3, elev=26, margin=1.08, fstop=4.0, bg_offset=(-0.1, 0.05), bg_scale=1.12, lens=86)
+    # 背面 3/4（故事章节 03）
+    if want('back'):
+        make_shot('phone-back', rx=66, ry=158, rz=4, loc_z=1.0, target=(0, 0, 0.95), width=4.1, height=5.6, elev=27, margin=1.08, bg_offset=(-0.08, 0.04), bg_scale=1.1, bg_rot=180, floor_rough=0.27)
 
-# 保存建模源文件与 GLB
-if not PREVIEW:
-    try:
-        common.save_blend(os.path.join(ROOT, '3d', 'blend', 'device-kit.blend'))
-        meshes = [o for o in bpy.data.objects if o.type == 'MESH']
-        common.export_glb(meshes, os.path.join(ROOT, '3d', 'glb', 'device-kit.glb'))
-        print('EXPORTED device-kit.glb', len(meshes), 'meshes; SAVED device-kit.blend')
-    except Exception as e:
-        print('save failed', e)
+    # 保存建模源文件与 GLB
+    if not PREVIEW:
+        try:
+            common.save_blend(os.path.join(ROOT, '3d', 'blend', 'device-kit.blend'))
+            meshes = [o for o in bpy.data.objects if o.type == 'MESH']
+            common.export_glb(meshes, os.path.join(ROOT, '3d', 'glb', 'device-kit.glb'))
+            print('EXPORTED device-kit.glb', len(meshes), 'meshes; SAVED device-kit.blend')
+        except Exception as e:
+            print('save failed', e)

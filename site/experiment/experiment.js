@@ -1,7 +1,8 @@
 /* Cell UI · 实验场 01 — Liquid glass, in hand.
  * 1) 顶部导航滚动状态 + 滚动揭示
  * 2) 设备滚动叙事：按可视中心切换手机三张渲染图与步骤文案
- * 3) Playground：真实可按 / 可拨 / 可拖的液态玻璃控件
+ * 3) 拆解：滚动逐帧爆炸图 + 点击图层看隔离特写
+ * 4) Playground：真实可按 / 可拨 / 可拖的液态玻璃控件
  */
 (function () {
   'use strict';
@@ -50,20 +51,22 @@
       if (y > 10) hdr.setAttribute('data-scrolled', 'true');
       else hdr.removeAttribute('data-scrolled');
     }
-    if (!story || !storySteps.length) return;
-    var vh = window.innerHeight;
-    var rect = story.getBoundingClientRect();
-    // 当前步骤：中心离视口中心最近的 step
-    var best = 0, bestD = Infinity;
-    for (var i = 0; i < storySteps.length; i++) {
-      var r = storySteps[i].getBoundingClientRect();
-      var c = r.top + r.height * 0.5;
-      var d = Math.abs(c - vh * 0.5);
-      if (d < bestD) { bestD = d; best = i; }
+    if (story && storySteps.length) {
+      var vh = window.innerHeight;
+      var rect = story.getBoundingClientRect();
+      // 当前步骤：中心离视口中心最近的 step
+      var best = 0, bestD = Infinity;
+      for (var i = 0; i < storySteps.length; i++) {
+        var r = storySteps[i].getBoundingClientRect();
+        var c = r.top + r.height * 0.5;
+        var d = Math.abs(c - vh * 0.5);
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      // 桌面端：进入故事区前保持第 1 步；移动端按最近步骤展示
+      if (rect.bottom < vh * 0.2) best = storySteps.length - 1;
+      setStep(best);
     }
-    // 桌面端：进入故事区前保持第 1 步；移动端按最近步骤展示
-    if (rect.bottom < vh * 0.2) best = storySteps.length - 1;
-    setStep(best);
+    updateExploded();
   }
   function onScroll() {
     if (!scrollTicking) {
@@ -74,6 +77,214 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
   onScrollFrame();
+
+  /* ---------------- 拆解：滚动爆炸图 + 图层聚焦 ---------------- */
+  var exRoot = document.getElementById('exploded');
+  var exCanvas = document.getElementById('ex-canvas');
+  var exStage = document.getElementById('ex-stage');
+  var exCard = document.getElementById('ex-card');
+  var exCardTag = document.getElementById('ex-card-tag');
+  var exTitle = document.getElementById('ex-title');
+  var exDesc = document.getElementById('ex-desc');
+  var exSpecs = document.getElementById('ex-specs');
+  var exClose = document.getElementById('ex-close');
+  var exLabelBtns = exRoot ? Array.prototype.slice.call(exRoot.querySelectorAll('.ex-label')) : [];
+  var exLayerBtns = exRoot ? Array.prototype.slice.call(exRoot.querySelectorAll('.layer-btn')) : [];
+  var EX_LAYERS = {
+    screen: {
+      tag: '01 / 04 · DISPLAY GLASS', title: '屏幕玻璃 · Display Glass',
+      desc: '6.1″ 玻璃面板与灵动岛：锁屏时钟、磨砂小组件、音乐卡片和圆环电量都落在这一层之下，屏幕本身还带一层清漆反射。',
+      specs: [['材质', 'Ion-exchange 玻璃'], ['尺寸', '6.1″ · R 0.30'], ['表面', '1.5px 发丝边 · Dynamic Island']]
+    },
+    frame: {
+      tag: '02 / 04 · TITANIUM FRAME', title: '钛金属中框 · Titanium Frame',
+      desc: '一体成型的钛金属边框，把耳机孔、扬声器、天线断点都收进圆角里；四枚实体按键在拆解时仍留在框中。',
+      specs: [['材质', 'Grade 5 钛金属'], ['按键', '电源 · 音量 ×2 · 操作键'], ['工艺', '喷砂 + 高光倒角']]
+    },
+    back: {
+      tag: '03 / 04 · BACK GLASS', title: '玻璃背板 · Back Glass',
+      desc: '一整块深蓝玻璃背板，清漆层反射影棚的冷蓝与暖橙光；上面没有 logo，只留给光影。',
+      specs: [['材质', '深蓝玻璃'], ['镀层', 'Coat 0.9'], ['厚度', '0.045']]
+    },
+    camera: {
+      tag: '04 / 04 · CAMERA MODULE', title: '三摄模组 · Camera Module',
+      desc: '拆解时三摄模组会翻转过来：玻璃岛、三枚金属镜环、镜片与闪光灯 / LiDAR 作为一组独立部件悬浮在右侧。',
+      specs: [['镜片', '3 × 玻璃镜组'], ['镜环', '金属抛光'], ['附件', '闪光灯 + LiDAR']]
+    }
+  };
+  var EX_FALLBACK = {
+    screen: [[0.151, 0.544]], frame: [[0.409, 0.507]], back: [[0.594, 0.481]], camera: [[0.747, 0.597]]
+  };
+  var EX_LABEL_OFFSET = { screen: [24, -42], frame: [36, -54], back: [26, 54], camera: [26, -44] };
+  var exCtx = exCanvas && exCanvas.getContext ? exCanvas.getContext('2d') : null;
+  var exFrames = [];
+  var exLayerImgs = {};
+  var exMeta = null;
+  var exProgress = 0;
+  var exFocus = null;
+  var exFocusAt = 0;
+  var EX_N = 25;
+
+  function exPad(n) { return n < 10 ? '0' + n : String(n); }
+  if (exRoot && exCanvas && exCtx) {
+    for (var fi = 1; fi <= EX_N; fi++) {
+      var im = new Image();
+      im.src = './assets/exploded/frame-' + exPad(fi) + '.webp';
+      im.onload = function () { if (!exFocus) exDraw(); };
+      exFrames.push(im);
+    }
+    Object.keys(EX_LAYERS).forEach(function (k) {
+      var li = new Image();
+      li.src = './assets/exploded/layers/' + k + '.webp';
+      li.onload = function () { if (exFocus === k) exDraw(); };
+      exLayerImgs[k] = li;
+    });
+    if (window.fetch) {
+      window.fetch('./assets/exploded/meta.json').then(function (r) { return r.json(); }).then(function (m) {
+        exMeta = m;
+        updateExploded();
+      }).catch(function () {});
+    }
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(function () { exSize(); }).observe(exStage);
+    }
+    window.addEventListener('resize', exSize, { passive: true });
+    exSize();
+  }
+
+  function exSize() {
+    if (!exCanvas || !exStage) return;
+    var r = exStage.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width * dpr));
+    var h = Math.max(1, Math.round(r.height * dpr));
+    if (exCanvas.width !== w || exCanvas.height !== h) {
+      exCanvas.width = w;
+      exCanvas.height = h;
+    }
+    exDraw();
+  }
+
+  function exDraw() {
+    if (!exCtx || !exCanvas) return;
+    var w = exCanvas.width, h = exCanvas.height;
+    exCtx.clearRect(0, 0, w, h);
+    if (exFocus) {
+      var li = exLayerImgs[exFocus];
+      if (li && li.complete && li.naturalWidth) {
+        var m = 0.035;
+        var sc = Math.min((w * (1 - m * 2)) / li.naturalWidth, (h * (1 - m * 2)) / li.naturalHeight);
+        var dw = li.naturalWidth * sc, dh = li.naturalHeight * sc;
+        exCtx.drawImage(li, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      }
+      return;
+    }
+    var n = exFrames.length - 1;
+    if (n < 0) return;
+    var idx = Math.round(clamp(exProgress, 0, 1) * n);
+    var im = exFrames[idx];
+    if (im && im.complete && im.naturalWidth) exCtx.drawImage(im, 0, 0, w, h);
+  }
+
+  function exSetSpecs(rows) {
+    if (!exSpecs) return;
+    exSpecs.innerHTML = '';
+    rows.forEach(function (row) {
+      var div = document.createElement('div');
+      var dt = document.createElement('dt'); dt.textContent = row[0];
+      var dd = document.createElement('dd'); dd.textContent = row[1];
+      div.appendChild(dt); div.appendChild(dd);
+      exSpecs.appendChild(div);
+    });
+  }
+  function exFocusLayer(key) {
+    if (!exRoot || !EX_LAYERS[key] || !exCard) return;
+    exFocus = key;
+    exFocusAt = exProgress;
+    exRoot.classList.add('is-focused');
+    var info = EX_LAYERS[key];
+    if (exCardTag) exCardTag.textContent = info.tag;
+    if (exTitle) exTitle.textContent = info.title;
+    if (exDesc) exDesc.textContent = info.desc;
+    exSetSpecs(info.specs);
+    exCard.hidden = false;
+    // 重新触发入场动画
+    exCard.style.animation = 'none';
+    void exCard.offsetWidth;
+    exCard.style.animation = '';
+    exLayerBtns.forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-layer') === key); });
+    exLabelBtns.forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-layer') === key);
+      b.classList.remove('is-visible');
+      b.style.opacity = '0';
+    });
+    exDraw();
+  }
+  function exCloseFocus() {
+    if (!exRoot || !exFocus) return;
+    exFocus = null;
+    exRoot.classList.remove('is-focused');
+    if (exCard) exCard.hidden = true;
+    exLayerBtns.forEach(function (b) { b.classList.remove('is-active'); });
+    exLabelBtns.forEach(function (b) { b.classList.remove('is-active'); });
+    updateExploded();
+  }
+  function updateExploded() {
+    if (!exRoot) return;
+    var vh = window.innerHeight;
+    var rect = exRoot.getBoundingClientRect();
+    var total = Math.max(1, exRoot.offsetHeight - vh);
+    var p = clamp(-rect.top / total, 0, 1);
+    exProgress = p;
+    if (exFocus && Math.abs(p - exFocusAt) > 0.03) exCloseFocus();
+    if (!exFocus) {
+      var maxIdx = EX_N - 1;
+      var pos = p * maxIdx;
+      var fi1 = Math.floor(pos);
+      var ff = pos - fi1;
+      var fi2 = Math.min(maxIdx, fi1 + 1);
+      var on = p > 0.62 ? clamp((p - 0.62) / 0.16, 0, 1) : 0;
+      exLabelBtns.forEach(function (btn) {
+        var key = btn.getAttribute('data-layer');
+        var p1, p2;
+        if (exMeta && exMeta.anchors && exMeta.anchors[key]) {
+          p1 = exMeta.anchors[key][fi1] || [0.5, 0.5];
+          p2 = exMeta.anchors[key][fi2] || p1;
+        } else {
+          var end = (EX_FALLBACK[key] && EX_FALLBACK[key][0]) || [0.5, 0.5];
+          p1 = [0.5 + (end[0] - 0.5) * (fi1 / maxIdx), 0.5 + (end[1] - 0.5) * (fi1 / maxIdx)];
+          p2 = [0.5 + (end[0] - 0.5) * (fi2 / maxIdx), 0.5 + (end[1] - 0.5) * (fi2 / maxIdx)];
+        }
+        var u = p1[0] + (p2[0] - p1[0]) * ff;
+        var v = p1[1] + (p2[1] - p1[1]) * ff;
+        var off = EX_LABEL_OFFSET[key] || [0, 0];
+        btn.style.left = (u * 100).toFixed(2) + '%';
+        btn.style.top = ((1 - v) * 100).toFixed(2) + '%';
+        btn.style.transform = 'translate(-50%, -50%) translate(' + off[0] + 'px, ' + off[1] + 'px)';
+        btn.style.opacity = on.toFixed(3);
+        btn.classList.toggle('is-visible', on > 0.5);
+      });
+    }
+    exDraw();
+  }
+  exLabelBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { exFocusLayer(btn.getAttribute('data-layer')); });
+  });
+  exLayerBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-layer');
+      if (exFocus === key) exCloseFocus();
+      else exFocusLayer(key);
+    });
+  });
+  if (exClose) exClose.addEventListener('click', exCloseFocus);
+  if (exCanvas) {
+    exCanvas.addEventListener('click', function () { if (exFocus) exCloseFocus(); });
+  }
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && exFocus) exCloseFocus();
+  });
+  updateExploded();
 
   /* ---------------- Playground 控件 ---------------- */
   var readBtn = document.getElementById('read-btn');

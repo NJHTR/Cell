@@ -12,15 +12,19 @@
 - **新 3D 建模：Cell UI 概念手机**（`scripts/blender/build_device.py`）：超椭球扁平钛金属中框、圆角平面屏幕网格（带 UV 映射 `phone-screen.jpg` 发光贴图 + 玻璃清漆反射）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环 + 镜头芯、闪光灯 / LiDAR、四枚侧键；输出 `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600）并保存 `3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；锁屏 UI 由 `scripts/blender/make_phone_screen.mjs` 生成（时钟、天气 / 音乐小组件、播放器、日程与圆环电量）。
 - **减法：手机透明抠像**：四张手机渲染改为 RGBA 透明底（`film_transparent` + 隐藏地面 / 背景墙，保留屏幕发光与金属反射）；Hero 去掉深蓝画框，手机直接落在纸面并带柔和投影与轻微浮动；设备滚动叙事去掉画框与底板，正面 / 背面悬浮在深色面板上并加蓝色径向柔光，屏幕特写底部渐隐；移动端同样使用透明抠像。
 - **页面结构**：
-  - Hero：左侧超大标题 `Liquid glass, in hand.` + 中文导语与双按钮；右侧 4:5 手机主视觉圆角画框（倾斜 2°、蓝光晕、LIVE UI 角标、悬浮胶囊）；底部四列数据条。
+  - Hero：左侧超大标题 `Liquid glass, in hand.` + 中文导语与双按钮；右侧 4:5 手机主视觉（透明抠像、倾斜 2°、蓝光晕、柔和投影与轻微浮动）；底部四列数据条。
   - 01 Overview：`A design system you can see through.` 大标题 + 右侧说明与规格表。
-  - 02 On Device / 滚动叙事：深色圆角大面板内左侧粘性手机画框，随滚动在三张渲染（正面 / 屏幕特写 / 背面）间交叉淡入并切换步骤、进度条与编号；移动端改为每步内嵌大图。
-  - 03 Components：`Every control, a lens.` 编辑式图录（2 大 + 3 + 3 共 8 张影棚渲染卡），悬停放大 + 箭头反转，全部链接主站文档。
-  - 04 Playground：电光蓝色块内真实可交互的玻璃按钮（按下态 + 读数）、开关（ON/OFF）、滑块（拖动 / 键盘 + 读数）。
-  - 05 Footer：黑底圆角页脚 `Let's make it liquid.` 与链接、版式参考说明。
+  - 02 On Device / 滚动叙事：深色圆角大面板内左侧粘性透明手机，随滚动在三张渲染（正面 / 屏幕特写 / 背面）间交叉淡入并切换步骤文案；移动端改为每步内嵌大图。
+  - 03 Exploded / 拆解：**滚动驱动的手机分层爆炸图**——360vh 滚动轨道 + 粘性舞台，右侧 36vh 可视网格；画布按滚动进度在 25 张逐帧渲染（`frame-01..25.webp`，1200×1200 RGBA）中切换（就近取帧，无叠影），屏幕玻璃 / 钛金属中框 / 玻璃背板依次沿 Z 轴拉开，三摄模组翻转放大悬浮到右下；进度 > 62% 时四个图上标签按 `meta.json` 锚点淡入并跟随移动；点击图上标签或右侧图层列表，画布改为展示该层隔离特写（`layers/<key>.webp`，1000×1000 RGBA）并弹出深色详情卡（材质 / 规格），Esc、关闭按钮、点击画布或继续滚动关闭；移动端隐藏图上标签，舞台与面板上下堆叠。
+  - 04 Components：`Every control, a lens.` 编辑式图录（2 大 + 3 + 3 共 8 张影棚渲染卡），悬停放大 + 箭头反转，全部链接主站文档。
+  - 05 Playground：电光蓝色块内真实可交互的玻璃按钮（按下态 + 读数）、开关（ON/OFF）、滑块（拖动 / 键盘 + 读数）。
+  - 06 Footer：黑底圆角页脚 `Let's make it liquid.` 与链接、版式参考说明。
+  - 顶部导航：概览 / 设备 / 拆解 / 组件 / 试玩 + GitHub + 返回主站。
+- **减法：去掉冗余元信息**：移除 Hero 的 `01 / 03 — FRONT` 编号、`LIVE UI` 角标、悬浮胶囊、`Cell UI on concept hardware · Blender / Cycles` 说明、`40 个原子组件 · 全部零依赖` 数据条，以及故事区的 01/02/03 圆点、进度条、`01 / 03` 计数等，只保留产品与排版本身。
 - **影棚级 3D 组件重做**（`scripts/blender/studio_common.py` + `build_studio_kit.py`）：超椭球果冻玻璃壳、磨砂内嵌、3D 浮雕文字「Continue」、曲边四角星、放大镜、Dock 图标与铬制星标，8 个单件 + Hero 组合；Principled 透射 + Volume Absorption + Thin Film；深色高光地面倒影、对镜头隐藏的渐变背景墙（`studio-bg.jpg`）、条形柔光箱、Khronos PBR Neutral、景深与 Fog Glow。输出 `site/experiment/assets/studio/*.webp` 与 `3d/blend/studio-kit.blend`、`3d/glb/studio-kit.glb`。
-- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
-- **测试**：`scripts/test-site.mjs` 125 项全部通过（实验页断言更新为手机主视觉加载、滚动叙事步骤切换、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html）。
+- **爆炸图渲染管线**（`scripts/blender/build_exploded.py`）：复用 `build_device.build_phone()`，按屏幕 / 中框 / 背板 / 三摄四层分组，沿 Z 轴逐层拉开（+2.35 / 0 / −2.15 / −4.85），三摄模组绕局部 Y 翻转 180° 并放大 1.38×；三块对镜头不可见的前置柔光板（冷蓝主光、暖橙、顶光）补亮正面上；相机视野随拆解进度在首尾包围盒之间插值（自动构图）；输出 25 帧 `site/experiment/assets/exploded/frame-01..25.webp`、4 张隔离层特写 `layers/{screen,frame,back,camera}.webp` 与记录每帧图层屏幕锚点的 `meta.json`。支持 `PREVIEW=1` 小样、`META_ONLY=1` 仅重算元数据、`SKIP_LAYERS=1` 只重渲帧序列。
+- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio,exploded}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
+- **测试**：`scripts/test-site.mjs` 133 项全部通过（实验页断言：手机主视觉加载、滚动叙事步骤切换、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 25 帧元数据、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html）。
 
 ## [0.9.2] - 2026-12-31
 

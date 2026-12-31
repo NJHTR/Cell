@@ -92,3 +92,34 @@
 **新增 / 更新文件**：`scripts/blender/build_device.py`、`studio_common.py`、`assets/{studio-bg.jpg,phone-screen.jpg}`、`make_studio_bg.mjs`、`make_phone_screen.mjs`；`3d/blend/device-kit.blend`、`3d/glb/device-kit.glb`；`site/experiment/assets/device/*.webp`；`site/experiment/{index.html,experiment.css,experiment.js}` 整体重写。
 
 **后续减法**：用户指出手机渲染自带的蓝色摄影棚背景过于抢眼，于是四张手机图全部改为透明底抠像（`build_device.py` 默认 `TRANS=1`：`film_transparent` + 隐藏地面/背景墙，保留屏幕发光、金属反射与高光）；Hero 去掉深蓝画框直接落在纸面上，故事区去掉画框让手机悬浮在深色面板上并加径向蓝色柔光，屏幕特写底部用 CSS mask 渐隐。
+
+**减法续：去掉冗余元信息**：按「做减法」要求，移除 Hero 的 `01 / 03 — FRONT`、`LIVE UI` 角标、悬浮胶囊、`Cell UI on concept hardware · Blender / Cycles`、`40 个原子组件 · 全部零依赖`，以及故事区的 01/02/03 圆点、进度条、`01 / 03` 计数，只保留产品渲染与排版本身。
+
+---
+
+## 第三次迭代：滚动拆解爆炸图（创意 #1）
+
+用户提出「有没有其他的一些想法创意」并确认「都可以加上，不冲突，先来个 1」。七个候选创意：
+
+1. **滚动驱动的手机分层爆炸图**（已实现）：随滚动把手机拆开，每层带标注；点击任意层看隔离特写与材质说明。
+2. 全页液态透镜光标（页面内容在透镜中折射放大）。
+3. 会「唱歌」的玻璃（Web Audio 合成 + 玻璃振动可视化）。
+4. 可交互的手机锁屏（直接操作锁屏上的小组件 / 播放器 / 通知）。
+5. 玻璃配置器实验室（实时调折射 / 色散 / 厚度 / 颜色，导出参数）。
+6. 液态字体（文字像液体一样融合、拉伸、回弹）。
+7. X-Ray 蓝图模式（整页切换成线框 / 剖面蓝图视觉）。
+
+**#1 拆解段的实现（`scripts/blender/build_exploded.py` + `site/experiment/index.html` 的 `#exploded`）**
+
+- **模型分层**：复用 `build_device.build_phone()` 生成的对象，按屏幕玻璃 / 钛金属中框 / 玻璃背板 / 三摄模组四层分类。
+- **拆解动画**：非相机层沿局部 Z 轴位移——屏幕 +2.35、中框 0、背板 −2.15、三摄模组 −4.85；三摄模组同时绕局部 Y 轴翻转 180°（露出三枚镜片）并放大 1.38×，最终悬浮在右下，与屏幕 / 中框 / 背板拉开距离。
+- **灯光**：在已有影棚基础上加三块对镜头不可见的发射板（冷蓝主光 `FrontSoft`、暖橙 `FrontWarm`、顶光 `FrontTop`，`visible_camera=False`，仍参与反射 / 折射），保证拆开后正面的金属与玻璃仍有细节。
+- **相机**：绑定 rig（`RX 58°, RY −40°, RZ −6°`，72mm），按拆解进度 t 在首尾包围盒之间插值相机中心与距离（margin 1.16），全程自动构图不裁切。
+- **产出**：`N_FRAMES=25` 帧 `site/experiment/assets/exploded/frame-01..25.webp`（1200×1200 RGBA 透明），4 张隔离层特写 `layers/{screen,frame,back,camera}.webp`（1000×1000 RGBA），以及 `meta.json`（每帧四层屏幕归一化锚点；三摄锚点按 `CameraIsland` 实际世界坐标投影，与渲染一致）。`PREVIEW=1` 输出小样，`META_ONLY=1` 只更新 meta，`SKIP_LAYERS=1` 只重渲帧序列。
+- **前端交互**（`experiment.js`）：
+  - `#exploded` 高 360vh（≤980px 为 300vh），内部 sticky 舞台 `top:68px; height:calc(100vh - 68px)`；滚动进度 `p = clamp(-rect.top / (offsetHeight - vh), 0, 1)`。
+  - 画布按 `Math.round(p * 24)` 就近取帧（预加载 25 帧，避免交叉淡化叠影）；`ResizeObserver` + DPR≤2 调整画布像素。
+  - p > 0.62 起，四个图上标签按 `meta.json` 锚点插值定位并淡入（偏移：screen [24,−42]、frame [36,−54]、back [26,54]、camera [26,−44]），并随图层移动。
+  - 点击图上标签或右侧图层列表（01 屏幕玻璃 / 02 钛金属中框 / 03 玻璃背板 / 04 三摄模组）：进入聚焦态，画布改为居中绘制隔离层特写，列表项高亮，面板滑出深色详情卡（编号 / 标题 / 说明 / 3 行规格）；Esc、关闭按钮、点击画布关闭；滚动超过 0.03 自动退出聚焦。
+  - 移动端（≤760px）：隐藏图上标签与规格表，舞台与面板上下堆叠，图层列表 2 列，详情卡紧凑显示。
+- **测试**：`scripts/test-site.mjs` 新增 8 项断言（拆解区元素齐全、滚动首尾帧重绘、末尾标签淡入、列表与图上标签聚焦、关闭 / Esc、meta.json 25 帧）。
