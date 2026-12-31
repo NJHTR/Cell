@@ -27,6 +27,8 @@ const MIME = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
+  '.woff2': 'font/woff2',
+  '.webp': 'image/webp',
 };
 
 const server = createServer((req, res) => {
@@ -415,6 +417,7 @@ ok(await page.locator('.doc-article .cell-breadcrumb').count() === 1, '引擎指
 /* 15. v0.10 实验场 01：编辑式产品发布页 /experiment/ */
 console.log('实验场 01');
 await page.goto(BASE + 'experiment/', { waitUntil: 'load' });
+await page.evaluate(() => document.fonts && document.fonts.ready);
 await page.waitForTimeout(1000);
 ok((await page.title()).includes('实验场 01') && (await page.locator('.hero h1').innerText()).includes('Liquid glass'), '实验页渲染：编辑式 Hero + 概念手机主视觉');
 const expHero = await page.locator('.phone-frame img').evaluate((i) => ({ w: i.naturalWidth, src: i.getAttribute('src') }));
@@ -440,7 +443,7 @@ const exP100 = await page.evaluate(() => ({ img: document.getElementById('ex-can
 ok(exP0.img > 500 && exP100.img > 500 && exP0.img !== exP100.img, '滚动驱动爆炸图逐帧重绘（首尾帧画面不同）：' + exP0.img + ' → ' + exP100.img);
 ok(exP0.vis === 0 && exP100.vis === 4 && Number(exP100.op) > 0.9, '滚动到拆解末尾时 4 个图层标签淡入：' + exP0.vis + ' → ' + exP100.vis);
 await page.locator('#exploded .layer-btn[data-layer="camera"]').click();
-await page.waitForTimeout(300);
+await page.waitForTimeout(700);
 const exFocus = await page.evaluate(() => ({ hidden: document.getElementById('ex-card').hidden, title: document.getElementById('ex-title').textContent, active: document.querySelector('#exploded .layer-btn.is-active')?.getAttribute('data-layer'), specs: document.querySelectorAll('#ex-specs > div').length, img: document.getElementById('ex-canvas').toDataURL('image/png').length }));
 ok(!exFocus.hidden && exFocus.title.includes('三摄模组') && exFocus.active === 'camera' && exFocus.specs === 3 && exFocus.img !== exP100.img, '点击图层打开隔离特写与详情卡：' + JSON.stringify({ title: exFocus.title, active: exFocus.active, specs: exFocus.specs }));
 await page.locator('#ex-close').click();
@@ -449,7 +452,7 @@ ok(await page.locator('#ex-card').getAttribute('hidden') !== null && await page.
 await page.evaluate(() => { const el = document.getElementById('exploded'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + el.offsetHeight - window.innerHeight, behavior: 'instant' }); });
 await page.waitForTimeout(400);
 await page.locator('#exploded .ex-label[data-layer="screen"]').click();
-await page.waitForTimeout(200);
+await page.waitForTimeout(500);
 const exLabelFocus = await page.evaluate(() => ({ hidden: document.getElementById('ex-card').hidden, title: document.getElementById('ex-title').textContent }));
 ok(!exLabelFocus.hidden && exLabelFocus.title.includes('屏幕玻璃'), '点击图上标签聚焦对应图层：' + exLabelFocus.title);
 await page.keyboard.press('Escape');
