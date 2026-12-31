@@ -1,0 +1,56 @@
+# Cell UI · 3D 资产（Blender / Cycles）
+
+用 **Blender 4.5 LTS** 脚本建模、Cycles（OptiX GPU）渲染生成的 Cell UI 液态玻璃 3D 资产，原始模型与导出文件都在这里；首页 Hero / 底部 CTA 使用的是 `site/assets/3d/` 里的透明 WebP 渲染图。
+
+![3D glass kit](../docs/images/3d-kit-dark.webp)
+
+## 模型清单
+
+| 资产 | 说明 | 模型文件 | 透明渲染图 |
+|---|---|---|---|
+| `cell-emblem` | 品牌徽标：圆角玻璃方块 + 凸起四角星 | `glb/obj/stl/blend` | `site/assets/3d/emblem-hero.webp`、`cta-emblem.webp` |
+| `glass-button` | 液态玻璃胶囊按钮（含磨砂标签） | `glb/obj/stl` | `site/assets/3d/glass-button.webp` |
+| `glass-switch` | 液态玻璃开关（蓝色玻璃轨道 + 陶瓷球形旋钮） | `glb/obj/stl` | `site/assets/3d/glass-switch.webp` |
+| `glass-slider` | 液态玻璃滑块（磨砂轨道 + 蓝色填充 + 球形旋钮） | `glb/obj/stl` | `site/assets/3d/glass-slider.webp` |
+| `glass-lens` | 抛光玻璃透镜球 | `glb/obj/stl` | `site/assets/3d/glass-lens.webp` |
+| `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
+| `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
+
+目录结构：
+
+```
+3d/
+├── glb/        # glTF 2.0 二进制（含 Principled 材质，玻璃使用 KHR_materials_transmission）
+├── obj/        # 通用网格（不含材质）
+├── stl/        # 3D 打印网格（不含材质）
+├── blend/      # Blender 源文件（cell-emblem.blend / hero-kit.blend）
+└── README.md
+```
+
+> 单个资产统一以「X 为宽、Y 为高、Z 为正面」建模；组合场景 `glass-kit.glb` 保留了各自的摆放与朝向。
+
+## 设计说明
+
+- **玻璃材质**：Principled BSDF，Transmission = 1.0、IOR 1.45–1.5、Roughness 0.012–0.03、Coat 0.5+；刻度蓝 / 磨砂白两套变体。
+- **摄影棚环境**：渐变 World（冷白 → 深蓝 → 暖橙）作为玻璃的反射/折射来源，画面背景透明（`film_transparent`），可直接叠在浅色或深色页面上。
+- **圆形与圆角**：圆角方块使用 Cube + Bevel（16 段）得到连续鹅卵石曲面；按钮 / 开关 / 滑块轨道使用 2D 胶囊截面挤出 + 小倒角，保证边缘高光干净。
+- **四角星**：曲边四角星（二次贝塞尔采样）挤出 + 倒角，使用微发光陶瓷材质，保证在透明玻璃上仍是视觉焦点。
+
+## 重新生成
+
+```bash
+# 需要 Blender 4.5+（自带 Cycles 即可，无需任何第三方 Python 包）
+BLENDER_BIN="/path/to/blender" npm run render:3d
+```
+
+脚本会依次运行：
+
+- `scripts/blender/build_emblem.py` —— 建模 `cell-emblem`，导出 glb/obj/stl/blend，渲染 `emblem-hero.webp` 与 `docs/images/3d-emblem.webp`
+- `scripts/blender/build_glass_kit.py` —— 建模 button / switch / slider / lens / panel，导出全部模型，渲染单件透明图、`hero-kit.webp`、`cta-emblem.webp` 与 `docs/images/3d-kit-dark.webp`
+- `scripts/blender/common.py` —— 公共库（材质、灯光、相机、胶囊/星形建模、导出与渲染封装）
+
+默认使用 Cycles GPU（优先 OptiX，失败回退 CPU）；约 1–2 分钟可完成全部导出与 8 张渲染图。
+
+## 许可
+
+与本项目一致，采用 [MIT](../LICENSE)；模型、脚本与渲染图均为 Cell UI 原创生成。

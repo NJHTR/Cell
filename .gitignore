@@ -16,3 +16,4 @@ scripts/.preview-out/
 
 # 展示站冒烟测试截图
 scripts/.site-preview/
+*.blend1

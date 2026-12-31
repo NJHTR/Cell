@@ -46,6 +46,19 @@
 
 ---
 
+## 3D 资产（Blender 建模）
+
+用 Blender 4.5 LTS 脚本生成的一套液态玻璃 3D 品牌资产（脚本在 `scripts/blender/`，模型与导出在 `3d/`，透明渲染图在 `site/assets/3d/`）；首页 Hero 主视觉与底部 CTA 已直接使用这些渲染图：
+
+<img src="docs/images/3d-kit-dark.webp" alt="Cell UI 3D 液态玻璃资产" width="720" />
+
+- 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit`（GLB / OBJ / STL / BLEND）
+- 渲染：`site/assets/3d/*.webp`（透明背景，深浅主题通用）
+- 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`
+- 详情见 [3d/README.md](./3d/README.md)
+
+---
+
 ## 组件一览
 
 组件按 Element Plus 式思路原子化拆分，不绑定业务；表单一族按「输入内容 → 校验收集」组合使用。

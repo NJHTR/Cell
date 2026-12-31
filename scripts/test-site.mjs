@@ -101,6 +101,9 @@ ok(await page.locator('.gc-header .gc-brand__name').textContent() === 'Cell UI',
 ok((await page.locator('.gc-hero h1').textContent()).includes('Cell UI'), 'Hero 标题渲染');
 const asciiSizes = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-page canvas')).map((c) => [c.width, c.height]));
 ok(asciiSizes.length === 2 && asciiSizes.every((s) => s[0] > 100 && s[1] > 100), 'ASCII 流体 / 涟漪画布已渲染：' + JSON.stringify(asciiSizes));
+const heroArt = await page.evaluate(() => { const i = document.querySelector('.gc-hero__art img'); return i ? { w: i.naturalWidth, src: i.getAttribute('src') } : null; });
+ok(heroArt && heroArt.w >= 1000 && heroArt.src.endsWith('hero-kit.webp'), 'Hero 3D 主视觉（hero-kit.webp）已加载：' + JSON.stringify(heroArt));
+ok(await page.locator('.gc-cta__art').count() === 1 && (await page.locator('.gc-cta__art').getAttribute('src')).endsWith('cta-emblem.webp'), '底部 CTA 使用 3D 徽标渲染图（cta-emblem.webp）');
 ok(await page.locator('.gc-life-tab').count() === 4 && await page.locator('.gc-life-slide').count() === 4, '生命周期切换 4 项');
 await page.locator('.gc-life-tab').nth(2).click();
 await page.waitForTimeout(150);

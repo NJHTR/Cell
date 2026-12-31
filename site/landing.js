@@ -329,9 +329,10 @@
 
       '<section class="gc-hero" id="top" aria-labelledby="gc-hero-title">' +
         '<div class="gc-hero__field">' +
-          '<div class="gc-hero__ascii-layer" aria-hidden="true"><canvas class="gc-ascii-fluid" aria-hidden="true"></canvas></div>' +
+          '<div class="gc-hero__ascii-layer" aria-hidden="true"><canvas class="gc-ascii-fluid" data-logo="off" aria-hidden="true"></canvas></div>' +
           '<span class="sr-only">Cell UI 品牌标志</span>' +
         '</div>' +
+        '<div class="gc-hero__art" aria-hidden="true"><img src="assets/3d/hero-kit.webp" alt="" width="1500" height="1250" decoding="async" /></div>' +
         '<div class="gc-container gc-hero__content">' +
           '<h1 id="gc-hero-title"><span>Cell UI</span><span>——微信小程序 Liquid Glass 组件库</span></h1>' +
           '<p>' + H.esc(LANDING.hero.description) + '</p>' +
@@ -386,6 +387,7 @@
       '<section class="gc-bottom-cta" id="start" aria-labelledby="gc-cta-title">' +
         '<div class="gc-bottom-cta__field" aria-hidden="true"><canvas class="gc-ascii-ripple" aria-hidden="true"></canvas></div>' +
         '<div class="gc-container gc-bottom-cta__content">' +
+          '<img class="gc-cta__art" src="assets/3d/cta-emblem.webp" alt="" width="900" height="900" loading="lazy" decoding="async" />' +
           '<h2 id="gc-cta-title">' + H.esc(LANDING.cta.title) + '</h2>' +
           '<p>' + H.esc(LANDING.cta.description) + '</p>' +
           '<a class="gc-button gc-button--primary" href="#/c/button">浏览组件</a>' +
@@ -805,9 +807,10 @@
     if (mqReduce.addEventListener) mqReduce.addEventListener('change', onReduceChange);
     if (mqFine.addEventListener) mqFine.addEventListener('change', onFineChange);
 
+    var logoUrl = canvas.dataset.logo === 'off' ? '' : HERO_LOGO;
     logoImg.onload = function () { logoReady = true; if (running) { logo = buildLogo(); start(); } };
     logoImg.onerror = function () { logoReady = false; logo = null; };
-    logoImg.src = HERO_LOGO;
+    if (logoUrl) logoImg.src = logoUrl;
 
     running = true;
     resize();

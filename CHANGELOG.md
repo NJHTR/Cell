@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-31
+
+### 新增 Blender 3D 建模管线：液态玻璃品牌资产 + Hero / CTA 主视觉
+
+安装了便携版 Blender 4.5.18 LTS（Cycles / OptiX GPU 渲染），用 Python 脚本程序化建模并导出可复用 3D 资产：
+
+- **建模脚本**（`scripts/blender/`）：
+  - `common.py`：材质（玻璃 / 磨砂 / 强调蓝玻璃 / 微发光陶瓷）、渐变色摄影棚 World、五点面光源、相机、圆角盒 / 胶囊 / 四角星建模、GLB / OBJ / STL / BLEND 导出与 WebP 渲染封装。
+  - `build_emblem.py`：品牌徽标——圆角玻璃方块（Cube + 16 段 Bevel）+ 凸起曲边四角星（贝塞尔采样挤出）。
+  - `build_glass_kit.py`：玻璃按钮 / 开关 / 滑块 / 透镜 / 面板五件套 + 组合场景 + 深色展示横幅。
+  - `scripts/render-3d.mjs` + `npm run render:3d`：一键重新生成全部模型与渲染图（`BLENDER_BIN` 可指定路径）。
+- **独立 3D 资产**（`3d/`）：`cell-emblem`、`glass-button`、`glass-switch`、`glass-slider`、`glass-lens`、`glass-panel`、`glass-kit` 的 GLB / OBJ / STL 与 Blender 源文件，附 `3d/README.md` 资产清单与生成说明。
+- **站点主视觉**（`site/assets/3d/`，透明 WebP）：
+  - 首页 Hero：ASCII 流体场改为纯流体底纹，中央悬浮 3D 液态玻璃组合 `hero-kit.webp`（带缓慢浮动动画与蓝色柔光），深色主题自动加强投影。
+  - 底部 CTA：标题上方加入 3D 徽标 `cta-emblem.webp`。
+  - 另附单件透明渲染图 `glass-*.webp` 与深色展示图 `docs/images/3d-kit-dark.webp`；README 增加 3D 资产章节。
+- 回归测试 114 → 116 项（新增 Hero 3D 主视觉加载与 CTA 3D 徽标断言），全部通过。
+
 ## [0.9.1] - 2026-12-31
 
 ### 重新设计 Bento 四幅线稿插画：图形语义清晰、标签可读、深浅主题正确
