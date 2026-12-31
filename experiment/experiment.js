@@ -115,8 +115,8 @@
   var EX_LAYERS = {
     screen: {
       tag: '01 / 04 · DISPLAY GLASS', title: '屏幕玻璃 · Display Glass',
-      desc: '6.1″ 玻璃面板与灵动岛；时钟、小组件、音乐卡片与圆环电量都在这一层之下。',
-      specs: [['材质', 'Ion-exchange 玻璃'], ['尺寸', '6.1″ · R 0.30'], ['表面', '1.5px 发丝边 · Dynamic Island']]
+      desc: '6.9″ 玻璃面板与灵动岛；时钟、小组件、音乐卡片与圆环电量都在这一层之下。',
+      specs: [['材质', 'Ion-exchange 玻璃'], ['尺寸', '6.9″ · R 0.30'], ['表面', '1.5px 发丝边 · Dynamic Island']]
     },
     frame: {
       tag: '02 / 04 · TITANIUM FRAME', title: '钛金属中框 · Titanium Frame',
@@ -130,12 +130,12 @@
     },
     camera: {
       tag: '04 / 04 · CAMERA MODULE', title: '三摄模组 · Camera Module',
-      desc: '翻转后露出玻璃岛、三枚金属镜环、镜片与闪光灯 / LiDAR。',
+      desc: '整块相机台阶翻转后，露出三枚金属镜环、镜片与闪光灯 / LiDAR。',
       specs: [['镜片', '3 × 玻璃镜组'], ['镜环', '金属抛光'], ['附件', '闪光灯 + LiDAR']]
     }
   };
   var EX_FALLBACK = {
-    screen: [[0.156, 0.607]], frame: [[0.480, 0.516]], back: [[0.741, 0.431]], camera: [[0.867, 0.417]]
+    screen: [[0.192, 0.625]], frame: [[0.552, 0.522]], back: [[0.840, 0.426]], camera: [[0.893, 0.443]]
   };
   var EX_LABEL_OFFSET = { screen: [26, -46], frame: [42, -56], back: [46, 58], camera: [30, -48] };
   var exCtx = exCanvas && exCanvas.getContext ? exCanvas.getContext('2d') : null;
@@ -158,20 +158,20 @@
     exLoaded = true;
     for (var fi = 1; fi <= EX_N; fi++) {
       var im = new Image();
-      im.src = './assets/exploded/frame-' + exPad(fi) + '.webp';
+      im.src = './assets/exploded/frame-' + exPad(fi) + '.webp?v=9';
       exDecode(im);
       im.onload = function () { if (!exFocus) exDraw(); };
       exFrames.push(im);
     }
     Object.keys(EX_LAYERS).forEach(function (k) {
       var li = new Image();
-      li.src = './assets/exploded/layers/' + k + '.webp';
+      li.src = './assets/exploded/layers/' + k + '.webp?v=9';
       exDecode(li);
       li.onload = function () { if (exFocus === k) exDraw(); };
       exLayerImgs[k] = li;
     });
     if (window.fetch) {
-      window.fetch('./assets/exploded/meta.json').then(function (r) { return r.json(); }).then(function (m) {
+      window.fetch('./assets/exploded/meta.json?v=9').then(function (r) { return r.json(); }).then(function (m) {
         exMeta = m;
         updateExploded();
       }).catch(function () {});
@@ -341,12 +341,12 @@
   var jpM = null;
   var JP_N = 30;
   function jpDecode(im) { if (im && im.decode) im.decode().catch(function () {}); }
-  var jpHero = new Image(); jpHero.src = './assets/device/phone-hero.webp'; jpDecode(jpHero);
+  var jpHero = new Image(); jpHero.src = './assets/device/phone-hero.webp?v=9'; jpDecode(jpHero);
   var jpFrames = [];
-  var jpExFirst = new Image(); jpExFirst.src = './assets/exploded/frame-01.webp'; jpDecode(jpExFirst);
+  var jpExFirst = new Image(); jpExFirst.src = './assets/exploded/frame-01.webp?v=9'; jpDecode(jpExFirst);
   for (var jfi = 1; jfi <= JP_N; jfi++) {
     var jfiImg = new Image();
-    jfiImg.src = './assets/journey/frame-' + exPad(jfi) + '.webp';
+    jfiImg.src = './assets/journey/frame-' + exPad(jfi) + '.webp?v=9';
     jpDecode(jfiImg);
     jfiImg.onload = function () { if (JOURNEY_ON) updateJourney(); };
     jpFrames.push(jfiImg);
