@@ -15,6 +15,7 @@
 | `glass-lens` | 抛光玻璃透镜球 | `glb/obj/stl` | `site/assets/3d/glass-lens.webp` |
 | `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
 | `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
+| `apple-devices` | 按 Apple 官方尺寸图建模的真实设备：iPhone 18 Pro Max、iPhone Duo（折叠态）、MacBook Pro 16、Apple Watch Series 12 46mm；毫米级尺寸见 `docs/research/apple-dimensional-drawings.md` | `scripts/blender/build_apple_devices.py` | `site/experiment/assets/devices/*.webp`（7 张，RGBA 透明底） |
 | `studio-kit` | 影棚级液态玻璃组件组：Emblem / Switch / Button / Slider / Lens / Panel / Dock / Search + Hero 组合；超椭球果冻体、磨砂内嵌、3D 浮雕文字、星标 / 放大镜 / Dock 图标，带抛光地面倒影、渐变背景墙与条形柔光箱（Khronos PBR Neutral + 景深 + 泛光） | `glb/studio-kit.glb`、`blend/studio-kit.blend` | `site/experiment/assets/studio/*.webp`（8 个单件 + Hero，全画幅） |
 | `device-kit` | 概念手机：超椭球扁平钛金属中框、圆角屏幕网格（UV 映射锁屏 UI 贴图 + 玻璃清漆）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环、闪光灯 / LiDAR、侧键；4 个影棚机位；On Device 连续序列（30 帧：Hero 机位 → 正面 → 锁屏特写 → 绕轴翻到背面）；拆解序列（40 帧：整机旋转平移 + 相机环绕推拉 + 分层倾斜展开 + 三摄模组翻转放大） | `glb/device-kit.glb`、`blend/device-kit.blend` | `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600，RGBA 透明底）；`site/experiment/assets/journey/frame-01..30.webp`（1024×1280）；`site/experiment/assets/exploded/frame-01..40.webp`（1200×1200）、`layers/{screen,frame,back,camera}.webp`（1000×1000）与 `meta.json` 图层锚点 |
 

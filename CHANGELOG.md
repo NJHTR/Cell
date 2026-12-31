@@ -39,6 +39,15 @@
 - **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio,exploded,journey}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
 - **测试**：`scripts/test-site.mjs` 140 项全部通过（实验页断言：手机主视觉加载、贯穿画布在 Hero 接管、连续序列帧加载、故事步骤 02/03 切到特写与背面帧、飞向拆解舞台翻转、抵达后交接原位画布、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 40 帧元数据、移动端回退、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html 并补齐 `.woff2` / `.webp` MIME）。
 
+### 按 Apple 官方尺寸图建模真实设备（iPhone 18 Pro Max / iPhone Duo / MacBook Pro 16 / Apple Watch Series 12 46mm）
+
+用 Apple 开发者网站的配件尺寸图（4 份 PDF：iPhone 18 Pro Max、iPhone Duo、MacBook Pro 16-inch、Apple Watch Series 12 46mm）按真实毫米尺寸重建 3D 模型（1 mm = 0.025 BU），拆解记录见 [docs/research/apple-dimensional-drawings.md](./docs/research/apple-dimensional-drawings.md)：
+
+- **脚本**：`scripts/blender/build_apple_devices.py`（`PREVIEW=1` 小样，`ONLY=iphone|duo|macbook|watch` 单独渲染）；通用 `slab()` 圆角厚板、`lens()` 镜头、`curved_strap()` 表带扫掠、`shoot()` 影棚自动构图。
+- **建模**：iPhone 18 Pro Max（163.43×77.98×8.75 mm，活跃屏 156.31×72.86、边宽 2.56、台阶 2.78 + 镜片 2.11、全宽相机台阶三摄、相机控制键）；iPhone Duo 折叠态（84.10×117.80×11.30、外屏 77.17×112.28、双摄横岛、φ6.07 开孔、铰链脊）；MacBook Pro 16（352.93×244.23、厚 15.05/17.61、脚垫 φ21.20、键盘 / 触控板 / 接口 / 刘海）；Apple Watch 46mm（表壳 40.58×46.84、玻璃 38.60×44.84、活跃区 32.45×36.69、厚度 9.85/12.33、齿纹表冠 + 橙色环、传感器圆顶 + 8 点、运动表带）。
+- **贴图**：新增 `make_duo_screen.mjs`、`make_laptop_screen.mjs`、`make_watch_face.mjs`。
+- **产出**：`site/experiment/assets/devices/{iphone-18-pro-max-front,iphone-18-pro-max-back,iphone-duo-front,iphone-duo-back,macbook-pro-16,watch-46-front,watch-46-back}.webp`（RGBA 透明底；未包含 Apple 标志）。
+
 ## [0.9.2] - 2026-12-31
 
 ### 新增 Blender 3D 建模管线：液态玻璃品牌资产 + Hero / CTA 主视觉
