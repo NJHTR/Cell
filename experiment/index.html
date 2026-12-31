@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=3" />
+  <link rel="stylesheet" href="./experiment.css?v=4" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -163,7 +163,7 @@
       <div class="exploded__sticky">
         <div class="wrap exploded__grid">
           <div class="exploded__stage" id="ex-stage">
-            <canvas class="exploded__canvas" id="ex-canvas" width="1200" height="1200" aria-label="手机分层爆炸图，滚动拆解，点击任意层查看细节"></canvas>
+            <canvas class="exploded__canvas" id="ex-canvas" width="1200" height="1200" aria-label="手机分层爆炸图：滚动时旋转、平移、展开并推拉镜头，点击任意层查看细节"></canvas>
             <div class="exploded__labels" id="ex-labels">
             <button class="ex-label" type="button" data-layer="screen" tabindex="-1"><i aria-hidden="true"></i>01 屏幕玻璃</button>
             <button class="ex-label" type="button" data-layer="frame" tabindex="-1"><i aria-hidden="true"></i>02 钛金属中框</button>
@@ -174,7 +174,7 @@
           <aside class="exploded__panel">
             <span class="eyebrow">03 — EXPLODED / 拆解</span>
             <h2 class="display" id="exploded-title">Take it<br /><em class="serif">apart.</em></h2>
-            <p class="exploded__lead">向下滚动，一台手机会在眼前分层展开——屏幕玻璃、钛金属中框、玻璃背板与三摄模组。点击任意一层，靠近看看它的材质与做法。</p>
+            <p class="exploded__lead">向下滚动，手机会旋转着贴近镜头，再被拉开——屏幕玻璃、钛金属中框、玻璃背板与三摄模组在平移、翻转与镜头推拉中逐层展开。点击任意一层，靠近看看它的材质与做法。</p>
             <ul class="layer-list" id="ex-list">
             <li><button class="layer-btn" type="button" data-layer="screen"><span class="layer-num">01</span><span class="layer-name">屏幕玻璃<small>Display Glass</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
             <li><button class="layer-btn" type="button" data-layer="frame"><span class="layer-num">02</span><span class="layer-name">钛金属中框<small>Titanium Frame</small></span><span class="layer-arrow" aria-hidden="true">→</span></button></li>
@@ -338,6 +338,6 @@
     </footer>
   </main>
 
-  <script src="./experiment.js?v=3" defer></script>
+  <script src="./experiment.js?v=4" defer></script>
 </body>
 </html>
