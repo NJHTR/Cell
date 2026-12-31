@@ -27,9 +27,6 @@ const MIME = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.json': 'application/json',
-  '.webp': 'image/webp',
-  '.glb': 'model/gltf-binary',
-  '.woff2': 'font/woff2',
 };
 
 const server = createServer((req, res) => {
@@ -102,44 +99,8 @@ console.log('首页');
 ok(await page.locator('.gc-page').count() === 1 && await page.locator('body.is-landing').count() === 1, '首页由 GoodCrew 风格 landing 接管');
 ok(await page.locator('.gc-header .gc-brand__name').textContent() === 'Cell UI', '顶栏品牌锁形渲染');
 ok((await page.locator('.gc-hero h1').textContent()).includes('Cell UI'), 'Hero 标题渲染');
-const asciiSizes = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-page canvas:not(.gc-lab__canvas)')).map((c) => [c.width, c.height]));
+const asciiSizes = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-page canvas')).map((c) => [c.width, c.height]));
 ok(asciiSizes.length === 2 && asciiSizes.every((s) => s[0] > 100 && s[1] > 100), 'ASCII 流体 / 涟漪画布已渲染：' + JSON.stringify(asciiSizes));
-// 交互 3D 实验室（Blender GLB + Three.js）
-const labInfo = await page.evaluate(() => { const l = document.querySelector('.gc-lab'); if (!l) return null; const r = l.getBoundingClientRect(); return { top: r.top + window.scrollY, total: l.offsetHeight - window.innerHeight }; });
-ok(!!labInfo && await page.locator('.gc-lab__canvas').count() === 1 && await page.locator('.gc-lab__poster').count() === 1, '交互 3D 实验室区块（画布 + 海报回退）已渲染');
-const scrollLab = async (p) => { await page.evaluate((y) => window.scrollTo(0, y), Math.round(labInfo.top + labInfo.total * p)); };
-await scrollLab(0.01);
-await page.waitForFunction(() => window.__cellLab && window.__cellLab.getState().ready, null, { timeout: 30000 }).catch(() => {});
-await page.waitForTimeout(500);
-const labS0 = await page.evaluate(() => window.__cellLab ? window.__cellLab.getState() : null);
-ok(!!labS0 && labS0.ready && labS0.explode < 0.05 && labS0.units.length === 5, '3D 实验室加载 GLB 并处于合拢态：' + JSON.stringify(labS0 && { ready: labS0.ready, explode: labS0.explode, units: labS0.units }));
-await scrollLab(0.55);
-await page.waitForTimeout(600);
-const labS55 = await page.evaluate(() => window.__cellLab ? window.__cellLab.getState() : null);
-ok(!!labS55 && labS55.explode === 1 && Math.abs(labS55.progress - 0.55) < 0.05, '滚动驱动拆解：进度 55% → 完全拆解');
-const labLabels = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-lab__label')).map((el) => ({ op: +el.style.opacity, text: el.textContent })));
-ok(labLabels.length === 5 && labLabels.every((l) => l.op > 0.5), '拆解后 5 个部件标签与引线显示');
-await scrollLab(0.55); await page.waitForTimeout(300);
-const btnPt = await page.evaluate(() => window.__cellLab && window.__cellLab.project('button'));
-await page.mouse.move(btnPt.x, btnPt.y); await page.waitForTimeout(200);
-ok(await page.evaluate(() => window.__cellLab.getState().hoverKey) === 'button', '指针悬停命中 3D 部件（射线拾取）');
-await page.mouse.click(btnPt.x, btnPt.y); await page.waitForTimeout(700);
-const labFocus = await page.evaluate(() => ({ key: window.__cellLab.getState().focusedKey, open: document.querySelector('.gc-lab__card').classList.contains('is-open'), hidden: document.querySelector('.gc-lab__card').hidden, title: document.querySelector('.gc-lab__card [data-lab-title]') ? document.querySelector('.gc-lab__card [data-lab-title]').textContent : '' }));
-ok(labFocus.key === 'button' && labFocus.open && !labFocus.hidden && labFocus.title === 'c-button', '点击部件放大聚焦并打开详情卡：' + JSON.stringify(labFocus));
-await page.keyboard.press('Escape'); await page.waitForTimeout(400);
-ok(await page.evaluate(() => window.__cellLab.getState().focusedKey) === null, 'Esc 关闭聚焦详情');
-await page.evaluate(() => window.__cellLab.focus('switch')); await page.waitForTimeout(500);
-const sw0 = await page.evaluate(() => window.__cellLab.getState().switchState);
-await page.locator('[data-lab-action]').click(); await page.waitForTimeout(500);
-const sw1 = await page.evaluate(() => window.__cellLab.getState().switchState);
-ok(sw0 !== sw1, '聚焦开关后点击「切换开关」旋钮滑动：' + sw0 + ' → ' + sw1);
-await page.locator('[data-lab-close]').click(); await page.waitForTimeout(350);
-ok(await page.evaluate(() => window.__cellLab.getState().focusedKey) === null, '详情卡关闭按钮生效');
-await scrollLab(0.1); await page.waitForTimeout(350);
-await page.locator('[data-lab-toggle]').click(); await page.waitForTimeout(1500);
-const labToggle = await page.evaluate(() => window.__cellLab.getState().progress);
-ok(labToggle > 0.45, '「一键拆解」按钮平滑滚动到拆解位置：' + labToggle);
-await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(250);
 const heroArt = await page.evaluate(() => { const i = document.querySelector('.gc-hero__art img'); return i ? { w: i.naturalWidth, src: i.getAttribute('src') } : null; });
 ok(heroArt && heroArt.w >= 1000 && heroArt.src.endsWith('hero-kit.webp'), 'Hero 3D 主视觉（hero-kit.webp）已加载：' + JSON.stringify(heroArt));
 ok(await page.locator('.gc-cta__art').count() === 1 && (await page.locator('.gc-cta__art').getAttribute('src')).endsWith('cta-emblem.webp'), '底部 CTA 使用 3D 徽标渲染图（cta-emblem.webp）');

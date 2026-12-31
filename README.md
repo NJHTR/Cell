@@ -52,10 +52,9 @@
 
 <img src="docs/images/3d-kit-dark.webp" alt="Cell UI 3D 液态玻璃资产" width="720" />
 
-- 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit` · `lab-kit`（GLB / OBJ / STL / BLEND）
-- 交互式 3D 实验室：首页 Hero 下方「把液态玻璃，拆开来看」区块（`.gc-lab`）按需懒加载 `site/lab.bundle.js`（esbuild 预打包 Three.js + GLTFLoader；组件库本体仍零运行时依赖），加载 `lab-kit.glb`，支持滚动拆解 / 合拢、拖动旋转、悬停与点击聚焦放大，并能在详情卡里直接切换开关、滑动旋钮；`npm run build:lab` 可重新打包
+- 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit`（GLB / OBJ / STL / BLEND）
 - 渲染：`site/assets/3d/*.webp`（透明背景，深浅主题通用）
-- 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`（含 `build_lab_kit.py`）；交互 bundle：`npm run build:lab`
+- 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`
 - 详情见 [3d/README.md](./3d/README.md)
 
 ---

@@ -4,22 +4,6 @@
 
 ## [Unreleased]
 
-## [0.10.0] - 2026-12-31
-
-### 首页新增交互式 3D 液态玻璃实验室：滚动拆解、拖拽旋转、点击放大
-
-在首页 Hero 下方加入占满视口的滚动叙事区块 `.gc-lab`（桌面 340vh 粘性舞台 / 移动端 300vh），由 Blender 建模的干净 GLB + Three.js 实时渲染：
-
-- **建模资产**：新增 `scripts/blender/build_lab_kit.py` → `3d/glb/lab-kit.glb`、`3d/blend/lab-kit.blend` 与 `site/assets/3d/lab-kit.glb`，包含 5 组可交互部件：Emblem（玻璃方块 + 星标）、Button（玻璃胶囊 + 陶瓷标签）、Switch（蓝色玻璃轨道 + 陶瓷旋钮）、Slider（磨砂轨道 + 蓝色填充 + 球形旋钮）、Lens（抛光玻璃透镜球）；滑块填充加厚避免与轨道共面闪烁。
-- **Three.js 交互**（`scripts/lab/main.js`，esbuild 预打包为 `site/lab.bundle.js`，首页按需懒加载；组件库本体仍零运行时依赖）：
-  - 滚动叙事：0→50% 错峰拆解、50→76% 停顿展示、76→100% 合拢；HUD 实时显示拆解百分比，并支持「一键拆解 / 合拢」平滑滚动。
-  - 指针交互：鼠标视差、按住拖动旋转（聚焦后也可单件旋转检视）、射线拾取悬停放大并切换指针、点击部件拉近放大并打开详情卡（Esc / 点击空白 / 关闭按钮退出），其余部件淡出；卡片内可直接「切换开关」与「滑动旋钮」并联动真实 3D 部件动画；标签点击聚焦，并可跳转对应组件文档。
-  - 渲染：`MeshPhysicalMaterial` 透射玻璃（G_Glass / G_Accent / G_Frost / G_Star / G_Ceramic）、RoomEnvironment + 冷蓝 / 暖橙光墙 PMREM 环境、渐变 + 点阵背景平面（线性色彩输出并跟随相机对齐，与页面底色无缝融合、经透射缓冲正确进入玻璃折射）；自动跟随深浅主题，移动端自动拉远相机并支持触控。
-  - 降级：`prefers-reduced-motion`、无 WebGL 或 bundle 加载失败时自动切换为静态海报（`hero-kit.webp`），不阻塞页面。
-- **样式**（`site/landing.css`）：`.gc-lab` 粘性舞台、玻璃标签 + 虚线引线、HUD 进度胶囊、详情卡、深色主题与移动端（底部卡片、隐藏操作提示）适配。
-- 测试 `scripts/test-site.mjs`：116 → 126 项，新增 3D 实验室加载与合拢态、滚动拆解、标签显示、射线悬停、点击聚焦详情卡、Esc 关闭、开关切换、详情卡关闭、一键拆解滚动等断言，并补充 `.webp / .glb / .woff2` MIME。
-- 文档：README / `3d/README.md` 补充 `lab-kit` 与交互式 3D 实验室说明。
-
 ## [0.9.2] - 2026-12-31
 
 ### 新增 Blender 3D 建模管线：液态玻璃品牌资产 + Hero / CTA 主视觉
