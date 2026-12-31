@@ -31,7 +31,8 @@ const MIME = {
 
 const server = createServer((req, res) => {
   const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-  let file = resolve(SITE, '.' + (urlPath === '/' ? '/index.html' : urlPath));
+  const relPath = urlPath === '/' ? '/index.html' : urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath;
+  let file = resolve(SITE, '.' + relPath);
   if (!file.startsWith(SITE)) {
     res.writeHead(403);
     return res.end();
@@ -411,6 +412,47 @@ await page.goto(BASE + '#/c/glass-guide', { waitUntil: 'load' });
 await page.waitForTimeout(2000);
 ok(await page.locator('.doc-article .cell-breadcrumb').count() === 1, '引擎指南面包屑由 c-breadcrumb 搭建');
 
+/* 15. v0.10 实验场 01：独立实验页 /experiment/（CSS 3D 环面 + 剖面 + 索引） */
+console.log('实验场 01');
+await page.goto(BASE + 'experiment/', { waitUntil: 'load' });
+await page.waitForTimeout(900);
+ok((await page.title()).includes('实验场 01') && await page.locator('.hero__word').count() === 2, '独立实验页渲染（双行巨字 + 3D 环面）');
+ok(await page.locator('.ring__item').count() === 8 && await page.locator('.chapter').count() === 3 && await page.locator('.post').count() === 8, '环面 8 张部件卡 / 剖面 3 章 / 索引 8 张精选卡');
+const spin1 = await page.locator('.ring__item').first().evaluate((el) => el.style.transform);
+await page.waitForTimeout(700);
+const spin2 = await page.locator('.ring__item').first().evaluate((el) => el.style.transform);
+ok(spin1 !== spin2, 'CSS 3D 环面自动旋转');
+const stageBox = await page.locator('.ring-stage').boundingBox();
+const dragBefore = await page.locator('.ring__item').first().evaluate((el) => el.style.transform);
+await page.mouse.move(stageBox.x + stageBox.width * 0.5, stageBox.y + stageBox.height * 0.5);
+await page.mouse.down(); await page.mouse.move(stageBox.x + stageBox.width * 0.5 + 150, stageBox.y + stageBox.height * 0.5, { steps: 6 }); await page.mouse.up();
+await page.waitForTimeout(150);
+const dragAfter = await page.locator('.ring__item').first().evaluate((el) => el.style.transform);
+ok(dragBefore !== dragAfter, '按住拖动环面旋转');
+await page.evaluate(() => { const el = document.querySelector('#mini-switch'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45, behavior: 'instant' }); });
+await page.waitForTimeout(1000);
+const swBefore = await page.locator('#mini-switch').getAttribute('aria-checked');
+await page.locator('#mini-switch').click(); await page.waitForTimeout(150);
+const swAfter = await page.locator('#mini-switch').getAttribute('aria-checked');
+ok(swBefore === 'true' && swAfter === 'false', '剖面迷你开关可切换：' + swBefore + ' → ' + swAfter);
+await page.evaluate(() => { const el = document.querySelector('#mini-slider'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.45, behavior: 'instant' }); });
+await page.waitForTimeout(900);
+const msBox = await page.locator('#mini-slider').boundingBox();
+await page.mouse.move(msBox.x + msBox.width * 0.62, msBox.y + msBox.height / 2);
+await page.mouse.down(); await page.mouse.move(msBox.x + msBox.width * 0.25, msBox.y + msBox.height / 2, { steps: 5 }); await page.mouse.up();
+await page.waitForTimeout(150);
+const expSliderVal = Number(await page.locator('#mini-slider').getAttribute('aria-valuenow'));
+ok(expSliderVal < 45, '剖面迷你滑块可拖动：aria-valuenow=' + expSliderVal);
+await page.locator('#index').scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+await page.locator('.filter[data-filter="form"]').click(); await page.waitForTimeout(200);
+ok(await page.locator('.post:not([hidden])').count() === 3 && await page.locator('#index-count').textContent() === '3', '索引按分类筛选：表单 3 张');
+await page.locator('.filter[data-filter="all"]').click(); await page.waitForTimeout(150);
+ok(await page.locator('.post:not([hidden])').count() === 8, '筛选恢复全部 8 张');
+const swPost = page.locator('.post[data-cat="form"]').nth(1);
+await swPost.hover(); await page.waitForTimeout(600);
+const hoverLive = await swPost.locator('.post__live').evaluate((el) => +getComputedStyle(el).opacity);
+const hoverKnob = await swPost.locator('.pv-switch__knob').evaluate((el) => getComputedStyle(el).transform);
+ok(hoverLive > 0.8 && hoverKnob !== 'none', '悬停触发 LIVE 标记与微场景预览：' + hoverKnob);
 ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
 
 const failed = results.filter((r) => !r.ok);

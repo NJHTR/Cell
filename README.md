@@ -55,6 +55,7 @@
 - 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit`（GLB / OBJ / STL / BLEND）
 - 渲染：`site/assets/3d/*.webp`（透明背景，深浅主题通用）
 - 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`
+- 实验场 01：独立实验页 `site/experiment/`（线上 `/experiment/`）——CSS 3D 环面、组件剖面与编辑式索引画廊，不改动首页；参考站拆解笔记见 [docs/research/webgl-3d-design-refs.md](./docs/research/webgl-3d-design-refs.md)
 - 详情见 [3d/README.md](./3d/README.md)
 
 ---
