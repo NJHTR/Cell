@@ -32,12 +32,6 @@
   var story = document.getElementById('story');
   var storyImgs = story ? Array.prototype.slice.call(story.querySelectorAll('.story__img')) : [];
   var storySteps = story ? Array.prototype.slice.call(story.querySelectorAll('.story__step')) : [];
-  var storyDots = story ? Array.prototype.slice.call(story.querySelectorAll('.story__dots span')) : [];
-  var storyBar = document.getElementById('story-bar');
-  var storyLabel = document.getElementById('story-label');
-  var storyFraction = document.getElementById('story-fraction');
-  var LABELS = ['01 / 03 — FRONT', '02 / 03 — SCREEN DETAIL', '03 / 03 — BACK'];
-  var FRACTIONS = ['01 / 03', '02 / 03', '03 / 03'];
   var activeStep = -1;
 
   function setStep(idx) {
@@ -46,9 +40,6 @@
     if (story) story.setAttribute('data-step', String(idx));
     storyImgs.forEach(function (img, i) { img.classList.toggle('is-active', i === idx); });
     storySteps.forEach(function (el, i) { el.classList.toggle('is-active', i === idx); });
-    storyDots.forEach(function (el, i) { el.classList.toggle('is-active', i === idx); });
-    if (storyLabel) storyLabel.textContent = LABELS[idx];
-    if (storyFraction) storyFraction.textContent = FRACTIONS[idx];
   }
 
   var scrollTicking = false;
@@ -62,10 +53,6 @@
     if (!story || !storySteps.length) return;
     var vh = window.innerHeight;
     var rect = story.getBoundingClientRect();
-    // 进度条：故事区从顶部进入粘性位置到结束
-    var total = Math.max(1, rect.height - vh);
-    var p = clamp(-rect.top / total, 0, 1);
-    if (storyBar) storyBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     // 当前步骤：中心离视口中心最近的 step
     var best = 0, bestD = Infinity;
     for (var i = 0; i < storySteps.length; i++) {
