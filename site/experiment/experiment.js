@@ -1,7 +1,7 @@
 /* Cell UI · 实验场 01 — Liquid glass, in hand.
  * 1) 顶部导航滚动状态 + 滚动揭示
  * 2) 设备滚动叙事：按可视中心切换手机三张渲染图与步骤文案
- * 3) 拆解：滚动逐帧爆炸图 + 点击图层看隔离特写
+ * 3) 拆解：滚动逐帧爆炸图（旋转 / 平移 / 展开 / 镜头推拉）+ 点击图层看隔离特写
  * 4) Playground：真实可按 / 可拨 / 可拖的液态玻璃控件
  */
 (function () {
@@ -113,9 +113,9 @@
     }
   };
   var EX_FALLBACK = {
-    screen: [[0.151, 0.544]], frame: [[0.409, 0.507]], back: [[0.594, 0.481]], camera: [[0.747, 0.597]]
+    screen: [[0.156, 0.607]], frame: [[0.480, 0.516]], back: [[0.741, 0.431]], camera: [[0.867, 0.417]]
   };
-  var EX_LABEL_OFFSET = { screen: [24, -42], frame: [36, -54], back: [26, 54], camera: [26, -44] };
+  var EX_LABEL_OFFSET = { screen: [26, -46], frame: [42, -56], back: [46, 58], camera: [30, -48] };
   var exCtx = exCanvas && exCanvas.getContext ? exCanvas.getContext('2d') : null;
   var exFrames = [];
   var exLayerImgs = {};
@@ -123,7 +123,7 @@
   var exProgress = 0;
   var exFocus = null;
   var exFocusAt = 0;
-  var EX_N = 25;
+  var EX_N = 40;
 
   function exPad(n) { return n < 10 ? '0' + n : String(n); }
   if (exRoot && exCanvas && exCtx) {

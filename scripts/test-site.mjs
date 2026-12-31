@@ -459,7 +459,7 @@ await page.keyboard.press('Escape');
 await page.waitForTimeout(200);
 ok(await page.locator('#ex-card').getAttribute('hidden') !== null, 'Esc 关闭图层聚焦');
 const exMetaOk = await page.evaluate(async () => { const m = await (await fetch('./assets/exploded/meta.json')).json(); return { n: m.frames, layers: m.layers.length, anchors: Object.keys(m.anchors || {}).length, last: m.anchors && m.anchors.camera && m.anchors.camera.length }; });
-ok(exMetaOk.n === 25 && exMetaOk.layers === 4 && exMetaOk.anchors === 4 && exMetaOk.last === 25, '爆炸图元数据 meta.json：25 帧 / 4 图层 / 4 组锚点：' + JSON.stringify(exMetaOk));
+ok(exMetaOk.n === 40 && exMetaOk.layers === 4 && exMetaOk.anchors === 4 && exMetaOk.last === 40, '爆炸图元数据 meta.json：40 帧 / 4 图层 / 4 组锚点：' + JSON.stringify(exMetaOk));
 await page.evaluate(() => { const el = document.getElementById('playground'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' }); });
 await page.waitForTimeout(900);
 await page.locator('#big-btn').click(); await page.waitForTimeout(80);
