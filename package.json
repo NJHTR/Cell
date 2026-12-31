@@ -1,6 +1,6 @@
 {
   "name": "@njhtr/cell",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "description": "Cell UI · 微信小程序液态玻璃组件库：40 个原子组件（基础/表单输入/数据展示/反馈/导航/液态玻璃）+ WebGL 真实液态玻璃引擎，原生 wxml + wxss + js，零依赖",
   "keywords": [
     "weapp",
@@ -30,6 +30,7 @@
     "check": "node scripts/check.mjs",
     "preview": "node scripts/preview.mjs",
     "build:site": "node scripts/build-site.mjs",
+    "build:lab": "node scripts/build-lab.mjs",
     "test:site": "node scripts/test-site.mjs",
     "render:3d": "node scripts/render-3d.mjs"
   },
@@ -40,5 +41,9 @@
   "homepage": "https://github.com/NJHTR/Cell#readme",
   "bugs": {
     "url": "https://github.com/NJHTR/Cell/issues"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
   }
 }

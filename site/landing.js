@@ -343,6 +343,20 @@
         '</div>' +
       '</section>' +
 
+      '<section class="gc-lab" id="lab" aria-labelledby="gc-lab-title">' +
+        '<div class="gc-lab__sticky">' +
+          '<div class="gc-lab__intro gc-section-intro">' +
+            '<span class="gc-lab__eyebrow">Interactive 3D · Blender × Three.js</span>' +
+            '<h2 class="gc-section-heading" id="gc-lab-title">把液态玻璃，拆开来看</h2>' +
+            '<p class="gc-section-description">滚动拆解、拖动旋转、点击任意部件放大——由 Blender 建模的 Cell UI 液态玻璃资产，现在运行在你的浏览器里。</p>' +
+          '</div>' +
+          '<div class="gc-lab__stage">' +
+            '<img class="gc-lab__poster" src="assets/3d/hero-kit.webp" alt="" width="1500" height="1250" loading="lazy" decoding="async" />' +
+            '<canvas class="gc-lab__canvas" aria-label="Cell UI 液态玻璃 3D 互动拆解演示"></canvas>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+
       '<section class="gc-lifecycle" aria-labelledby="gc-lifecycle-title">' +
         '<div class="gc-container">' +
           '<div class="gc-section-intro"><h2 class="gc-section-heading" id="gc-lifecycle-title">' + H.esc(life.title) + '</h2>' +
@@ -1160,6 +1174,28 @@
     }
     var ripple = root.querySelector('.gc-ascii-ripple');
     if (ripple) cleanups.push(mountRipple(ripple));
+    // 交互式 3D 拆解实验室：按需懒加载 three.js bundle（减少动效 / 无 WebGL 时只显示静态海报）
+    var lab = root.querySelector('.gc-lab');
+    if (lab) {
+      var labReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canGl = (function () { try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } })();
+      if (labReduced || !canGl) {
+        lab.dataset.fallback = 'true';
+      } else {
+        (function () {
+          var cancelled = false, api = null;
+          cleanups.push(function () { cancelled = true; if (api) api.destroy(); });
+          var ver = (window.CELL && window.CELL.version) ? ('?v=' + window.CELL.version) : '';
+          import('./lab.bundle.js' + ver).then(function (mod) {
+            if (cancelled || !lab.isConnected) return;
+            api = mod.mountLab(lab);
+            if (cancelled && api) { api.destroy(); api = null; }
+          }).catch(function (err) {
+            if (!cancelled) { lab.dataset.fallback = 'true'; if (window.console) console.warn('[lab] load failed', err); }
+          });
+        })();
+      }
+    }
   }
 
   window.CellLanding = { render: render, mount: mount, destroy: destroy };

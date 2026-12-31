@@ -15,6 +15,7 @@
 | `glass-lens` | 抛光玻璃透镜球 | `glb/obj/stl` | `site/assets/3d/glass-lens.webp` |
 | `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
 | `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
+| `lab-kit` | 首页交互 3D 实验室分件：Emblem / Button / Switch / Slider / Lens（干净材质命名 G_Glass / G_Accent / G_Frost / G_Star / G_Ceramic，网页端按名称替换为实时透射玻璃） | `glb/lab-kit.glb`、`blend/lab-kit.blend` | 无（Three.js 实时渲染；同步副本 `site/assets/3d/lab-kit.glb`） |
 
 目录结构：
 
@@ -23,7 +24,7 @@
 ├── glb/        # glTF 2.0 二进制（含 Principled 材质，玻璃使用 KHR_materials_transmission）
 ├── obj/        # 通用网格（不含材质）
 ├── stl/        # 3D 打印网格（不含材质）
-├── blend/      # Blender 源文件（cell-emblem.blend / hero-kit.blend）
+├── blend/      # Blender 源文件（cell-emblem.blend / hero-kit.blend / lab-kit.blend）
 └── README.md
 ```
 
@@ -47,6 +48,7 @@ BLENDER_BIN="/path/to/blender" npm run render:3d
 
 - `scripts/blender/build_emblem.py` —— 建模 `cell-emblem`，导出 glb/obj/stl/blend，渲染 `emblem-hero.webp` 与 `docs/images/3d-emblem.webp`
 - `scripts/blender/build_glass_kit.py` —— 建模 button / switch / slider / lens / panel，导出全部模型，渲染单件透明图、`hero-kit.webp`、`cta-emblem.webp` 与 `docs/images/3d-kit-dark.webp`
+- `scripts/blender/build_lab_kit.py` —— 建模首页交互实验室用的干净分件并导出 `lab-kit.glb` / `lab-kit.blend`（同步到 `site/assets/3d/lab-kit.glb`，无需渲染）
 - `scripts/blender/common.py` —— 公共库（材质、灯光、相机、胶囊/星形建模、导出与渲染封装）
 
 默认使用 Cycles GPU（优先 OptiX，失败回退 CPU）；约 1–2 分钟可完成全部导出与 8 张渲染图。
