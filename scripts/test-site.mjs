@@ -106,6 +106,8 @@ await page.locator('.gc-life-tab').nth(2).click();
 await page.waitForTimeout(150);
 ok(await page.locator('.gc-life-tab').nth(2).getAttribute('aria-selected') === 'true' && await page.locator('.gc-life-slide').nth(2).evaluate((el) => el.classList.contains('is-active')), '生命周期 Tab 点击切换');
 ok(await page.locator('.gc-productivity-card').count() === 4 && await page.locator('.gc-productivity-card__media-image svg').count() === 4, 'Bento 卡片 4 张 + 线稿插画');
+const blurTextCount = await page.evaluate(() => Array.from(document.querySelectorAll('.gc-productivity-card__media-blur')).reduce((n, el) => n + el.querySelectorAll('text, tspan').length, 0));
+ok(blurTextCount === 0, 'Bento 模糊层不重复渲染文字标签（避免读屏/复制重复）');
 ok(await page.locator('.gc-boundary-tab').count() === 3 && await page.locator('.gc-boundary__foreground-wrap').count() === 3, '业务结果舞台 3 个切换');
 await page.locator('.gc-boundary-tab').nth(1).click();
 await page.waitForTimeout(120);

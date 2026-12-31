@@ -60,95 +60,205 @@
 
   /* ---------------- Bento 线稿插画（原创 SVG，沿用 GoodCrew 的蒙版模糊 + 边缘晕染技法） ---------------- */
   var ART = {
+    /* 1. 40 个原子组件：三张叠放的真实控件卡（按钮 / 输入 + 开关 / 滑块 + 步进器 + 选择控件） */
     components: '<svg viewBox="0 0 312 236" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<g stroke="var(--illustration-gray-06)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<rect x="96" y="22" width="192" height="72" rx="13" fill="var(--illustration-gray-03)"/>' +
-      '<rect x="72" y="78" width="192" height="72" rx="13" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="48" y="134" width="192" height="72" rx="13" fill="var(--surface-default, #fff)"/>' +
+      '<defs><filter id="gcShadow1" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".08"/></filter></defs>' +
+      // 第三张卡（最上，按钮）
+      '<g filter="url(#gcShadow1)">' +
+      '<rect x="96" y="18" width="196" height="78" rx="14" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<g fill="var(--illustration-gray-12)"><rect x="112" y="40" width="60" height="22" rx="11" opacity=".86"/><circle cx="189" cy="51" r="6" opacity=".55"/><circle cx="265" cy="51" r="4" opacity=".4"/></g>' +
-      '<g stroke="var(--illustration-gray-09)" stroke-width="1.2" stroke-linecap="round">' +
-      '<rect x="88" y="96" width="118" height="24" rx="7" fill="none"/><path d="M100 108h34"/><path d="M180 104v8"/>' +
-      '<rect x="64" y="152" width="118" height="24" rx="7" fill="none"/><path d="M76 164h48"/><circle cx="166" cy="164" r="5"/>' +
+      '<text x="110" y="33" fill="var(--illustration-gray-12)" opacity=".72" font-size="7.6" font-weight="600">按钮 · c-button</text>' +
+      '<rect x="110" y="44" width="62" height="24" rx="12" fill="var(--illustration-gray-12)"/>' +
+      '<rect x="126" y="53" width="30" height="6" rx="3" fill="var(--illustration-gray-03)"/>' +
+      '<rect x="180" y="44" width="60" height="24" rx="12" fill="none" stroke="var(--illustration-gray-09)" stroke-width="1.3"/>' +
+      '<rect x="196" y="53" width="28" height="6" rx="3" fill="var(--illustration-gray-09)" opacity=".55"/>' +
+      '<circle cx="258" cy="56" r="12" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '<path d="M258 50.5v11M252.5 56h11" stroke="var(--illustration-gray-09)" stroke-width="1.5" stroke-linecap="round"/>' +
+      // 第二张卡（中间，输入 + 开关）
+      '<g filter="url(#gcShadow1)">' +
+      '<rect x="68" y="76" width="196" height="78" rx="14" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<g fill="var(--illustration-gray-06)"><rect x="112" y="144" width="36" height="18" rx="9"/></g>' +
-      '<g fill="var(--illustration-gray-09)" font-family="monospace" font-size="6.5" letter-spacing=".5">' +
-      '<text x="190" y="27">c-button</text><text x="164" y="83">c-input</text><text x="140" y="139">c-card</text>' +
-      '<text x="20" y="44">40</text><text x="20" y="53" fill="var(--illustration-gray-06)">components</text>' +
+      '<text x="82" y="91" fill="var(--illustration-gray-12)" opacity=".72" font-size="7.6" font-weight="600">输入 · c-input</text>' +
+      '<rect x="82" y="102" width="124" height="28" rx="9" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '<circle cx="96" cy="116" r="4.2" stroke="var(--illustration-gray-09)" stroke-width="1.4"/><path d="M99.2 119.2l3 3" stroke="var(--illustration-gray-09)" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<rect x="110" y="113" width="38" height="6" rx="3" fill="var(--illustration-gray-09)" opacity=".5"/>' +
+      '<path d="M127 108v16" stroke="var(--illustration-gray-12)" stroke-width="1.4" stroke-linecap="round"/>' +
+      // 开关
+      '<rect x="214" y="107" width="40" height="20" rx="10" fill="var(--illustration-gray-12)"/>' +
+      '<circle cx="244" cy="117" r="7" fill="var(--illustration-gray-03)"/>' +
+      // 第三张卡（最前，滑块 + 步进器 + 复选）
+      '<g filter="url(#gcShadow1)">' +
+      '<rect x="40" y="134" width="196" height="80" rx="14" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<path d="M38 52h34l24 36M38 52l26 74M38 52l18 106" stroke="var(--illustration-gray-06)" stroke-width="1" stroke-dasharray="2 5"/>' +
+      '<text x="54" y="148" fill="var(--illustration-gray-12)" opacity=".72" font-size="7.6" font-weight="600">滑块 · c-slider · 步进器</text>' +
+      // 滑块
+      '<rect x="54" y="164" width="110" height="9" rx="4.5" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.1"/>' +
+      '<rect x="54" y="164" width="72" height="9" rx="4.5" fill="var(--illustration-gray-12)"/>' +
+      '<circle cx="126" cy="168.5" r="9" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-12)" stroke-width="1.6"/>' +
+      // 步进器
+      '<rect x="174" y="156" width="50" height="26" rx="13" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '<path d="M182 169h8M206 169h8M210 165v8" stroke="var(--illustration-gray-09)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<text x="198" y="172" fill="var(--illustration-gray-12)" font-size="8" font-weight="600" text-anchor="middle">3</text>' +
+      // 复选 / 单选 / 标签
+      '<rect x="54" y="186" width="16" height="16" rx="5" fill="var(--illustration-gray-12)"/>' +
+      '<path d="M58.5 194l2.6 2.6 4.6-5" stroke="var(--illustration-gray-03)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '<circle cx="88" cy="194" r="8" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-09)" stroke-width="1.4"/>' +
+      '<circle cx="88" cy="194" r="3.4" fill="var(--illustration-gray-12)"/>' +
+      '<rect x="108" y="185" width="42" height="18" rx="9" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.2"/>' +
+      '<rect x="118" y="191" width="22" height="6" rx="3" fill="var(--illustration-gray-09)" opacity=".6"/>' +
+      '<rect x="162" y="186" width="58" height="16" rx="8" fill="none" stroke="var(--illustration-gray-06)" stroke-width="1.2"/>' +
+      '<rect x="172" y="191.5" width="38" height="5" rx="2.5" fill="var(--illustration-gray-09)" opacity=".45"/>' +
       '</svg>',
+
+    /* 2. 形态穷举 × 源码同步：预览面板（控件 + 按钮）→ 同步箭头 → 代码编辑器（真实 WXML） */
     variants: '<svg viewBox="0 0 312 236" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<g stroke="var(--illustration-gray-06)" stroke-width="1.2" stroke-linejoin="round">' +
-      '<rect x="18" y="34" width="124" height="150" rx="12" fill="var(--illustration-gray-03)"/>' +
-      '<rect x="170" y="34" width="124" height="150" rx="12" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="32" y="52" width="96" height="22" rx="11" fill="none"/>' +
-      '<rect x="35" y="55" width="32" height="16" rx="8" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="32" y="92" width="64" height="22" rx="11" fill="var(--illustration-gray-12)" stroke="none"/>' +
-      '<rect x="32" y="128" width="96" height="22" rx="6" fill="none"/>' +
-      '<circle cx="112" cy="164" r="7" fill="none"/>' +
-      '<path d="M104 164h-12" stroke="none"/>' +
+      '<defs><filter id="gcShadow2" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".08"/></filter></defs>' +
+      // 左侧：预览
+      '<g filter="url(#gcShadow2)">' +
+      '<rect x="20" y="30" width="124" height="166" rx="14" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<g fill="var(--illustration-gray-09)">' +
-      '<circle cx="52" cy="63" r="2"/><circle cx="68" cy="63" r="2"/><circle cx="84" cy="63" r="2"/>' +
-      '<rect x="40" y="100" width="30" height="5" rx="2.5" fill="var(--surface-default, #fff)" opacity=".8"/>' +
-      '<rect x="44" y="137" width="36" height="4" rx="2" opacity=".7"/>' +
-      '<rect x="184" y="50" width="30" height="6" rx="3"/>' +
-      '<rect x="184" y="68" width="82" height="4" rx="2" opacity=".55"/><rect x="194" y="80" width="66" height="4" rx="2" opacity=".4"/>' +
-      '<rect x="194" y="92" width="74" height="4" rx="2" opacity=".55"/><rect x="184" y="104" width="52" height="4" rx="2" opacity=".4"/>' +
-      '<rect x="184" y="116" width="70" height="4" rx="2" opacity=".55"/><rect x="194" y="128" width="48" height="4" rx="2" opacity=".4"/>' +
-      '<rect x="184" y="140" width="60" height="4" rx="2" opacity=".55"/><rect x="184" y="152" width="34" height="6" rx="3"/>' +
+      '<text x="34" y="50" fill="var(--illustration-gray-12)" font-size="8.6" font-weight="600">预览</text>' +
+      '<circle cx="128" cy="47" r="3" fill="var(--illustration-gray-09)" opacity=".55"/>' +
+      // 类型分段控件
+      '<rect x="34" y="60" width="96" height="22" rx="11" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.2"/>' +
+      '<rect x="37" y="63" width="27" height="16" rx="8" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1"/>' +
+      '<text x="50.5" y="73.5" fill="var(--illustration-gray-12)" font-size="6.7" font-weight="600" text-anchor="middle">主要</text>' +
+      '<text x="74" y="73.5" fill="var(--illustration-gray-09)" font-size="6.7" text-anchor="middle">次要</text>' +
+      '<text x="94" y="73.5" fill="var(--illustration-gray-09)" font-size="6.7" text-anchor="middle">文字</text>' +
+      '<text x="115" y="73.5" fill="var(--illustration-gray-09)" font-size="6.7" text-anchor="middle">危险</text>' +
+      // 预览舞台
+      '<rect x="34" y="90" width="96" height="48" rx="10" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.2"/>' +
+      '<rect x="53" y="102" width="58" height="24" rx="12" fill="var(--illustration-gray-12)"/>' +
+      '<rect x="68" y="111" width="28" height="6" rx="3" fill="var(--illustration-gray-03)"/>' +
+      // 下方控制项
+      '<rect x="34" y="148" width="96" height="34" rx="9" fill="none" stroke="var(--illustration-gray-06)" stroke-width="1.2" stroke-dasharray="2.5 4"/>' +
+      '<rect x="42" y="157" width="30" height="16" rx="8" fill="var(--illustration-gray-12)"/>' +
+      '<circle cx="64" cy="165" r="5.5" fill="var(--illustration-gray-03)"/>' +
+      '<rect x="80" y="161" width="38" height="7" rx="3.5" fill="var(--illustration-gray-09)" opacity=".4"/>' +
+      // 中间同步箭头
+      '<text x="168" y="95" fill="var(--illustration-gray-12)" opacity=".72" font-size="7.6" font-weight="600" text-anchor="middle">同步</text>' +
+      '<path d="M150 116h30" stroke="var(--illustration-gray-09)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="3 3.5"/>' +
+      '<path d="M174 110l6.5 6-6.5 6" stroke="var(--illustration-gray-09)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="168" cy="158" r="13" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '<path d="M162 158a6 6 0 0 1 10.4-4.1M174 158a6 6 0 0 1-10.4 4.1" stroke="var(--illustration-gray-12)" stroke-width="1.3" stroke-linecap="round"/>' +
+      '<path d="M172.8 151.2v3.2h-3.2M163.2 164.8V161.6h3.2" stroke="var(--illustration-gray-12)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      // 右侧：源码编辑器
+      '<g filter="url(#gcShadow2)">' +
+      '<rect x="180" y="30" width="114" height="166" rx="14" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<g stroke="var(--illustration-gray-09)" stroke-width="1.2" stroke-linecap="round">' +
-      '<path d="M142 108h28" stroke-dasharray="3 4"/><path d="M164 100l7 8-7 8"/>' +
-      '<circle cx="156" cy="196" r="14" fill="var(--surface-default, #fff)"/><path d="M150 196a6 6 0 1 1 2 4.5"/><path d="M150 190v6h6" stroke-linecap="round"/>' +
+      '<text x="194" y="50" fill="var(--illustration-gray-12)" font-size="8.6" font-weight="600">源码</text>' +
+      '<rect x="236" y="40" width="22" height="14" rx="7" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1"/>' +
+      '<text x="247" y="50" fill="var(--illustration-gray-09)" font-size="6.3" font-weight="600" text-anchor="middle">WXML</text>' +
+      '<rect x="264" y="40" width="16" height="14" rx="7" fill="none" stroke="var(--illustration-gray-06)" stroke-width="1"/>' +
+      '<text x="272" y="50" fill="var(--illustration-gray-09)" font-size="6.3" text-anchor="middle">JS</text>' +
+      '<path d="M192 58h90" stroke="var(--illustration-gray-06)" stroke-width="1.1"/>' +
+      // 真实代码行
+      '<g font-family="ui-monospace, Consolas, monospace" font-size="7.3">' +
+      '<text x="192" y="76" fill="var(--illustration-gray-09)">&lt;c-button</text>' +
+      '<text x="200" y="90" fill="var(--illustration-gray-12)">type=<tspan fill="var(--illustration-gray-09)">"primary"</tspan></text>' +
+      '<text x="200" y="104" fill="var(--illustration-gray-12)">size=<tspan fill="var(--illustration-gray-09)">"small"</tspan></text>' +
+      '<text x="200" y="118" fill="var(--illustration-gray-09)">round</text>' +
+      '<text x="192" y="132" fill="var(--illustration-gray-09)">&gt;</text>' +
+      '<text x="200" y="146" fill="var(--illustration-gray-12)">主要按钮</text>' +
+      '<text x="192" y="160" fill="var(--illustration-gray-09)">&lt;/c-button&gt;</text>' +
       '</g>' +
-      '<g fill="var(--illustration-gray-09)" font-family="monospace" font-size="6.5" letter-spacing=".5">' +
-      '<text x="28" y="26">preview</text><text x="178" y="26">source</text><text x="226" y="54">WXML</text><text x="238" y="172">JS</text>' +
-      '</g></svg>',
-    glass: '<svg viewBox="0 0 312 236" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<g stroke="var(--illustration-gray-06)" stroke-width="1.2" stroke-linejoin="round">' +
-      '<path d="M156 34l100 36-100 36-100-36z" fill="var(--illustration-gray-03)"/>' +
-      '<path d="M156 58l100 36-100 36-100-36z" fill="var(--surface-default, #fff)" opacity=".72"/>' +
-      '<path d="M156 82l100 36-100 36-100-36z" fill="var(--surface-default, #fff)" opacity=".86"/>' +
-      '<path d="M156 106l100 36-100 36-100-36z" fill="none"/>' +
-      '</g>' +
-      '<g stroke="var(--illustration-gray-09)" stroke-width="1.2" stroke-linecap="round">' +
-      '<circle cx="156" cy="112" r="34" fill="var(--surface-default, #fff)"/><circle cx="156" cy="112" r="22"/>' +
-      '<path d="M138 103c8-5 18-6 27-1"/><path d="M144 94l-8-6M168 124l9 7M143 124l-8 6"/>' +
-      '<path d="M64 176h68" stroke-width="2"/><circle cx="112" cy="176" r="8" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="180" y="164" width="76" height="26" rx="13" fill="var(--surface-default, #fff)"/>' +
-      '<circle cx="196" cy="177" r="2.4"/><circle cx="212" cy="177" r="2.4"/><circle cx="228" cy="177" r="2.4"/><circle cx="244" cy="177" r="2.4"/>' +
-      '</g>' +
-      '<g fill="var(--illustration-gray-09)" font-family="monospace" font-size="6.5" letter-spacing=".5">' +
-      '<text x="18" y="34">SurfaceRenderer</text><text x="232" y="34">DockRenderer</text>' +
-      '<text x="18" y="212">SliderRenderer</text><text x="210" y="212">glass/material.js</text>' +
-      '</g>' +
-      '<path d="M72 42l42 24M242 42l-42 24M60 204l62-22M248 204l-44-16" stroke="var(--illustration-gray-06)" stroke-width="1" stroke-dasharray="2 5"/>' +
+      '<path d="M192 176h64" stroke="var(--illustration-gray-03)" stroke-width="5" stroke-linecap="round"/>' +
       '</svg>',
+
+    /* 3. WebGL 液态玻璃引擎：玻璃面板 + 透镜折射 + 滑块 + Dock + 共享材质 */
+    glass: '<svg viewBox="0 0 312 236" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><filter id="gcShadow3" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".08"/></filter>' +
+      '<clipPath id="gcLensClip"><circle cx="176" cy="96" r="31"/></clipPath></defs>' +
+      // 玻璃面板（SurfaceRenderer）
+      '<g filter="url(#gcShadow3)">' +
+      '<rect x="52" y="42" width="190" height="104" rx="18" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.4"/>' +
+      '</g>' +
+      '<rect x="54" y="44" width="186" height="100" rx="16" stroke="var(--illustration-gray-03)" stroke-width="1.6"/>' +
+      // 背景场景：山与湖面波纹
+      '<path d="M64 118l34-30 22 18 26-26 38 38" stroke="var(--illustration-gray-06)" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '<path d="M64 126c18-5 34-4 50 0s32 5 50 0 34-4 56 2" stroke="var(--illustration-gray-06)" stroke-width="1.1" opacity=".7"/>' +
+      '<path d="M64 134c18-4 34-3 50 0s32 4 50 0 34-3 56 1" stroke="var(--illustration-gray-06)" stroke-width="1.1" opacity=".45"/>' +
+      // 透镜：放大折射的山与波纹
+      '<circle cx="176" cy="96" r="31" fill="var(--illustration-gray-03)"/>' +
+      '<g clip-path="url(#gcLensClip)">' +
+      '<path d="M150 112l20-18 13 11 15-16 20 21" stroke="var(--illustration-gray-12)" stroke-width="1.8" stroke-linejoin="round"/>' +
+      '<path d="M150 122c12-3 22-2 34 0s20 3 34 0" stroke="var(--illustration-gray-09)" stroke-width="1.4"/>' +
+      '<path d="M150 130c12-2 22-1 34 0s20 2 34 0" stroke="var(--illustration-gray-09)" stroke-width="1.2" opacity=".7"/>' +
+      '</g>' +
+      // 色散双环
+      '<circle cx="176" cy="96" r="31" stroke="var(--illustration-gray-09)" stroke-width="1.5"/>' +
+      '<path d="M148 103a31 31 0 0 1 4-20" stroke="var(--illustration-gray-12)" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M204 88a31 31 0 0 1-4 21" stroke="var(--illustration-gray-06)" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<circle cx="176" cy="96" r="22" stroke="var(--illustration-gray-06)" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>' +
+      // 面板高光
+      '<path d="M70 56c12-6 28-8 44-7" stroke="var(--surface-overlay, #fff)" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>' +
+      // 滑块（SliderRenderer）
+      '<rect x="34" y="174" width="118" height="10" rx="5" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.2"/>' +
+      '<rect x="34" y="174" width="72" height="10" rx="5" fill="var(--illustration-gray-12)"/>' +
+      '<circle cx="106" cy="179" r="10" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-12)" stroke-width="1.7"/>' +
+      '<circle cx="106" cy="179" r="3" fill="var(--illustration-gray-09)" opacity=".5"/>' +
+      // Dock（DockRenderer）
+      '<g filter="url(#gcShadow3)">' +
+      '<rect x="170" y="162" width="112" height="34" rx="17" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '</g>' +
+      '<circle cx="196" cy="179" r="11" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.1"/>' +
+      '<path d="M192 183v-8l4-2.5 4 2.5v8h-2.6v-4h-2.8v4z" fill="var(--illustration-gray-12)"/>' +
+      '<rect x="216" y="173" width="12" height="12" rx="3.5" stroke="var(--illustration-gray-09)" stroke-width="1.4"/>' +
+      '<path d="M220 176h4M220 179h4M220 182h2.5" stroke="var(--illustration-gray-09)" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<circle cx="248" cy="179" r="6" stroke="var(--illustration-gray-09)" stroke-width="1.4"/>' +
+      '<path d="M248 175.5a3.5 3.5 0 0 0 0 7" fill="var(--illustration-gray-12)"/>' +
+      '<circle cx="268" cy="175" r="1.6" fill="var(--illustration-gray-09)"/><circle cx="268" cy="183" r="1.6" fill="var(--illustration-gray-09)"/>' +
+      // 标注
+      '<g fill="var(--illustration-gray-12)" opacity=".72" font-size="7.8" font-weight="600">' +
+      '<text x="10" y="29">面板 · SurfaceRenderer</text>' +
+      '<text x="20" y="214">滑块 · SliderRenderer</text>' +
+      '<text x="306" y="214" text-anchor="end">导航 · DockRenderer</text>' +
+      '</g>' +
+      '<text x="306" y="29" text-anchor="end" fill="var(--illustration-gray-12)" opacity=".72" font-size="7.8" font-weight="600">材质 · <tspan font-family="ui-monospace, Consolas, monospace" font-weight="400">material.js</tspan></text>' +
+      '<path d="M96 34l20-1M28 206l24-14M216 206l-1-10M230 34l22-1" stroke="var(--illustration-gray-06)" stroke-width="1" stroke-dasharray="2 4" stroke-linecap="round"/>' +
+      '</svg>',
+
+    /* 4. 零依赖令牌系统：tokens.mjs → 119 个 CSS 变量 → 浅色 / 深色主题 */
     tokens: '<svg viewBox="0 0 312 236" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-      '<g stroke="var(--illustration-gray-06)" stroke-width="1.2" stroke-linejoin="round">' +
-      '<rect x="104" y="20" width="104" height="32" rx="10" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="56" y="84" width="64" height="24" rx="12" fill="var(--illustration-gray-03)"/>' +
-      '<rect x="124" y="84" width="64" height="24" rx="12" fill="var(--illustration-gray-03)"/>' +
-      '<rect x="192" y="84" width="64" height="24" rx="12" fill="var(--illustration-gray-03)"/>' +
-      '<rect x="34" y="138" width="112" height="72" rx="12" fill="var(--surface-default, #fff)"/>' +
-      '<rect x="166" y="138" width="112" height="72" rx="12" fill="var(--illustration-gray-12)" opacity=".92"/>' +
+      '<defs><filter id="gcShadow4" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".08"/></filter></defs>' +
+      // 顶部文件
+      '<g filter="url(#gcShadow4)">' +
+      '<rect x="100" y="14" width="112" height="30" rx="9" fill="var(--surface-overlay, #fff)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
       '</g>' +
-      '<g stroke="var(--illustration-gray-09)" stroke-width="1.2" stroke-linecap="round">' +
-      '<path d="M156 52v10M88 74v10h-26M156 74v10M224 74v10h26"/>' +
-      '<path d="M42 174h44M42 186h30M190 174h52M190 186h34" opacity=".7"/>' +
-      '<circle cx="124" cy="166" r="8" fill="none"/><path d="M124 154v-4M124 182v-4M112 166h-4M140 166h-4"/>' +
-      '<circle cx="96" cy="166" r="9" fill="none"/><path d="M112 160a9 9 0 0 0 0 12"/>' +
+      '<path d="M115 24l-4 5 4 5M122 24l4 5-4 5M119.5 21l-2 16" stroke="var(--illustration-gray-09)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="132" y="33" fill="var(--illustration-gray-12)" font-size="8.2" font-weight="600" font-family="ui-monospace, Consolas, monospace">tokens.mjs</text>' +
+      // 连接线
+      '<path d="M156 44v14" stroke="var(--illustration-gray-09)" stroke-width="1.3" stroke-linecap="round"/>' +
+      // 119 变量面板
+      '<rect x="64" y="58" width="184" height="42" rx="14" fill="var(--illustration-gray-03)" stroke="var(--illustration-gray-06)" stroke-width="1.3"/>' +
+      '<circle cx="82" cy="79" r="6" fill="var(--illustration-gray-12)"/>' +
+      '<rect x="93" y="73" width="12" height="12" rx="4" fill="none" stroke="var(--illustration-gray-09)" stroke-width="1.4"/>' +
+      '<circle cx="115" cy="79" r="6" stroke="var(--illustration-gray-09)" stroke-width="1.4" stroke-dasharray="2 2"/>' +
+      '<text x="132" y="77" fill="var(--illustration-gray-12)" font-size="9" font-weight="600">119 个 CSS 变量</text>' +
+      '<text x="132" y="90" fill="var(--illustration-gray-12)" opacity=".55" font-size="6.6">color · radius · blur · motion</text>' +
+      // 分支箭头
+      '<path d="M156 100v10M88 126v-16h136v16M88 110h68M224 110h-68" stroke="var(--illustration-gray-09)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M84.5 122l3.5 4 3.5-4M220.5 122l3.5 4 3.5-4" stroke="var(--illustration-gray-09)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      // 浅色主题卡
+      '<g filter="url(#gcShadow4)">' +
+      '<rect x="26" y="126" width="124" height="88" rx="13" fill="#ffffff" stroke="#d9dde6" stroke-width="1.3"/>' +
       '</g>' +
-      '<g fill="var(--illustration-gray-09)" font-family="monospace" font-size="6.5" letter-spacing=".4">' +
-      '<text x="122" y="39">tokens.mjs</text>' +
-      '<text x="76" y="99">color</text><text x="144" y="99">radius</text><text x="208" y="99">blur</text>' +
-      '<text x="44" y="202">light</text><text x="176" y="202" fill="var(--surface-default, #fff)">dark</text>' +
-      '</g>' +
-      '<g fill="var(--illustration-gray-09)" font-family="monospace" font-size="6" opacity=".8">' +
-      '<text x="122" y="118">119 tokens</text>' +
-      '</g></svg>',
+      '<circle cx="128" cy="146" r="7" stroke="#7e8594" stroke-width="1.3"/>' +
+      '<path d="M128 135v-2.5M128 159.5V157M117 146h-2.5M141.5 146H139M120.3 138.3l-1.8-1.8M137.5 155.5l-1.8-1.8M135.7 138.3l1.8-1.8M118.5 155.5l1.8-1.8" stroke="#7e8594" stroke-width="1.2" stroke-linecap="round"/>' +
+      '<rect x="40" y="142" width="46" height="20" rx="10" fill="#14161a"/>' +
+      '<rect x="52" y="149" width="22" height="6" rx="3" fill="#ffffff"/>' +
+      '<rect x="40" y="172" width="70" height="6" rx="3" fill="#7e8594" opacity=".5"/>' +
+      '<rect x="40" y="184" width="46" height="6" rx="3" fill="#7e8594" opacity=".3"/>' +
+      '<text x="40" y="204" fill="#525866" font-size="7.8" font-weight="600">浅色主题</text>' +
+      // 深色主题卡（反色）
+      '<rect x="162" y="126" width="124" height="88" rx="13" fill="#14161a" stroke="#2a2e38" stroke-width="1.3"/>' +
+      '<path d="M264 140a7 7 0 1 1-6.5-9.5 8.4 8.4 0 1 0 6.5 9.5z" fill="#f2f4f8"/>' +
+      '<rect x="176" y="142" width="46" height="20" rx="10" fill="#f2f4f8"/>' +
+      '<rect x="188" y="149" width="22" height="6" rx="3" fill="#14161a"/>' +
+      '<rect x="176" y="172" width="70" height="6" rx="3" fill="#f2f4f8" opacity=".55"/>' +
+      '<rect x="176" y="184" width="46" height="6" rx="3" fill="#f2f4f8" opacity=".32"/>' +
+      '<text x="176" y="204" fill="#f2f4f8" font-size="7.8" font-weight="600">深色主题</text>' +
+      '</svg>',
   };
 
   /* ---------------- 图标 ---------------- */
@@ -183,10 +293,11 @@
 
     var prodCards = prod.cards.map(function (c) {
       var art = ART[c.art] || '';
+      var artBlur = art.replace(/<text[\s\S]*?<\/text>/g, '');
       return '<article class="gc-productivity-card gc-productivity-card--' + c.size + '">' +
         '<div class="gc-productivity-card__copy"><h3>' + H.esc(c.title) + '</h3><p>' + H.esc(c.desc) + '</p></div>' +
         '<div class="gc-productivity-card__media-fade" aria-hidden="true">' +
-          '<span class="gc-productivity-card__media-blur">' + art + '</span>' +
+          '<span class="gc-productivity-card__media-blur">' + artBlur + '</span>' +
           '<span class="gc-productivity-card__media-image">' + art + '</span>' +
           '<span class="gc-productivity-card__media-wash"></span>' +
         '</div></article>';
