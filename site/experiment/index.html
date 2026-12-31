@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=4" />
+  <link rel="stylesheet" href="./experiment.css?v=5" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -91,17 +91,22 @@
           <span class="sec-meta">DESIGN SYSTEM · v0.10 EXPERIMENT</span>
         </div>
         <div class="overview__grid">
-          <h2 class="display" data-reveal>A design system you can <em class="serif">see through.</em></h2>
-          <div class="overview__side" data-reveal>
-            <p>液态玻璃不是一层磨砂，而是一套完整的设计约束：厚玻璃的折射、发丝般的边缘高光、按压时弹起的透镜，以及克制的间距与字阶。</p>
-            <p>实验场 01 把 40 个原子组件重新放回一台概念手机里——锁屏、小组件、音乐播放器和控制中心，全部由 Cell UI 的令牌与组件形态生成。</p>
-            <dl class="spec-list">
-              <div><dt>STACK</dt><dd>WXML / WXSS / WebGL</dd></div>
-              <div><dt>3D</dt><dd>Blender 4.5 · Cycles</dd></div>
-              <div><dt>TYPE</dt><dd>Inter Tight · Instrument Serif</dd></div>
-              <div><dt>STATUS</dt><dd>Independent study</dd></div>
-            </dl>
+          <div class="overview__copy">
+            <h2 class="display" data-reveal>A design system you can <em class="serif">see through.</em></h2>
+            <div class="overview__side" data-reveal>
+              <div class="overview__paras">
+                <p>液态玻璃不是一层磨砂，而是一套完整的设计约束：厚玻璃的折射、发丝般的边缘高光、按压时弹起的透镜，以及克制的间距与字阶。</p>
+                <p>实验场 01 把 40 个原子组件重新放回一台概念手机里——锁屏、小组件、音乐播放器和控制中心，全部由 Cell UI 的令牌与组件形态生成。</p>
+              </div>
+              <dl class="spec-list">
+                <div><dt>STACK</dt><dd>WXML / WXSS / WebGL</dd></div>
+                <div><dt>3D</dt><dd>Blender 4.5 · Cycles</dd></div>
+                <div><dt>TYPE</dt><dd>Inter Tight · Instrument Serif</dd></div>
+                <div><dt>STATUS</dt><dd>Independent study</dd></div>
+              </dl>
+            </div>
           </div>
+          <div class="overview__phone" id="jp-park" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -338,6 +343,10 @@
     </footer>
   </main>
 
-  <script src="./experiment.js?v=4" defer></script>
+  <!-- 贯穿全页的手机：Hero → 概览停靠 → On Device → 拆解舞台（桌面端滚动驱动） -->
+  <div class="jp" id="jp" aria-hidden="true">
+    <canvas class="jp__canvas" id="jp-canvas" width="1200" height="1200"></canvas>
+  </div>
+  <script src="./experiment.js?v=5" defer></script>
 </body>
 </html>

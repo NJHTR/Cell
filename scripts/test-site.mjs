@@ -423,20 +423,33 @@ ok((await page.title()).includes('实验场 01') && (await page.locator('.hero h
 const expHero = await page.locator('.phone-frame img').evaluate((i) => ({ w: i.naturalWidth, src: i.getAttribute('src') }));
 ok(expHero.w === 1280 && expHero.src.endsWith('assets/device/phone-hero.webp'), '手机 3D 主视觉（phone-hero.webp）已加载：' + JSON.stringify(expHero));
 ok(await page.locator('.story__step').count() === 3 && await page.locator('.story__img').count() === 3 && await page.locator('.bento .card').count() === 8 && await page.locator('.play .lab').count() === 3, '设备滚动叙事 3 步 / 组件图录 8 卡 / Playground 3 控件');
+const jpHero = await page.evaluate(() => ({ on: document.body.classList.contains('journey-on'), phase: document.getElementById('jp').dataset.phase, op: getComputedStyle(document.getElementById('jp-canvas')).opacity, box: [Math.round(parseFloat(document.getElementById('jp-canvas').style.width)), Math.round(parseFloat(document.getElementById('jp-canvas').style.height))] }));
+ok(jpHero.on && jpHero.phase === 'hero' && Number(jpHero.op) > 0.9 && jpHero.box[0] > 300, '贯穿手机：Hero 手机由常驻画布接管，与首屏位置重合：' + JSON.stringify(jpHero));
+const jpAsset = await page.evaluate(async () => { const r = await fetch('./assets/journey/frame-15.webp'); return r.status + ' ' + r.headers.get('content-type'); });
+ok(jpAsset.startsWith('200 image/webp'), 'On Device 连续序列帧可加载：' + jpAsset);
 await page.evaluate(() => { const st = document.querySelectorAll('.story__step')[1]; window.scrollTo({ top: st.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.35, behavior: 'instant' }); });
 await page.waitForTimeout(750);
 const expStep1 = await page.evaluate(() => ({ step: document.getElementById('story').getAttribute('data-step'), active: Array.from(document.querySelectorAll('.story__img')).findIndex((i) => i.classList.contains('is-active')) }));
 ok(expStep1.step === '1' && expStep1.active === 1, '滚动切换设备步骤：步骤 02 激活第二张手机渲染');
+const jpStep1 = await page.evaluate(() => ({ phase: document.getElementById('jp').dataset.phase, frame: Number(document.getElementById('jp').dataset.frame), tone: document.getElementById('jp').dataset.tone }));
+ok(jpStep1.phase === 'story' && jpStep1.frame > 15 && jpStep1.frame < 26 && jpStep1.tone === 'dark', '贯穿手机：故事步骤 02 切到连续序列特写帧：' + JSON.stringify(jpStep1));
 await page.evaluate(() => { const st = document.querySelectorAll('.story__step')[2]; window.scrollTo({ top: st.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.35, behavior: 'instant' }); });
 await page.waitForTimeout(750);
 ok(await page.evaluate(() => document.getElementById('story').getAttribute('data-step')) === '2', '继续滚动切换到背面步骤 03');
+const jpStep2 = await page.evaluate(() => ({ phase: document.getElementById('jp').dataset.phase, frame: Number(document.getElementById('jp').dataset.frame) }));
+ok(jpStep2.phase === 'story' && jpStep2.frame >= 25, '贯穿手机：故事步骤 03 手机已翻转到背面（连续序列第 ' + jpStep2.frame + ' 帧）');
+await page.evaluate(() => { const ex = document.getElementById('exploded'); const top = ex.getBoundingClientRect().top + window.scrollY; const st = document.querySelectorAll('.story__step')[2]; const sc = st.getBoundingClientRect().top + st.offsetHeight * 0.5 + window.scrollY - window.innerHeight * 0.5; window.scrollTo({ top: Math.round((sc + top) / 2), behavior: 'instant' }); });
+await page.waitForTimeout(500);
+const jpFlight = await page.evaluate(() => ({ phase: document.getElementById('jp').dataset.phase, awaiting: document.getElementById('exploded').classList.contains('is-awaiting') }));
+ok(jpFlight.phase === 'flight' && jpFlight.awaiting, '贯穿手机：离开故事区时飞向拆解舞台并翻转');
 /* 拆解：滚动逐帧爆炸图 + 图层特写 */
 await page.waitForTimeout(400);
 const exInit = await page.evaluate(() => { const c = document.getElementById('ex-canvas'); return { has: !!document.getElementById('exploded'), layers: document.querySelectorAll('#exploded .layer-btn').length, labels: document.querySelectorAll('#exploded .ex-label').length, cw: c.width, ch: c.height }; });
 ok(exInit.has && exInit.layers === 4 && exInit.labels === 4 && exInit.cw > 0 && exInit.ch > 0, '拆解区：画布 + 4 个图层列表 + 4 个图上标签：' + JSON.stringify(exInit));
 await page.evaluate(() => { const el = document.getElementById('exploded'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + 2, behavior: 'instant' }); });
 await page.waitForTimeout(500);
-const exP0 = await page.evaluate(() => ({ img: document.getElementById('ex-canvas').toDataURL('image/png').length, vis: document.querySelectorAll('#exploded .ex-label.is-visible').length }));
+const exP0 = await page.evaluate(() => ({ img: document.getElementById('ex-canvas').toDataURL('image/png').length, vis: document.querySelectorAll('#exploded .ex-label.is-visible').length, phase: document.getElementById('jp').dataset.phase, exOp: getComputedStyle(document.getElementById('ex-canvas')).opacity }));
+ok(exP0.phase === 'off' && Number(exP0.exOp) > 0.9, '贯穿手机：抵达拆解舞台后交接给原位画布：' + JSON.stringify({ phase: exP0.phase, exOp: exP0.exOp }));
 await page.evaluate(() => { const el = document.getElementById('exploded'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + el.offsetHeight - window.innerHeight, behavior: 'instant' }); });
 await page.waitForTimeout(1200);
 const exP100 = await page.evaluate(() => ({ img: document.getElementById('ex-canvas').toDataURL('image/png').length, vis: document.querySelectorAll('#exploded .ex-label.is-visible').length, op: getComputedStyle(document.querySelector('#exploded .ex-label[data-layer="camera"]')).opacity }));
@@ -477,6 +490,12 @@ const expBsVal = Number(await page.locator('#big-slider').getAttribute('aria-val
 const expBsRead = await page.locator('#read-slider').textContent();
 ok(expBsVal < 45 && expBsRead === String(expBsVal), 'Playground 滑块可拖动并同步读数：' + expBsVal);
 ok(await page.locator('.bento .card').nth(2).getAttribute('href') === '../#/c/button', '组件图录卡片链接到主站文档');
+/* 移动端回退：不使用贯穿画布，恢复各段原位图片 */
+await page.setViewportSize({ width: 390, height: 844 });
+await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+await page.waitForTimeout(600);
+const jpMobile = await page.evaluate(() => ({ on: document.body.classList.contains('journey-on'), heroVis: getComputedStyle(document.querySelector('.phone-frame img')).visibility, stepImg: getComputedStyle(document.querySelector('.story__step-img')).display }));
+ok(!jpMobile.on && jpMobile.heroVis === 'visible' && jpMobile.stepImg === 'block', '移动端回退：不启用贯穿画布，保留原位手机图与步骤内嵌图');
 
 ok(errors.length === 0, '全程无 JS 报错' + (errors.length ? '：' + JSON.stringify(errors.slice(0, 5)) : ''));
 

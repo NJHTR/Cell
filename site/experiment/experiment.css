@@ -273,11 +273,13 @@ main, .hdr { position: relative; z-index: 1; }
 /* ============ OVERVIEW ============ */
 .overview { padding: 116px 0 112px; }
 .overview__grid {
-  display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, .68fr);
-  gap: 64px; align-items: end;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
+  gap: clamp(40px, 5vw, 76px); align-items: center;
 }
-.overview__grid .display { max-width: 12.5ch; }
+.overview__copy .display { max-width: 14ch; margin-bottom: 46px; }
+.overview__side { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 36px; align-items: start; }
 .overview__side p { font-size: 15px; line-height: 1.9; color: #484e57; margin-bottom: 16px; }
+.overview__phone { width: 100%; aspect-ratio: 4 / 5; }
 .spec-list { margin-top: 30px; border-top: 1px solid var(--line); }
 .spec-list div {
   display: flex; justify-content: space-between; gap: 16px;
@@ -610,6 +612,24 @@ main, .hdr { position: relative; z-index: 1; }
 .layer-card dt { color: rgba(255, 255, 255, .45); }
 .layer-card dd { margin: 0; color: rgba(255, 255, 255, .86); text-align: right; }
 
+/* ============ 贯穿全页的手机（journey） ============ */
+body.journey-on .phone-frame { transform: none; }
+body.journey-on .phone-frame img { visibility: hidden; animation: none; }
+body.journey-on .story__stack .story__img { display: none; }
+body.journey-on .exploded.is-awaiting .exploded__canvas,
+body.journey-on .exploded.is-awaiting .exploded__stage::before { opacity: 0; }
+.jp { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; display: none; }
+body.journey-on .jp { display: block; }
+.jp__canvas {
+  position: absolute; left: 0; top: 0; width: 100px; height: 100px;
+  transform-origin: 50% 50%; opacity: 0;
+  will-change: transform, width, height, opacity;
+  filter: drop-shadow(0 42px 48px rgba(12, 28, 78, .28)) drop-shadow(0 10px 16px rgba(12, 28, 78, .12));
+}
+.jp[data-tone="dark"] .jp__canvas {
+  filter: drop-shadow(0 34px 44px rgba(0, 0, 0, .5));
+}
+
 /* ============ FOOTER ============ */
 .foot {
   position: relative; z-index: 2; margin-top: -44px;
@@ -698,8 +718,9 @@ main, .hdr { position: relative; z-index: 1; }
   .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, .82fr); gap: 36px; }
   .hero__stats > div { padding-left: 18px; }
   .overview__grid { grid-template-columns: 1fr; gap: 36px; align-items: start; }
-  .overview__grid .display { max-width: 14ch; }
-  .overview__side { max-width: 620px; }
+  .overview__copy .display { max-width: 14ch; margin-bottom: 36px; }
+  .overview__side { grid-template-columns: 1fr; gap: 28px; max-width: 620px; }
+  .overview__phone { display: none; }
   .story { border-radius: 34px; padding-top: 76px; }
   .story__grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .story__visual { display: none; }

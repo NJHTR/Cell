@@ -67,6 +67,7 @@
       setStep(best);
     }
     updateExploded();
+    updateJourney();
   }
   function onScroll() {
     if (!scrollTicking) {
@@ -285,6 +286,185 @@
     if (e.key === 'Escape' && exFocus) exCloseFocus();
   });
   updateExploded();
+
+  /* ---------------- 贯穿全页的手机：Hero → 概览停靠 → On Device → 拆解舞台 ---------------- */
+  var jp = document.getElementById('jp');
+  var jpCanvas = document.getElementById('jp-canvas');
+  var jpCtx = jpCanvas && jpCanvas.getContext ? jpCanvas.getContext('2d') : null;
+  var JOURNEY_ON = false;
+  var jpM = null;
+  var JP_N = 30;
+  var jpHero = new Image(); jpHero.src = './assets/device/phone-hero.webp';
+  var jpFrames = [];
+  var jpExFirst = new Image(); jpExFirst.src = './assets/exploded/frame-01.webp';
+  for (var jfi = 1; jfi <= JP_N; jfi++) {
+    var jfiImg = new Image();
+    jfiImg.src = './assets/journey/frame-' + exPad(jfi) + '.webp';
+    jfiImg.onload = function () { if (JOURNEY_ON) updateJourney(); };
+    jpFrames.push(jfiImg);
+  }
+  var jpMedia = window.matchMedia ? window.matchMedia('(min-width: 981px)') : null;
+
+  function jpClamp(v) { return Math.max(0, Math.min(1, v)); }
+  function jpSmooth(v) { v = jpClamp(v); return v * v * (3 - 2 * v); }
+  function jpLerp(a, b, k) { return a + (b - a) * k; }
+  function jpOffset(el) { var y = 0, e = el; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; }
+  function jpCenter(el) { return jpOffset(el) + el.offsetHeight * 0.5; }
+  function jpRect(el) { var r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
+  function jpLerpRect(a, b, k) { return { x: jpLerp(a.x, b.x, k), y: jpLerp(a.y, b.y, k), w: jpLerp(a.w, b.w, k), h: jpLerp(a.h, b.h, k) }; }
+
+  function jpMeasure() {
+    var heroSlot = document.querySelector('.phone-frame');
+    var parkSlot = document.getElementById('jp-park');
+    var storySlot = document.querySelector('.story__stack');
+    var exSection = document.getElementById('exploded');
+    var exStageEl = document.getElementById('ex-stage');
+    if (!heroSlot || !parkSlot || !storySlot || !exSection || !exStageEl || !storySteps.length) return null;
+    var vh = window.innerHeight;
+    var ycHero = jpCenter(heroSlot) - vh * 0.47;
+    var ycPark = jpCenter(parkSlot) - vh * 0.47;
+    var storyGrid = document.querySelector('.story__grid');
+    var yDock = jpOffset(storyGrid || storySlot) - 94;
+    var yc = storySteps.map(function (el) { return jpCenter(el) - vh * 0.5; });
+    var yEx = jpOffset(exSection);
+    var a0 = Math.max(0, ycHero);
+    var a1 = Math.max(a0 + vh * 0.3, ycPark - vh * 0.22);
+    if (a1 > ycPark - 20) a1 = Math.max(a0 + 60, ycPark - 20);
+    var b0 = Math.max(a1 + 40, ycPark + vh * 0.08);
+    var b1 = yDock;
+    if (b0 > b1 - vh * 0.35) b0 = b1 - Math.max(vh * 0.5, 200);
+    if (b0 <= a1 + 10) b0 = a1 + 10;
+    if (b1 <= b0 + 10) b1 = b0 + 10;
+    var c0 = Math.max(yc[0], b1 + 1);
+    var c1 = Math.max(yc[1], c0 + 1);
+    var c2 = Math.max(yc[2], c1 + 1);
+    var d1 = yEx;
+    var d0 = d1 - vh * 0.82;
+    if (d0 < c2 + 40) d0 = Math.min(d1 - vh * 0.25, c2 + 40);
+    if (d0 <= c2) d0 = Math.min(d1 - 1, c2 + 1);
+    if (d0 >= d1) d0 = d1 - 1;
+    return { vh: vh, heroSlot: heroSlot, parkSlot: parkSlot, storySlot: storySlot, exStage: exStageEl, a0: a0, a1: a1, b0: b0, b1: b1, c0: c0, c1: c1, c2: c2, d0: d0, d1: d1 };
+  }
+
+  function jpPlace(box, rot, opacity) {
+    jpCanvas.style.width = box.w.toFixed(2) + 'px';
+    jpCanvas.style.height = box.h.toFixed(2) + 'px';
+    jpCanvas.style.transform = 'translate3d(' + box.x.toFixed(2) + 'px,' + box.y.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+    jpCanvas.style.opacity = opacity.toFixed(3);
+  }
+
+  function jpDrawFrame(img, box, flip, maskK) {
+    if (!jpCtx) return;
+    var cw = jpCanvas.width, ch = jpCanvas.height;
+    jpCtx.setTransform(1, 0, 0, 1, 0, 0);
+    jpCtx.clearRect(0, 0, cw, ch);
+    if (!img || !img.complete || !img.naturalWidth || !box.w || !box.h) return;
+    jpCtx.setTransform(cw / box.w, 0, 0, ch / box.h, 0, 0);
+    var bw = box.w, bh = box.h;
+    var ia = img.naturalWidth / img.naturalHeight;
+    var dw, dh;
+    if (ia > bw / bh) { dw = bw; dh = bw / ia; } else { dh = bh; dw = bh * ia; }
+    var k = Math.abs(Math.cos(flip || 0));
+    if (k < 0.015) { jpCtx.setTransform(1, 0, 0, 1, 0, 0); return; }
+    var fw = dw * k;
+    jpCtx.drawImage(img, (bw - fw) / 2, (bh - dh) / 2, fw, dh);
+    if (maskK && maskK > 0.01) {
+      jpCtx.globalCompositeOperation = 'destination-out';
+      var g = jpCtx.createLinearGradient(0, bh * 0.64, 0, bh);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,' + (0.98 * jpClamp(maskK)).toFixed(3) + ')');
+      jpCtx.fillStyle = g;
+      jpCtx.fillRect(0, bh * 0.64, bw, bh * 0.36);
+      jpCtx.globalCompositeOperation = 'source-over';
+    }
+    jpCtx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  function updateJourney() {
+    if (!JOURNEY_ON || !jpM || !jp || !jpCanvas || !jpCtx) return;
+    var y = window.scrollY || 0;
+    var M = jpM;
+    if (y >= M.d1) {
+      jpCanvas.style.opacity = '0';
+      jp.dataset.phase = 'off';
+      if (exRoot) exRoot.classList.remove('is-awaiting');
+      return;
+    }
+    if (exRoot) exRoot.classList.add('is-awaiting');
+    var heroRect = jpRect(M.heroSlot), parkRect = jpRect(M.parkSlot), storyRect = jpRect(M.storySlot), exRect = jpRect(M.exStage);
+    var box, rot = 0, img = null, flip = 0, tone = 'light', phase = 'hero', maskK = 0;
+    if (y <= M.a1) {
+      var sA = y <= M.a0 ? 0 : jpSmooth((y - M.a0) / (M.a1 - M.a0));
+      box = jpLerpRect(heroRect, parkRect, sA);
+      rot = jpLerp(2, -3, sA);
+      img = jpHero;
+      phase = sA <= 0 ? 'hero' : 'leave';
+      jp.dataset.frame = 'hero';
+    } else if (y <= M.b0) {
+      box = parkRect; rot = -3; img = jpHero; phase = 'park';
+      jp.dataset.frame = 'hero';
+    } else if (y <= M.b1) {
+      var sB = jpSmooth((y - M.b0) / (M.b1 - M.b0));
+      box = jpLerpRect(parkRect, storyRect, sB);
+      rot = jpLerp(-3, 0, sB);
+      var fi = Math.round(jpClamp(sB / 3) * (JP_N - 1));
+      img = jpFrames[fi];
+      phase = 'dock'; tone = sB > 0.5 ? 'dark' : 'light';
+      jp.dataset.frame = String(fi + 1);
+    } else if (y <= M.d0) {
+      box = storyRect; rot = 0;
+      var tC;
+      if (y <= M.c0) tC = 1 / 3;
+      else if (y <= M.c1) tC = jpLerp(1 / 3, 2 / 3, jpSmooth((y - M.c0) / (M.c1 - M.c0)));
+      else if (y <= M.c2) tC = jpLerp(2 / 3, 1, jpSmooth((y - M.c1) / (M.c2 - M.c1)));
+      else tC = 1;
+      var fiC = Math.round(tC * (JP_N - 1));
+      img = jpFrames[fiC];
+      phase = 'story'; tone = 'dark';
+      maskK = Math.min(jpSmooth((tC - 0.40) / 0.12), 1 - jpSmooth((tC - 0.80) / 0.10));
+      if (maskK < 0) maskK = 0;
+      jp.dataset.frame = String(fiC + 1);
+    } else {
+      var sD = jpSmooth((y - M.d0) / (M.d1 - M.d0));
+      box = jpLerpRect(storyRect, exRect, sD);
+      flip = Math.PI * sD;
+      img = sD < 0.5 ? jpFrames[JP_N - 1] : jpExFirst;
+      phase = 'flight'; tone = sD < 0.55 ? 'dark' : 'light';
+      jp.dataset.frame = sD < 0.5 ? String(JP_N) : 'ex1';
+    }
+    jp.dataset.phase = phase;
+    jp.dataset.tone = tone;
+    jpPlace(box, rot, 1);
+    jpDrawFrame(img, box, flip, maskK);
+  }
+
+  function jpInit() {
+    if (!jp || !jpCanvas || !jpCtx) return;
+    var enable = !reduced && (!jpMedia || jpMedia.matches);
+    if (enable) {
+      JOURNEY_ON = true;
+      document.body.classList.add('journey-on');
+      jpM = jpMeasure();
+      updateJourney();
+    } else {
+      JOURNEY_ON = false;
+      document.body.classList.remove('journey-on');
+      jpCanvas.style.opacity = '0';
+      jp.dataset.phase = 'off';
+      if (exRoot) exRoot.classList.remove('is-awaiting');
+    }
+  }
+  function jpRemeasure() {
+    if (!JOURNEY_ON) return;
+    jpM = jpMeasure();
+    updateJourney();
+  }
+  window.addEventListener('resize', jpRemeasure, { passive: true });
+  window.addEventListener('load', jpRemeasure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(jpRemeasure);
+  if (jpMedia && jpMedia.addEventListener) jpMedia.addEventListener('change', jpInit);
+  jpInit();
+  [150, 450, 900, 1500, 2400].forEach(function (ms) { window.setTimeout(jpRemeasure, ms); });
 
   /* ---------------- Playground 控件 ---------------- */
   var readBtn = document.getElementById('read-btn');

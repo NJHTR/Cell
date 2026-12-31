@@ -13,19 +13,26 @@
 - **减法：手机透明抠像**：四张手机渲染改为 RGBA 透明底（`film_transparent` + 隐藏地面 / 背景墙，保留屏幕发光与金属反射）；Hero 去掉深蓝画框，手机直接落在纸面并带柔和投影与轻微浮动；设备滚动叙事去掉画框与底板，正面 / 背面悬浮在深色面板上并加蓝色径向柔光，屏幕特写底部渐隐；移动端同样使用透明抠像。
 - **页面结构**：
   - Hero：左侧超大标题 `Liquid glass, in hand.` + 中文导语与双按钮；右侧 4:5 手机主视觉（透明抠像、倾斜 2°、蓝光晕、柔和投影与轻微浮动）；底部四列数据条。
-  - 01 Overview：`A design system you can see through.` 大标题 + 右侧说明与规格表。
-  - 02 On Device / 滚动叙事：深色圆角大面板内左侧粘性透明手机，随滚动在三张渲染（正面 / 屏幕特写 / 背面）间交叉淡入并切换步骤文案；移动端改为每步内嵌大图。
+  - 01 Overview：`A design system you can see through.` 大标题 + 左侧说明与规格表、右列预留给停靠的手机。
+  - 02 On Device / 滚动叙事：深色圆角大面板内左侧粘性透明手机，由 30 帧连续序列驱动——正面 → 推近锁屏特写（底部渐隐）→ 绕轴翻转到背面，同时切换步骤文案；移动端改为每步内嵌大图。
   - 03 Exploded / 拆解：**滚动驱动的手机动态爆炸图（旋转 + 平移 + 展开 + 镜头推拉）**——360vh 滚动轨道 + 粘性舞台，画面由 40 张逐帧渲染组成（`frame-01..40.webp`，1200×1200 RGBA，就近取帧无叠影）：开场手机大特写贴近镜头并略微放大，随后整机自转、侧倾并平移，相机同时环绕；屏幕玻璃、钛金属中框、玻璃背板依次沿 Z 轴拉开并各自倾斜，三摄模组翻转 180° 放大悬浮到右下，镜头先拉远展示全貌，末段再推近定格；进度 > 62% 时四个图上标签按 `meta.json` 锚点淡入并跟随移动；点击图上标签或右侧图层列表，画布改为展示该层隔离特写（`layers/<key>.webp`，1000×1000 RGBA）并滑出深色详情卡（材质 / 规格，聚焦时替换图层列表，面板限高防溢出），Esc、关闭按钮、点击画布或继续滚动关闭；移动端隐藏图上标签，舞台与面板上下堆叠。
   - 04 Components：`Every control, a lens.` 编辑式图录（2 大 + 3 + 3 共 8 张影棚渲染卡），悬停放大 + 箭头反转，全部链接主站文档。
   - 05 Playground：电光蓝色块内真实可交互的玻璃按钮（按下态 + 读数）、开关（ON/OFF）、滑块（拖动 / 键盘 + 读数）。
   - 06 Footer：黑底圆角页脚 `Let's make it liquid.` 与链接、版式参考说明。
   - 顶部导航：概览 / 设备 / 拆解 / 组件 / 试玩 + GitHub + 返回主站。
+- **贯穿全页的手机（桌面端滚动接力）**：同一台手机像演员一样从 Hero 一直演到拆解——`position: fixed` 的独立画布 `#jp` 按滚动进度读取各段「停靠位」实时矩形做 FLIP 式位移 / 缩放 / 旋转插值：
+  - Hero → Overview：离开首屏后手机滑向概览右列的停靠位（同时 Hero 原位图隐藏、布局保留），停靠后带 −3° 倾斜；概览文案改排为左列双栏 + 右列手机位。
+  - Overview → On Device：深色面板升起时手机飞入面板左侧粘性槽位，同时播放连续序列帧 1→11（Hero 姿态旋转到正面），落位即无缝接上 On Device；进入深色面板后投影切换为暗底投影。
+  - On Device 滚动：按三个步骤中心位置驱动 30 帧序列（t=0.33 正面、0.67 锁屏特写、1.0 背面，步骤 3 为真实绕 Y 轴翻转而非叠化）；锁屏特写阶段画布底部做 `destination-out` 渐隐避免硬裁切。
+  - On Device → Exploded：离开故事区时手机从深色面板飞出，飞向拆解舞台途中做水平翻转（scaleX cos 翻转并在侧立瞬间从背面切换到拆解第 1 帧），落位时与 `#ex-canvas` 的 frame-01 完全重合后交接给原位画布（飞行期间 `.exploded.is-awaiting` 隐藏原位画布避免重影）。
+  - 回退：≤980px 或 `prefers-reduced-motion` 时不启用（不加 `body.journey-on`），恢复 Hero 原位图、故事三步图片与移动端步骤内嵌图；滚动方向可逆，所有状态都是 scrollY 的纯函数。
 - **减法：去掉冗余元信息**：移除 Hero 的 `01 / 03 — FRONT` 编号、`LIVE UI` 角标、悬浮胶囊、`Cell UI on concept hardware · Blender / Cycles` 说明、`40 个原子组件 · 全部零依赖` 数据条，以及故事区的 01/02/03 圆点、进度条、`01 / 03` 计数等，只保留产品与排版本身。
 - **影棚级 3D 组件重做**（`scripts/blender/studio_common.py` + `build_studio_kit.py`）：超椭球果冻玻璃壳、磨砂内嵌、3D 浮雕文字「Continue」、曲边四角星、放大镜、Dock 图标与铬制星标，8 个单件 + Hero 组合；Principled 透射 + Volume Absorption + Thin Film；深色高光地面倒影、对镜头隐藏的渐变背景墙（`studio-bg.jpg`）、条形柔光箱、Khronos PBR Neutral、景深与 Fog Glow。输出 `site/experiment/assets/studio/*.webp` 与 `3d/blend/studio-kit.blend`、`3d/glb/studio-kit.glb`。
+- **On Device 连续序列管线**（`scripts/blender/build_journey.py`）：复用 `build_device.build_phone()`，在透明底 1024×1280（4:5）下从 Hero 同机位（rx 66/ry −24/rz −5、target z 0.92、4.2×5.7 取景）起步，关键姿态依次为 Hero → 正面（ry −14、3.6×5.4）→ 锁屏特写（目标升至屏幕上部、2.55×3.3、86mm、f/4）→ 背面（ry 158、rz 4、4.1×5.6），对 13 个姿态参数做分段平滑插值渲染 30 帧 `site/experiment/assets/journey/frame-01..30.webp`（RGBA 透明）；`PREVIEW=1` 输出 7 个时间点小样。
 - **爆炸图渲染管线**（`scripts/blender/build_exploded.py`）：复用 `build_device.build_phone()`，按屏幕 / 中框 / 背板 / 三摄四层分组；关键帧编排曲线控制整机姿态（Rx 64°→52°、Ry −24°→−60°、Rz 10°→−8°、整机平移 (0.25,0.25,1.2)→(−0.25,−0.05,0.25)）、相机环绕（仰角 28°→31°、方位角 +10°→−4°）与缩放（margin 1.11 → 1.075 放大 → 1.26 拉远 → 1.06 推近）；四层各有展开时间窗与局部位移 / 局部旋转（屏幕 (−0.60,0.35,+2.60) 并 Ry 18°/Rx −12°/Rz −5°，背板 (+0.75,−0.45,−2.35) 并 Ry −20°/Rx 10°/Rz 6°，中框微转 4°，三摄模组 (0.52,−1.62,−4.35) 翻转 180°、Rz −22°、放大 1.46×）；三块对镜头不可见的前置柔光板（冷蓝主光、暖橙、顶光）补亮正面上；每帧相机按当前姿态包围盒与关键帧 margin 自动构图；输出 40 帧 `frame-01..40.webp`、4 张隔离层特写 `layers/{screen,frame,back,camera}.webp` 与记录每帧图层包围盒中心投影锚点的 `meta.json`。支持 `PREVIEW=1` 小样（t=0/0.08/0.2/0.4/0.6/0.8/1）、`META_ONLY=1` 仅重算元数据、`SKIP_LAYERS=1` 只重渲帧序列。
-- **缓存**：`experiment.css` / `experiment.js` 的资源版本升至 `?v=3`（旧版 `?v=2` 被浏览器缓存导致新 HTML 配旧脚本、拆解画布空白），并在 HTML 注释提醒每次改动后递增。
-- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio,exploded}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
-- **测试**：`scripts/test-site.mjs` 133 项全部通过（实验页断言：手机主视觉加载、滚动叙事步骤切换、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 40 帧元数据、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html）。
+- **缓存**：`experiment.css` / `experiment.js` 的资源版本升至 `?v=5`（此前 `?v=2` 被浏览器缓存导致新 HTML 配旧脚本、拆解画布空白），并在 HTML 注释提醒每次改动后递增。
+- **资源**：`site/experiment/{index.html,experiment.css,experiment.js,assets/{device,studio,exploded,journey}/,fonts/}`；自托管 Inter Tight（可变字重）与 Instrument Serif（SIL OFL）；组件库与主站首页无改动。
+- **测试**：`scripts/test-site.mjs` 140 项全部通过（实验页断言：手机主视觉加载、贯穿画布在 Hero 接管、连续序列帧加载、故事步骤 02/03 切到特写与背面帧、飞向拆解舞台翻转、抵达后交接原位画布、拆解区画布 / 4 个图层列表与标签、滚动驱动首尾帧重绘、末尾标签淡入、点击列表与图上标签打开隔离特写详情卡、关闭 / Esc、`meta.json` 40 帧元数据、移动端回退、Playground 按钮 / 开关 / 滑块联动、组件卡链接等；测试服务器对目录返回 index.html 并补齐 `.woff2` / `.webp` MIME）。
 
 ## [0.9.2] - 2026-12-31
 

@@ -136,3 +136,19 @@
 - 关键实现：`set_pose()` 用关键帧曲线 `key(t, keys)` + `span(t,a,b)` 驱动整机矩阵与各层局部位移/旋转；相机改为 `frame_camera_orbit()`（沿 Z 轴按方位角环绕 + 仰角变化），`fit_bounds(objs, elev, azim)` 按当前姿态的包围盒投影求相机距离，再乘关键帧 margin 实现「放大 → 拉远 → 推近」而全程不裁切；锚点改为每层网格包围盒中心投影，天然跟随旋转与缩放。
 - 标签偏移同步微调：screen (26,−46)、frame (42,−56)、back (46,58)、camera (30,−48)，`EX_N = 40`。
 - 缓存：`experiment.css/js` 版本升到 `?v=4`。
+
+
+---
+
+## 第四次迭代：一台手机贯穿全页（滚动接力）
+
+用户提出：「第一页不是有一个手机吗，能不能结合起来，像是一个手机贯穿始终一样——往下滑，第一页的手机刚刚好落到其他页面重叠，然后继续第二页原本的动作」。于是把 Hero / Overview / On Device / Exploded 串成同一台手机的连续旅程（桌面端 ≥981px，移动端与 reduced-motion 回退到原布局）：
+
+- **新的连续序列**（`scripts/blender/build_journey.py`）：30 帧透明底 4:5 序列（1024×1280）从 Hero 同机位起步，依次为 Hero → 正面 3/4 → 推近锁屏特写 → 绕 Y 轴 170° 翻转到背面，13 个姿态参数分段 smoothstep 插值；输出 `site/experiment/assets/journey/frame-01..30.webp`。锁屏特写阶段在画布上用 `destination-out` 线性渐变做底部渐隐（替代旧 CSS mask）。
+- **常驻手机舞台**（`#jp` + `#jp-canvas`，`position: fixed; z-index: 40; pointer-events: none`）：所有状态都是 `scrollY` 的纯函数，滚动可逆。以 `offsetTop` 链求各段停靠位文档坐标（注意 sticky 元素自身的 offsetTop/实时 rect 会随吸顶移动，故 story 停靠锚点用非 sticky 的 `.story__grid` 计算 `yDock = top - 94`）；每帧用实时 `getBoundingClientRect` 插值矩形：
+  - **Zone A（Hero → 概览停靠）**：`ycHero → ycPark` 之间按 72% 行程从 Hero 原位插值到 Overview 右列 `#jp-park`（4:5，宽 260–380px），旋转 2° → −3°。Overview 文案重组为左列（大标题 + 双栏说明/规格）+ 右列停靠位。
+  - **Zone B（停靠 → On Device 落位）**：`ycPark → yDock` 从停靠位插值到 `.story__stack`（sticky top 94px，500×625），同时播放序列 1→11（Hero 姿态 → 正面）；`data-tone` 切到 dark 换暗底投影。
+  - **Zone C（On Device 滚动）**：按三个步骤中心位置驱动序列帧 11 / 20 / 30；步骤 3 为真实 3D 翻转。
+  - **Zone D（On Device → Exploded 飞行交接）**：`yEx - 0.82vh → yEx` 从故事槽位插值到 `.exploded__stage` 方形舞台，同时绕垂直轴翻转（`scaleX = |cos(πs)|`，侧立瞬间从背面切到拆解 `frame-01`），落位与 `#ex-canvas` 的 frame-01 完全重合；飞行期间给 `.exploded` 加 `.is-awaiting` 隐藏原位画布与光晕，抵达即移除并交接，继续原有 40 帧拆解交互。
+- **布局改动**：Hero `.phone-frame` 在 journey 模式下隐藏原位图仅留占位矩形；`.story__stack` 隐藏三张旧图保留槽位与蓝色柔光；Overview 新增右列 `#jp-park`（≤980px 隐藏）；CSS 新增 `.jp` / `.jp__canvas` 与 `body.journey-on` 规则；资源版本 `?v=5`。
+- **测试**：`scripts/test-site.mjs` 增至 140 项（新增：Hero 由常驻画布接管、journey 帧可加载、故事步骤 02/03 切到特写与背面帧、离开故事区飞行翻转、抵达拆解舞台交接原位画布、移动端回退不启用）。

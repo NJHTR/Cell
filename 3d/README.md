@@ -16,7 +16,7 @@
 | `glass-panel` | 液态玻璃面板（含磨砂条 + 蓝色圆点） | `glb/obj/stl` | `site/assets/3d/glass-panel.webp` |
 | `glass-kit` | 组合场景：徽标 + 镜片 + 按钮 + 开关 + 滑块 | `glb/glass-kit.glb` | `site/assets/3d/hero-kit.webp`、`docs/images/3d-kit-dark.webp` |
 | `studio-kit` | 影棚级液态玻璃组件组：Emblem / Switch / Button / Slider / Lens / Panel / Dock / Search + Hero 组合；超椭球果冻体、磨砂内嵌、3D 浮雕文字、星标 / 放大镜 / Dock 图标，带抛光地面倒影、渐变背景墙与条形柔光箱（Khronos PBR Neutral + 景深 + 泛光） | `glb/studio-kit.glb`、`blend/studio-kit.blend` | `site/experiment/assets/studio/*.webp`（8 个单件 + Hero，全画幅） |
-| `device-kit` | 概念手机：超椭球扁平钛金属中框、圆角屏幕网格（UV 映射锁屏 UI 贴图 + 玻璃清漆）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环、闪光灯 / LiDAR、侧键；4 个影棚机位；拆解序列（40 帧：整机旋转平移 + 相机环绕推拉 + 分层倾斜展开 + 三摄模组翻转放大） | `glb/device-kit.glb`、`blend/device-kit.blend` | `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600，RGBA 透明底）；`site/experiment/assets/exploded/frame-01..40.webp`（1200×1200）、`layers/{screen,frame,back,camera}.webp`（1000×1000）与 `meta.json` 图层锚点 |
+| `device-kit` | 概念手机：超椭球扁平钛金属中框、圆角屏幕网格（UV 映射锁屏 UI 贴图 + 玻璃清漆）、灵动岛、深蓝玻璃背板、三摄玻璃岛 + 金属镜环、闪光灯 / LiDAR、侧键；4 个影棚机位；On Device 连续序列（30 帧：Hero 机位 → 正面 → 锁屏特写 → 绕轴翻到背面）；拆解序列（40 帧：整机旋转平移 + 相机环绕推拉 + 分层倾斜展开 + 三摄模组翻转放大） | `glb/device-kit.glb`、`blend/device-kit.blend` | `site/experiment/assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600，RGBA 透明底）；`site/experiment/assets/journey/frame-01..30.webp`（1024×1280）；`site/experiment/assets/exploded/frame-01..40.webp`（1200×1200）、`layers/{screen,frame,back,camera}.webp`（1000×1000）与 `meta.json` 图层锚点 |
 
 目录结构：
 
@@ -54,6 +54,7 @@ BLENDER_BIN="/path/to/blender" npm run render:3d
 - `scripts/blender/build_studio_kit.py` —— 实验场 01 的 8 个组件单件与 Hero 组合；输出 `site/experiment/assets/studio/*.webp`，并保存 `3d/blend/studio-kit.blend` 与 `3d/glb/studio-kit.glb`
 - `scripts/blender/assets/studio-bg.jpg` —— 手绘渐变影棚背景（可由 `node scripts/blender/make_studio_bg.mjs` 重新生成，需 Playwright）
 - `scripts/blender/build_device.py` —— 概念手机建模与 4 机位透明底渲染（`phone-hero / phone-front / phone-screen / phone-back`，`film_transparent` RGBA；`TRANS=0` 可切回带背景版本），保存 `device-kit.blend` 与 `device-kit.glb`
+- `scripts/blender/build_journey.py` —— On Device 连续序列：与 `build_device.py` 的 hero / front / screen / back 同机位起步，13 个姿态参数（整机旋转、相机目标与取景、仰角、margin、景深、焦距）分段平滑插值渲染 30 帧透明底 4:5 序列 `site/experiment/assets/journey/frame-01..30.webp`；`PREVIEW=1` 输出 7 个关键时刻小样到 `scripts/.site-preview/journey/`
 - `scripts/blender/build_exploded.py` —— 复用 `build_device.build_phone()` 渲染拆解序列：关键帧编排整机旋转（Rx/Ry/Rz）、平移与相机环绕（方位角/仰角）、缩放（margin 放大→拉远→推近）；四层按各自时间窗位移 + 局部倾斜展开，三摄模组翻转 180° + 放大 1.46×，三块对镜头不可见的前置柔光板补光；每帧按当前姿态包围盒自动构图；输出 `site/experiment/assets/exploded/frame-01..40.webp`、`layers/*.webp` 与 `meta.json`（每帧四层包围盒中心投影锚点）。`PREVIEW=1` 输出 7 个时间点小样到 `scripts/.site-preview/exploded/`，`META_ONLY=1` 只重算 `meta.json`，`SKIP_LAYERS=1` 只重渲帧序列，帧数常量 `N_FRAMES`（默认 40，需与 `experiment.js` 的 `EX_N` 保持一致）
 - `scripts/blender/assets/phone-screen.jpg` —— 手机锁屏 UI 贴图（`node scripts/blender/make_phone_screen.mjs` 用 Playwright 渲染生成）
 
