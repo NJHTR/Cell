@@ -161,3 +161,12 @@
 - **性能诊断与修复**：① 手机舞台画布改为固定 1200×1200 元素、只用 `transform: translate3d → rotate → scale → translate(-600,-600)` 定位（纯合成，不改 width/height），移除两个大半径 CSS `drop-shadow`，投影改在画布内用径向渐变绘制；② `onScrollFrame` 先集中读所有矩形再统一写样式，消除强制同步回流；③ 拆解 40 帧 + 4 层特写 + meta 改为接近拆解区懒加载，所有帧 `img.decode()` 预解码；④ 拆解画布用 `exDrawnKey` 只在帧号/聚焦/尺寸变化时重绘，标签改用 transform 定位并去掉 backdrop-filter；⑤ 手机经过顶栏时 `body.journey-cover` 关闭顶栏 backdrop-filter。
 - **文案减法**：压缩全页长段落为短句（Hero/Overview/故事三步/拆解/图录/Playground/页脚）。
 - 测试 140 项全部通过（journey Hero 断言改为检查 1200px 固定画布 + 无 CSS filter + transform 缩放）。
+
+
+---
+
+## 第六次迭代：设备家族章节（按真实尺寸图建模的设备进入实验页）
+
+- 将按 Apple 官方尺寸图建模的四台设备接入实验页：新增 `04 — FAMILY / 设备家族` 深色圆角面板（`Measured, not imagined.`），左侧舞台 + 右侧 4 台设备切换 + 规格表 + 正面/背面切换；iPhone 18 Pro Max（163.43 × 77.98 × 8.75 mm）、iPhone Duo（84.10 × 117.80 × 11.30 mm）、MacBook Pro 16（352.93 × 244.23 mm）、Apple Watch 46 mm（40.58 × 46.84 mm）。
+- 设计取舍：没有把贯穿全页的概念手机直接替换成真机（需重渲 Hero / 30 帧 On Device / 40 帧拆解约 80 帧，且会丢掉四台设备的多样性），而是让概念手机叙事与真实尺寸设备家族并存——先虚构产品体验，再给真实尺度参照。
+- 其余章节顺延为 05 Components / 06 Playground / 07 Footer，导航加「家族」，资源版本 `?v=7`；测试 144 项通过。

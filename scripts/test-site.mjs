@@ -490,6 +490,25 @@ const expBsVal = Number(await page.locator('#big-slider').getAttribute('aria-val
 const expBsRead = await page.locator('#read-slider').textContent();
 ok(expBsVal < 45 && expBsRead === String(expBsVal), 'Playground 滑块可拖动并同步读数：' + expBsVal);
 ok(await page.locator('.bento .card').nth(2).getAttribute('href') === '../#/c/button', '组件图录卡片链接到主站文档');
+/* 设备家族：按 Apple 尺寸图建模的四台设备展示 */
+await page.evaluate(() => { const el = document.getElementById('family'); window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: 'instant' }); });
+await page.waitForTimeout(900);
+const famInit = await page.evaluate(() => { const a = document.querySelector('#family .fam-shot.is-active'); return { btns: document.querySelectorAll('#family .fam-btn').length, shots: document.querySelectorAll('#family .fam-shot').length, active: a ? a.dataset.device + ':' + a.dataset.view : '', size: document.getElementById('fam-size').textContent, imgW: a ? a.querySelector('img').naturalWidth : 0 }; });
+ok(famInit.btns === 4 && famInit.shots === 7 && famInit.active === 'iphone18:front' && famInit.size.includes('163.43') && famInit.imgW === 1200, '设备家族：4 台设备 / 7 张渲染 / 默认 iPhone 18 Pro Max 正面：' + JSON.stringify(famInit));
+await page.locator('#family .fam-btn[data-device="duo"]').click();
+await page.waitForTimeout(300);
+await page.locator('#family .fam-view[data-view="back"]').click();
+await page.waitForTimeout(700);
+const famDuo = await page.evaluate(() => { const a = document.querySelector('#family .fam-shot.is-active'); return { d: a.dataset.device, v: a.dataset.view, size: document.getElementById('fam-size').textContent, w: a.querySelector('img').naturalWidth }; });
+ok(famDuo.d === 'duo' && famDuo.v === 'back' && famDuo.size.includes('84.10') && famDuo.w === 1200, '设备家族：切到 iPhone Duo 并翻到背面，规格同步：' + JSON.stringify(famDuo));
+await page.locator('#family .fam-btn[data-device="macbook"]').click();
+await page.waitForTimeout(700);
+const famMac = await page.evaluate(() => { const a = document.querySelector('#family .fam-shot.is-active'); return { d: a.dataset.device, v: a.dataset.view, size: document.getElementById('fam-size').textContent, single: document.getElementById('fam-views').classList.contains('is-single'), backDisabled: document.querySelector('#family .fam-view[data-view="back"]').disabled, w: a.querySelector('img').naturalWidth }; });
+ok(famMac.d === 'macbook' && famMac.v === 'front' && famMac.size.includes('352.93') && famMac.single && famMac.backDisabled && famMac.w === 1600, '设备家族：切到 MacBook Pro 16（单图模式隐藏正反面切换）：' + JSON.stringify(famMac));
+await page.locator('#family .fam-btn[data-device="watch"]').click();
+await page.waitForTimeout(700);
+const famWatch = await page.evaluate(() => { const a = document.querySelector('#family .fam-shot.is-active'); return { d: a.dataset.device, v: a.dataset.view, size: document.getElementById('fam-size').textContent, backDisabled: document.querySelector('#family .fam-view[data-view="back"]').disabled, w: a.querySelector('img').naturalWidth }; });
+ok(famWatch.d === 'watch' && famWatch.v === 'front' && famWatch.size.includes('40.58') && !famWatch.backDisabled && famWatch.w === 1200, '设备家族：切到 Apple Watch 46 mm：' + JSON.stringify(famWatch));
 /* 移动端回退：不使用贯穿画布，恢复各段原位图片 */
 await page.setViewportSize({ width: 390, height: 844 });
 await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));

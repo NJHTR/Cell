@@ -55,7 +55,7 @@
 - 模型：`cell-emblem` · `glass-button` · `glass-switch` · `glass-slider` · `glass-lens` · `glass-panel` · `glass-kit` · `studio-kit` · `device-kit`（GLB / OBJ / STL / BLEND）
 - 渲染：`site/assets/3d/*.webp`（透明背景，深浅主题通用）
 - 重新生成：`BLENDER_BIN=/path/to/blender npm run render:3d`
-- 实验场 01：独立实验页 `site/experiment/`（线上 `/experiment/`）——编辑式产品发布页：概念手机 Blender 建模（`device-kit`）+ 贯穿全页的手机（Hero → 概览停靠 → On Device 30 帧连续旋转 / 翻转 → 拆解舞台接力）+ 滚动驱动 40 帧动态爆炸拆解图（旋转 / 平移 / 展开 / 镜头推拉，可点击图层看隔离特写）+ 8 个影棚组件图录 + 互动 Playground，不改动首页；参考站拆解笔记见 [docs/research/webgl-3d-design-refs.md](./docs/research/webgl-3d-design-refs.md)
+- 实验场 01：独立实验页 `site/experiment/`（线上 `/experiment/`）——编辑式产品发布页：概念手机 Blender 建模（`device-kit`）+ 贯穿全页的手机（Hero → 概览停靠 → On Device 30 帧连续旋转 / 翻转 → 拆解舞台接力）+ 滚动驱动 40 帧动态爆炸拆解图（旋转 / 平移 / 展开 / 镜头推拉，可点击图层看隔离特写）+ 设备家族（四台按 Apple 官方尺寸图建模的真实设备，可切正反面）+ 8 个影棚组件图录 + 互动 Playground，不改动首页；参考站拆解笔记见 [docs/research/webgl-3d-design-refs.md](./docs/research/webgl-3d-design-refs.md)
 - 详情见 [3d/README.md](./3d/README.md)
 
 ---
