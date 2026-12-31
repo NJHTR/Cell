@@ -37,21 +37,22 @@ K_MARGIN = [(0, 1.11), (0.08, 1.075), (0.4, 1.20), (0.62, 1.26), (0.82, 1.21), (
 
 OFFSETS = {'screen': 2.35, 'frame': 0.0, 'back': -2.15, 'camera': -4.85}
 LAYER_OF = {
-    'Bezel': 'screen', 'Screen': 'screen', 'DynamicIsland': 'screen',
-    'Frame': 'frame', 'PowerBtn': 'frame', 'VolUp': 'frame', 'VolDown': 'frame', 'ActionBtn': 'frame',
-    'BackPlate': 'back',
+    'FrontGlass': 'screen', 'Screen': 'screen', 'Island': 'screen',
+    'Body': 'frame', 'ActionBtn': 'frame', 'VolUp': 'frame', 'VolDown': 'frame', 'PowerBtn': 'frame', 'CamControl': 'frame',
+    'USBC': 'frame', 'Spk0': 'frame', 'Spk1': 'frame', 'Spk2': 'frame', 'Spk3': 'frame', 'Spk4': 'frame', 'Mic0': 'frame', 'Mic1': 'frame',
+    'BackGlass': 'back',
 }
 # 非相机层的局部位移 / 局部旋转（度）/ 旋转支点（手机局部坐标）/ 展开时间窗
 LAYER_MOTION = {
-    'screen': {'off': (-0.60, 0.35, 2.60), 'rot': (-12.0, 18.0, -5.0), 'piv': (0.0, 0.0, 0.16), 'span': (0.05, 0.62)},
-    'frame':  {'off': (0.0, 0.0, -0.10),  'rot': (0.0, -3.0, 4.0),   'piv': (0.0, 0.0, 0.0),  'span': (0.08, 0.60)},
-    'back':   {'off': (0.75, -0.45, -2.35), 'rot': (10.0, -20.0, 6.0), 'piv': (0.0, 0.0, -0.16), 'span': (0.09, 0.66)},
+    'screen': {'off': (-0.60, 0.35, 2.55), 'rot': (-12.0, 16.0, -5.0), 'piv': (0.0, 0.0, 0.10), 'span': (0.05, 0.62)},
+    'frame':  {'off': (0.0, 0.0, -0.08),  'rot': (0.0, -3.0, 4.0),   'piv': (0.0, 0.0, 0.0),  'span': (0.08, 0.60)},
+    'back':   {'off': (0.75, -0.45, -2.25), 'rot': (10.0, -18.0, 6.0), 'piv': (0.0, 0.0, -0.10), 'span': (0.09, 0.66)},
 }
-CAM_PIVOT = Vector((-0.44, 1.34, -0.25))
-CAM_OFF = (0.52, -1.62, -4.35)
+CAM_PIVOT = Vector((0.0, 1.455, -0.14))
+CAM_OFF = (1.30, -1.50, -2.15)
 CAM_SPAN = (0.12, 0.74)
-CAM_ROT = (8.0, 180.0, -22.0)   # 三摄模组局部 Rx / Ry(翻转) / Rz
-CAM_SCALE = 0.46
+CAM_ROT = (6.0, 180.0, -12.0)   # 相机台阶局部 Rx / Ry(翻转) / Rz
+CAM_SCALE = 0.16
 
 
 def layer_of(name):

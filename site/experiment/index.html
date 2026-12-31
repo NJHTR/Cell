@@ -8,7 +8,7 @@
   <meta name="description" content="Cell UI 实验场 01：把 40 个液态玻璃原子组件装进一台概念手机。Blender + Cycles 建模渲染，编辑式版式，零运行时依赖。" />
   <link rel="icon" href="../assets/hero-mark.svg" type="image/svg+xml" />
   <!-- 改动 experiment.css / experiment.js 后请递增 ?v=，避免浏览器缓存的旧脚本与新 HTML 混用 -->
-  <link rel="stylesheet" href="./experiment.css?v=8" />
+  <link rel="stylesheet" href="./experiment.css?v=9" />
 </head>
 <body>
   <a class="skip" href="#overview">跳到正文</a>
@@ -53,7 +53,7 @@
           <div class="hero__copy">
             <p class="eyebrow">A study in glass &amp; touch</p>
             <h1>Liquid glass,<br /><em class="serif">in hand.</em></h1>
-            <p class="hero__lead">把 Cell UI 的液态玻璃组件库，装进一台 6.1″ 的概念手机。</p>
+            <p class="hero__lead">把 Cell UI 的液态玻璃组件库，装进一台 6.9″ 的概念手机。</p>
             <div class="hero__actions">
               <a class="btn btn--dark" href="#device">看设备细节 <span aria-hidden="true">↓</span></a>
               <a class="btn btn--line" href="#components">浏览组件 <span aria-hidden="true">↗</span></a>
@@ -62,7 +62,7 @@
 
           <div class="hero__visual">
             <figure class="phone-frame">
-              <img src="./assets/device/phone-hero.webp" alt="Cell UI 液态玻璃界面运行在 3D 手机模型上的主视觉" width="1280" height="1600" />
+              <img src="./assets/device/phone-hero.webp?v=9" alt="Cell UI 液态玻璃界面运行在 3D 手机模型上的主视觉" width="1280" height="1600" />
             </figure>
           </div>
         </div>
@@ -128,23 +128,23 @@
           <div class="story__grid">
             <div class="story__visual" aria-hidden="true">
               <div class="story__stack" id="story-stack">
-                <img class="story__img is-active" src="./assets/device/phone-front.webp" alt="" width="1280" height="1600" />
-                <img class="story__img story__img--screen" src="./assets/device/phone-screen.webp" alt="" width="1280" height="1600" />
-                <img class="story__img" src="./assets/device/phone-back.webp" alt="" width="1280" height="1600" />
+                <img class="story__img is-active" src="./assets/device/phone-front.webp?v=9" alt="" width="1280" height="1600" />
+                <img class="story__img story__img--screen" src="./assets/device/phone-screen.webp?v=9" alt="" width="1280" height="1600" />
+                <img class="story__img" src="./assets/device/phone-back.webp?v=9" alt="" width="1280" height="1600" />
               </div>
             </div>
 
             <div class="story__steps">
               <article class="story__step is-active" data-index="0">
-                <img class="story__step-img" src="./assets/device/phone-front.webp" alt="手机正面：Cell UI 液态玻璃锁屏" width="1280" height="1600" loading="lazy" />
+                <img class="story__step-img" src="./assets/device/phone-front.webp?v=9" alt="手机正面：Cell UI 液态玻璃锁屏" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">01 / 03 — LOCK SCREEN</span>
                 <h3>Lock screen,<br /><em class="serif">reimagined.</em></h3>
                 <p>磨砂小组件、实时天气、音乐卡片与圆环电量，都落在同一块玻璃之下。</p>
-                <ul class="step-specs"><li>6.1″ Glass Display</li><li>Frosted Widgets</li><li>Dynamic Island</li></ul>
+                <ul class="step-specs"><li>6.9″ Glass Display</li><li>Frosted Widgets</li><li>Dynamic Island</li></ul>
               </article>
 
               <article class="story__step" data-index="1">
-                <img class="story__step-img story__step-img--screen" src="./assets/device/phone-screen.webp" alt="手机屏幕上半部分特写：时钟与玻璃小组件" width="1280" height="1600" loading="lazy" />
+                <img class="story__step-img story__step-img--screen" src="./assets/device/phone-screen.webp?v=9" alt="手机屏幕上半部分特写：时钟与玻璃小组件" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">02 / 03 — SCREEN DETAIL</span>
                 <h3>The control center,<br /><em class="serif">up close.</em></h3>
                 <p>圆角、发丝边与内阴影，都来自 Cell UI 的真实组件规范。</p>
@@ -152,7 +152,7 @@
               </article>
 
               <article class="story__step" data-index="2">
-                <img class="story__step-img" src="./assets/device/phone-back.webp" alt="手机背面：三摄玻璃岛与钛金属中框" width="1280" height="1600" loading="lazy" />
+                <img class="story__step-img" src="./assets/device/phone-back.webp?v=9" alt="手机背面：三摄玻璃岛与钛金属中框" width="1280" height="1600" loading="lazy" />
                 <span class="step-no">03 / 03 — BACK</span>
                 <h3>Just as considered,<br /><em class="serif">turned over.</em></h3>
                 <p>三摄玻璃岛、金属镜环与钛金属中框，Blender 建模、Cycles 渲染。</p>
@@ -510,6 +510,6 @@
   <div class="jp" id="jp" aria-hidden="true">
     <canvas class="jp__canvas" id="jp-canvas" width="1200" height="1200"></canvas>
   </div>
-  <script src="./experiment.js?v=8" defer></script>
+  <script src="./experiment.js?v=9" defer></script>
 </body>
 </html>

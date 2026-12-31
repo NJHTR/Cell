@@ -62,3 +62,7 @@ PDF 用本机 Chrome PDF 查看器（Playwright `channel: chrome` + `#page=N&zoo
 - 渲染：`shoot()` 使用 `studio_common.reset_studio`（透明底、隐藏地面、前置柔光反射板、Khronos PBR Neutral、DOF），按世界包围盒自动构图；输出 7 张 RGBA 透明 WebP 到 `site/experiment/assets/devices/`：
   `iphone-18-pro-max-front/back.webp`、`iphone-duo-front/back.webp`、`macbook-pro-16.webp`、`watch-46-front/back.webp`。
 - 未包含 Apple 标志（背面留白），仅按图纸还原外形与布局。
+
+## 应用
+
+- 2026-12-31：`build_device.build_phone()` 改为直接复用本页的 `build_iphone18()`，实验页的 Hero / On Device 30 帧 / 拆解 40 帧与 4 张隔离层特写全部按真实尺寸的 iPhone 18 Pro Max 重新渲染（见 CHANGELOG 最新条目）。

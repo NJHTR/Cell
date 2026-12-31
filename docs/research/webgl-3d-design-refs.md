@@ -181,3 +181,14 @@
 - 移除 04 FAMILY（真实设备家族）在页面主流程中的位置（渲染图与建模脚本保留在 `site/experiment/assets/devices/`、`scripts/blender/build_apple_devices.py`），由新的 **`04 — LIBRARY / 组件陈列`**（`40 controls, every state.`）替代，明确网站主旨 = Cell UI 液态玻璃组件库。
 - 9 张组件卡同时展示多种形态与状态并全部可交互：Button 8 形态、Switch 5 形态、Slider 3 条可拖、Segmented 大小两套、Search（清空 + ⌘K）、Stepper + 复选 / 单选、Progress 条 + 圆环、Tab Bar 4 项、Tag & Badge / 头像叠放。
 - 原组件图录更名 `05 — 3D / 影棚形态`；导航：概览 / 设备 / 拆解 / 组件 / 3D / 试玩；资源版本 `?v=8`；测试 148 项通过。
+
+
+---
+
+## 第八次迭代：贯穿手机改用真实尺寸的 iPhone 18 Pro Max 模型
+
+用户指出首屏贯穿全页的手机「样子不太对」，要求按 Apple Dimensional Drawings 重新建模：
+
+- `build_device.build_phone()` 委托 `build_apple_devices.build_iphone18()`（真实毫米尺寸，S=0.025 BU/mm），替换掉早期超椭球概念手机；`build_device.py` 仍负责 4 张 1280×1600 影棚透明图与 blend/glb 导出。
+- `build_journey.py` 姿态/机位不需改动，直接用新模型重渲 30 帧；`build_exploded.py` 更新图层名单（FrontGlass/Screen/Island、Body/按键/接口、BackGlass、相机台阶与镜头）、旋转支点与相机台阶运动，重渲 40 帧 + 4 张隔离层特写 + meta.json（新锚点：screen 末帧 (0.192,0.625)、frame (0.552,0.522)、back (0.840,0.426)、camera (0.893,0.443)）。
+- 页面文案改为 6.9″，资源版本 `?v=9`，图片 URL 带 `?v=9`；测试 148 项通过。

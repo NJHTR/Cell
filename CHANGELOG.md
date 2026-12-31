@@ -52,6 +52,15 @@
   - Button（主 / 玻璃次 / 文字 / 危险 / 图标 / 禁用 / Small / Large，8 形态，点击回弹）；Switch（大 / 小 × 开 / 关 + 禁用，5 个，可切换 + 回弹旋钮）；Slider（亮度 32 / 音量 62 / 进度 86 三条，可拖动与方向键调整，按住弹起玻璃旋钮）；Segmented（大号 3 项 / 小号 4 项，可切换）；Search（已填 + 清空按钮 + ⌘K 标签，输入实时同步）；Stepper + Checkbox + Radio（步进器可加减、复选可取消、单选可换）；Progress（三条彩色进度条 + 圆环进度 86%）；Tab Bar（4 个带图标的标签，可点击切换 + 计数胶囊）；Tag & Badge（五色标签、头像叠放 +5、数字徽标、状态点）。
   - 旧组件图录改为 `05 — 3D / 影棚形态`（保留 8 张影棚渲染卡并链接主站文档）；Playground / 页脚顺延为 06 / 07；导航改为 概览 / 设备 / 拆解 / 组件 / 3D / 试玩；资源版本 `?v=8`；实验页文案明确「全部真实可交互，不是截图」。
 
+### 贯穿全页的概念手机改为按 Apple 官方尺寸图建模的 iPhone 18 Pro Max
+
+用户反馈首屏贯穿全页的手机「样子不太对」，要求按 Apple Dimensional Drawings 重新建模：
+
+- `build_device.py` 的 `build_phone()` 改为委托 `build_apple_devices.build_iphone18()`：真实尺寸 163.43 × 77.98 × 8.75 mm（1 mm = 0.025 BU），钛金属中框 + 黑色前玻璃 + 6.9″ 活跃屏（156.31 × 72.86、边宽 2.56）+ 灵动岛 + 深蓝背玻璃 + 全宽相机台阶（凸出 2.78，镜片再凸出 2.11）三摄 / 闪光灯 / LiDAR + 四侧键 + 相机控制键 + USB-C / 扬声器 / 麦克风；背面仍不放 Apple 标志。
+- `build_exploded.py` 图层映射、旋转支点（屏幕 z=0.10 / 背板 z=−0.10 / 相机台阶中心 (0, 1.455, −0.14)）与相机台阶运动（`CAM_OFF=(1.30, −1.50, −2.15)`、翻转 180° + Rz −12°、放大 1.16×）按新模型重调；拆解四层仍为屏幕玻璃 / 钛金属中框 / 玻璃背板 / 三摄模组。
+- 重渲染全部主视觉资产：`assets/device/{phone-hero,phone-front,phone-screen,phone-back}.webp`（1280×1600）、`assets/journey/frame-01..30.webp`、`assets/exploded/frame-01..40.webp` + `layers/*.webp` + `meta.json`（新锚点同步到 `EX_FALLBACK`）；`3d/blend/device-kit.blend` 与 `3d/glb/device-kit.glb` 同步更新。
+- 页面文案 6.1″ → 6.9″（Hero 导语 / 故事规格 / 拆解描述），资源版本升至 `?v=9` 并给手机 / 序列帧 URL 加 `?v=9` 防旧图缓存；测试 148 项全部通过。
+
 ## [0.9.2] - 2026-12-31
 
 ### 新增 Blender 3D 建模管线：液态玻璃品牌资产 + Hero / CTA 主视觉

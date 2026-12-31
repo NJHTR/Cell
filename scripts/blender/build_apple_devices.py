@@ -525,4 +525,6 @@ def main():
         shoot('watch', build_watch, 'watch-46-back', rx=56, ry=152, rz=5, zloc=1.5, elev=24, margin=1.14, res=(1200, 1500), fstop=18, refl=0.55)
 
 
-main()
+
+if __name__ == '__main__':
+    main()

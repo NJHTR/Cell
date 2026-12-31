@@ -421,7 +421,7 @@ await page.evaluate(() => document.fonts && document.fonts.ready);
 await page.waitForTimeout(1000);
 ok((await page.title()).includes('实验场 01') && (await page.locator('.hero h1').innerText()).includes('Liquid glass'), '实验页渲染：编辑式 Hero + 概念手机主视觉');
 const expHero = await page.locator('.phone-frame img').evaluate((i) => ({ w: i.naturalWidth, src: i.getAttribute('src') }));
-ok(expHero.w === 1280 && expHero.src.endsWith('assets/device/phone-hero.webp'), '手机 3D 主视觉（phone-hero.webp）已加载：' + JSON.stringify(expHero));
+ok(expHero.w === 1280 && expHero.src.includes('assets/device/phone-hero.webp'), '手机 3D 主视觉（phone-hero.webp）已加载：' + JSON.stringify(expHero));
 ok(await page.locator('.story__step').count() === 3 && await page.locator('.story__img').count() === 3 && await page.locator('.bento .card').count() === 8 && await page.locator('.play .lab').count() === 3, '设备滚动叙事 3 步 / 组件图录 8 卡 / Playground 3 控件');
 const jpHero = await page.evaluate(() => { const c = document.getElementById('jp-canvas'), cs = getComputedStyle(c); const m = c.style.transform.match(/scale\(([^,]+),/); return { on: document.body.classList.contains('journey-on'), phase: document.getElementById('jp').dataset.phase, op: cs.opacity, w: Math.round(parseFloat(m ? m[1] : '0') * 1200), filter: cs.filter, cssW: cs.width }; });
 ok(jpHero.on && jpHero.phase === 'hero' && Number(jpHero.op) > 0.9 && jpHero.w > 300 && jpHero.filter === 'none' && jpHero.cssW === '1200px', '贯穿手机：Hero 手机由常驻合成层画布接管（无 CSS 滤镜，仅 transform 定位）：' + JSON.stringify(jpHero));
